@@ -1,6 +1,10 @@
 {
   "tabs": { "home": "Home", "expenses": "Expenses", "add": "Add", "payments": "Payments", "profile": "Profile" },
-  "placeholder": { "title": "{{screen}}", "body": "This screen arrives in a later phase. Navigation, theme and language are wired up." },
-  "settings": { "language": "Language", "theme": "Theme", "light": "Light", "dark": "Dark", "system": "System", "restartNeeded": "Restart the app to switch layout direction." },
-  "host": { "unreachable": "Can't reach the FlatMate host" }
+  "placeholder": { "title": "{{screen}}", "body": "This screen arrives in a later phase." },
+  "settings": { "language": "Language", "theme": "Theme", "light": "Light", "dark": "Dark", "system": "System", "restartNeeded": "Restart the app to switch layout direction.", "restartNow": "Restart now" },
+  "host": { "intro": "Enter the address of your flat's FlatMate host.", "address": "Host address", "connect": "Connect", "change": "Use a different host", "invalid": "That doesn't look like a web address.", "notFlatmate": "That address isn't a FlatMate host.", "unreachable": "Can't reach the FlatMate host", "unreachableHint": "Check that {{host}} is running and that Tailscale is connected." },
+  "login": { "title": "Sign in", "username": "Username", "password": "Password", "submit": "Sign in" },
+  "profile": { "admin": "Admin", "member": "Member", "logout": "Sign out" },
+  "common": { "retry": "Try again" },
+  "errors": { "unknown": "Something went wrong. Try again." }
 }

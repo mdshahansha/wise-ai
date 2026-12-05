@@ -1,22 +1,24 @@
-import React, { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import { prefs, type ThemePreference } from '../storage/prefs';
+import { useAppDispatch, useAppSelector } from '../store';
+import { themeChanged } from '../store/settingsSlice';
 import { palette, type Colors, type ThemeMode } from './tokens';
 
-export type ThemePreference = ThemeMode | 'system';
+export type { ThemePreference };
 
 interface ThemeValue { mode: ThemeMode; preference: ThemePreference; colors: Colors; setPreference: (p: ThemePreference) => void }
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
-/**
- * Light / dark / system theme. Phase 1 keeps the preference in memory;
- * Phase 2 persists it (MMKV) so it survives restarts.
- */
-export function ThemeProvider({ children, initial = 'system' }: { children: ReactNode; initial?: ThemePreference }) {
+/** Light / dark / system theme. The preference is kept in Redux and saved to MMKV. */
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>(initial);
+  const preference = useAppSelector((s) => s.settings.theme);
+  const dispatch = useAppDispatch();
+  const setPreference = useCallback((p: ThemePreference) => { prefs.setTheme(p); dispatch(themeChanged(p)); }, [dispatch]);
   const mode: ThemeMode = preference === 'system' ? (system === 'light' ? 'light' : 'dark') : preference;
-  const value = useMemo(() => ({ mode, preference, colors: palette[mode], setPreference }), [mode, preference]);
+  const value = useMemo(() => ({ mode, preference, colors: palette[mode], setPreference }), [mode, preference, setPreference]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

@@ -1,0 +1,55 @@
+import React, { useState } from 'react';
+import { AppText } from '../components/AppText';
+import { Banner } from '../components/Banner';
+import { Button } from '../components/Button';
+import { Card } from '../components/Card';
+import { Screen } from '../components/Screen';
+import { Segmented } from '../components/Segmented';
+import { LANGUAGES, restartApp, setLanguage, useTranslation, type Language } from '../localization';
+import { useAppDispatch, useAppSelector } from '../store';
+import { logout } from '../store/authSlice';
+import { languageChanged } from '../store/settingsSlice';
+import { useTheme, type ThemePreference } from '../theme/ThemeProvider';
+
+export function ProfileScreen() {
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const me = useAppSelector((s) => s.auth.me);
+  const { language, restartPending } = useAppSelector((s) => s.settings);
+  const { preference, setPreference } = useTheme();
+  const [busy, setBusy] = useState(false);
+
+  const pickLanguage = async (lang: Language) => {
+    const restart = await setLanguage(lang);
+    dispatch(languageChanged({ language: lang, restart }));
+  };
+
+  return (
+    <Screen testID="screen-profile">
+      <AppText variant="title">{me?.member.displayName}</AppText>
+      <AppText tone="secondary">{me ? `${me.flat.name} · ${t(me.member.role === 'ADMIN' ? 'profile.admin' : 'profile.member')}` : ''}</AppText>
+
+      <Card>
+        <AppText variant="heading">{t('settings.theme')}</AppText>
+        <Segmented<ThemePreference> testID="theme" label={t('settings.theme')} value={preference} onChange={setPreference}
+          options={[{ value: 'light', label: t('settings.light') }, { value: 'dark', label: t('settings.dark') }, { value: 'system', label: t('settings.system') }]} />
+      </Card>
+
+      <Card>
+        <AppText variant="heading">{t('settings.language')}</AppText>
+        <Segmented<Language> testID="language" label={t('settings.language')} value={language}
+          onChange={(l) => { pickLanguage(l).catch(() => undefined); }}
+          options={(Object.keys(LANGUAGES) as Language[]).map((l) => ({ value: l, label: LANGUAGES[l].label }))} />
+        {restartPending ? (
+          <>
+            <Banner tone="info" text={t('settings.restartNeeded')} />
+            <Button testID="btn-restart" kind="secondary" title={t('settings.restartNow')} onPress={restartApp} />
+          </>
+        ) : null}
+      </Card>
+
+      <Button testID="btn-logout" kind="danger" title={t('profile.logout')} loading={busy}
+        onPress={() => { setBusy(true); dispatch(logout()).finally(() => setBusy(false)); }} />
+    </Screen>
+  );
+}

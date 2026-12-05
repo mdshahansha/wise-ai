@@ -23,7 +23,7 @@ export function resolveTheme(pref: ThemePreference): ResolvedTheme {
 function apply(resolved: ResolvedTheme) {
   document.documentElement.dataset.theme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', resolved === 'dark' ? '#0B0B0F' : '#FAFAFA');
+  meta?.setAttribute('content', resolved === 'dark' ? '#07131F' : '#FBF6EA');
 }
 
 interface ThemeState {

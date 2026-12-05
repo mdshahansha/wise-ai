@@ -1,5 +1,6 @@
+import { BrandMark } from '../../components/BrandMark';
 import type { MeDto } from '@flatmate/shared';
-import { House, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { FormField } from '../../components/Inputs';
 import { api, errorMessage } from '../../services/api';
@@ -10,7 +11,7 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
     <div className="auth-wrap">
       <div className="card auth-card">
         <div className="brand">
-          <span className="brand-mark" aria-hidden><House size={16} /></span>
+          <BrandMark />
           <div><div className="brand-name">FlatMate</div><div className="brand-tag">Shared Living, Simplified.</div></div>
         </div>
         <h1 className="page-title" style={{ fontSize: 22 }}>{title}</h1>

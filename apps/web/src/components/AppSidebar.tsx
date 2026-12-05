@@ -1,5 +1,5 @@
+import { BrandMark } from './BrandMark';
 import { NavLink } from 'react-router-dom';
-import { House } from 'lucide-react';
 import { NAV } from '../app/navigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { SyncStatusIndicator } from './SyncStatusIndicator';
@@ -11,7 +11,7 @@ export function AppSidebar() {
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <div className="brand">
-        <span className="brand-mark" aria-hidden><House size={16} /></span>
+        <BrandMark />
         <div><div className="brand-name">FlatMate</div><div className="brand-tag">Shared Living, Simplified.</div></div>
       </div>
       <nav>

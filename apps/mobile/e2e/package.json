@@ -1,0 +1,10 @@
+{
+  "name": "@flatmate/mobile-e2e",
+  "private": true,
+  "description": "Appium 2 + WebdriverIO end-to-end tests for the FlatMate mobile app.",
+  "scripts": {
+    "appium": "appium",
+    "test:android": "wdio run ./config/wdio.android.conf.ts",
+    "test:ios": "wdio run ./config/wdio.ios.conf.ts"
+  }
+}

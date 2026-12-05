@@ -1,0 +1,6 @@
+{
+  "tabs": { "home": "ہوم", "expenses": "اخراجات", "add": "شامل کریں", "payments": "ادائیگیاں", "profile": "پروفائل" },
+  "placeholder": { "title": "{{screen}}", "body": "یہ اسکرین اگلے مرحلے میں آئے گی۔ نیویگیشن، تھیم اور زبان تیار ہیں۔" },
+  "settings": { "language": "زبان", "theme": "تھیم", "light": "لائٹ", "dark": "ڈارک", "system": "سسٹم", "restartNeeded": "لے آؤٹ کی سمت بدلنے کے لیے ایپ دوبارہ شروع کریں۔" },
+  "host": { "unreachable": "FlatMate ہوسٹ تک رسائی نہیں ہو سکی" }
+}

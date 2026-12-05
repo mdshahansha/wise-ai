@@ -1,0 +1,6 @@
+{
+  "tabs": { "home": "الرئيسية", "expenses": "المصروفات", "add": "إضافة", "payments": "المدفوعات", "profile": "الملف الشخصي" },
+  "placeholder": { "title": "{{screen}}", "body": "ستتوفر هذه الشاشة في مرحلة لاحقة. التنقل والمظهر واللغة جاهزة." },
+  "settings": { "language": "اللغة", "theme": "المظهر", "light": "فاتح", "dark": "داكن", "system": "النظام", "restartNeeded": "أعد تشغيل التطبيق لتغيير اتجاه التخطيط." },
+  "host": { "unreachable": "تعذر الوصول إلى خادم FlatMate" }
+}

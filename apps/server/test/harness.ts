@@ -1,5 +1,5 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
-import { buildApp } from '../src/app';
+import { buildApp, type AppOptions } from '../src/app';
 import { openDatabase, type DB } from '../src/database/db';
 import { resetRateLimits } from '../src/modules/auth';
 
@@ -36,10 +36,10 @@ export async function login(app: FastifyInstance, username: string, password = P
 }
 
 /** Flat with admin "aarav" + members riya, kabir, neha. */
-export async function setupFlat(): Promise<{ app: FastifyInstance; db: DB; admin: Client; members: Client[] }> {
+export async function setupFlat(opts: AppOptions = {}): Promise<{ app: FastifyInstance; db: DB; admin: Client; members: Client[] }> {
   resetRateLimits();
   const db = openDatabase(':memory:');
-  const app = buildApp(db);
+  const app = buildApp(db, opts);
   const res = await client(app).send('POST', '/api/v1/setup', { flatName: 'Flat 4B', displayName: 'Aarav', username: 'aarav', password: PASSWORD });
   if (res.statusCode !== 201) throw new Error(res.body);
   const admin = client(app, cookieOf(res), res.json().member.id, res.json().deviceId);

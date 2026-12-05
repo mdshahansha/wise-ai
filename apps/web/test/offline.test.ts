@@ -112,3 +112,40 @@ describe('host behind a proxy', () => {
     await expect(api.submit('/expenses', expense('q', 'Q'), 'Q')).rejects.toMatchObject({ status: 500, message: 'Boom' });
   });
 });
+
+describe('change feed pull', () => {
+  it('starts at the host head, then follows pages and tells pages to refresh', async () => {
+    const { pullChanges } = await import('../src/services/syncEngine');
+    const { getMeta } = await import('../src/services/localDb');
+    const urls: string[] = [];
+    let refreshed = 0;
+    window.addEventListener('flatmate:synced', () => refreshed++);
+    handler = (url) => {
+      urls.push(url);
+      if (url.endsWith('/sync/pull')) return json(200, { changes: [], nextCursor: 10, hasMore: false });
+      if (url.endsWith('cursor=10')) return json(200, { changes: [{ seq: 11 }], nextCursor: 11, hasMore: true });
+      return json(200, { changes: [{ seq: 12 }], nextCursor: 12, hasMore: false });
+    };
+    expect(await pullChanges()).toBe(0);
+    expect(refreshed).toBe(0);
+    expect(await pullChanges()).toBe(2);
+    expect(urls.slice(1)).toEqual(['/api/v1/sync/pull?cursor=10', '/api/v1/sync/pull?cursor=11']);
+    expect(await getMeta('syncCursor')).toBe(12);
+    expect(refreshed).toBe(1);
+  });
+
+  it('on 410 (host restored) drops saved copies but keeps unsent writes', async () => {
+    const { pullChanges } = await import('../src/services/syncEngine');
+    const { setMeta, writeCache } = await import('../src/services/localDb');
+    await setMeta('syncCursor', 500);
+    await writeCache('/members', [{ id: 'old' }]);
+    handler = down;
+    await api.submit('/expenses', expense('keep', 'Keep'), 'Keep');
+    handler = (url) => url.includes('cursor=500')
+      ? json(410, { error: { code: 'GONE', message: 'replaced' } })
+      : json(200, { changes: [], nextCursor: 3, hasMore: false });
+    await pullChanges();
+    expect(await readCache('/members')).toBeUndefined();
+    expect(await localDb.outbox.count()).toBe(1);
+  });
+});

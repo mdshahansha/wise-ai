@@ -2,6 +2,7 @@ import type { FastifyRequest } from 'fastify';
 import { run, type DB } from '../database/db';
 import { AppError } from '../errors';
 import { newId, nowIso } from '../utils';
+import { signalChange } from './changes';
 
 export interface Actor {
   memberId: string;
@@ -35,9 +36,10 @@ export function audit(db: DB, actor: Actor | null, action: string, entity: strin
     before === undefined ? null : JSON.stringify(before), after === undefined ? null : JSON.stringify(after), nowIso());
 }
 
-/** Record a change for cursor-based sync (Phase 6). */
+/** Record a change for cursor-based sync. Devices pull these by cursor and refresh what changed. */
 export function recordChange(db: DB, entity: string, recordId: string, version: number, op: 'UPSERT' | 'DELETE' = 'UPSERT', visibleTo: string | null = null): void {
   run(db, 'INSERT INTO change_logs (entity, record_id, op, version, visible_to, at) VALUES (?,?,?,?,?,?)', entity, recordId, op, version, visibleTo, nowIso());
+  signalChange();
 }
 
 export function notFound(what: string): AppError {

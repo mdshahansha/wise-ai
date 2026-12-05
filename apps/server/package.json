@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
-    "start": "tsx src/main.ts",
+    "start": "tsx --env-file-if-exists=.env src/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fastify/static": "^11.0.0",
     "@flatmate/financial-engine": "workspace:*",
     "@flatmate/shared": "workspace:*",
     "fastify": "^5.1.0",

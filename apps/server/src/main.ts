@@ -1,5 +1,6 @@
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { openDatabase } from './database/db';
@@ -7,10 +8,21 @@ import { openDatabase } from './database/db';
 const config = loadConfig();
 mkdirSync(config.FLATMATE_DATA_DIR, { recursive: true });
 const db = openDatabase(join(config.FLATMATE_DATA_DIR, 'flatmate.sqlite'));
-const app = buildApp(db);
+
+const defaultWebRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../web/dist');
+const webRoot = config.FLATMATE_WEB_ROOT ?? (existsSync(join(defaultWebRoot, 'index.html')) ? defaultWebRoot : undefined);
+const https = config.FLATMATE_TLS_CERT && config.FLATMATE_TLS_KEY
+  ? { cert: readFileSync(config.FLATMATE_TLS_CERT), key: readFileSync(config.FLATMATE_TLS_KEY) }
+  : undefined;
+
+const app = buildApp(db, { dataDir: config.FLATMATE_DATA_DIR, webRoot, https });
 app
   .listen({ host: config.FLATMATE_HOST, port: config.FLATMATE_PORT })
-  .then((address) => console.log(`FlatMate host listening on ${address}`))
+  .then((address) => {
+    console.log(`FlatMate host listening on ${address}`);
+    console.log(webRoot ? `Serving the web app from ${webRoot}` : 'Web app not built: API only (run pnpm --filter web build)');
+    if (!https) console.log('HTTPS is off. Phones need HTTPS to install the app: see docs/HOST_SETUP.md');
+  })
   .catch((err: unknown) => {
     console.error(err);
     process.exit(1);

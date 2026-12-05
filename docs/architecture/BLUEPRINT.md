@@ -10,6 +10,7 @@ Status: APPROVED 2026-12-05 (lightweight stack).
 | D2 | Rent payee: default = one designated "rent collector" member (configurable); members may also mark direct-to-landlord. | Default, pending user confirmation |
 | D3 | Rentomojo: full-month charge default; pro-rata by days as a setting. | Default, pending user confirmation |
 | D4 | Rent schedules, room assignments, period close: host-online only. Expenses and payments allowed offline. | Default, pending user confirmation |
+| D10 | Change feed sends ids + versions only; devices refetch open pages. See Phase 6 status. | Decided (Phase 6) |
 | D5 | HTTPS via `tailscale cert` (MagicDNS + HTTPS enabled in Tailscale admin). | Default, pending user confirmation |
 
 ---
@@ -413,3 +414,29 @@ Online-only by design: edits, voids, verify/reverse payments, rent and Rentomojo
 They need the current `version` from the host, so queuing them would create conflicts. Phase 6 revisits this.
 
 Tests: engine 24, server 51, web 17 — all passing.
+
+## Phase 6 status (2026-12-05)
+
+Done:
+- `GET /api/v1/sync/pull?cursor=N&limit=500`: change feed from `change_logs` (seq, entity, recordId, op, version),
+  filtered by `visible_to`. No cursor → start at the host head. Cursor ahead of host → `410 GONE` (database restored):
+  devices drop saved copies, keep their outbox, and start again.
+- `GET /api/v1/sync/events`: server-sent events nudge (`changed` + cursor) after every committed change; 25 s keep-alive.
+- Web sync order: health → push outbox → pull feed → open event stream. Triggers: load, sign-in, reconnect,
+  tab shown, live nudge (debounced 300 ms), every 60 s.
+- Host serves the built PWA (`@fastify/static`, SPA fallback, hashed assets immutable, shell no-cache) and HTTPS
+  from `FLATMATE_TLS_CERT`/`FLATMATE_TLS_KEY` with HSTS.
+- `pnpm host:setup` (Tailscale IP + MagicDNS name, `tailscale cert`, writes `.env`, builds web) and `pnpm host`.
+  Guide: `docs/HOST_SETUP.md`.
+- Backups: admin `POST/GET /api/v1/admin/backups` (`VACUUM INTO`, newest 30 kept), Settings card;
+  `scripts/restore-backup.sh` for offline restore (keeps the previous database).
+
+Decision D10: the change feed carries record ids and versions, not record data. Devices cache whole API responses
+(Phase 5), so on any change they refetch the open pages. This keeps one source of truth for read models (balances,
+shares) on the host instead of re-implementing them on each device. Revisit if the flat's data grows large.
+
+Push endpoint and conflict UI (§12–13): not built. Offline writes are limited to idempotent creates
+(expenses, payments), which cannot conflict. Edits stay online-only with a version check (409 → reload).
+
+Not verified here: two real devices on different networks over Tailscale (Tailscale is not installed on this machine).
+Tests: engine 24, server 57, web 19 — all passing.

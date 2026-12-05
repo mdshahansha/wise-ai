@@ -11,6 +11,7 @@ import { toast } from '../../store/toastStore';
 import { formatDate } from '../../utils/date';
 import { ResetPasswordDialog } from '../members/MembersPage';
 import { PendingChanges } from '../sync/PendingChanges';
+import { Backups } from './Backups';
 import { useSyncStore } from '../../store/syncStore';
 
 interface Device { id: string; memberId: string; name: string; lastSeenAt: string; revokedAt: string | null }
@@ -74,6 +75,8 @@ export default function SettingsPage() {
       </section>
 
       <PendingChanges />
+
+      {me.member.role === 'ADMIN' && <Backups />}
 
       {me.member.role === 'ADMIN' && <ActivityLog />}
 

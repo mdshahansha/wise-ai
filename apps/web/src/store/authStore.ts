@@ -46,9 +46,10 @@ export const useAuth = create<AuthState>((set) => ({
     try { localStorage.setItem(DEVICE_KEY, me.deviceId); } catch { /* storage unavailable */ }
     void setMeta('me', me);
     set({ status: 'authenticated', me });
+    window.dispatchEvent(new CustomEvent('flatmate:signed-in'));
   },
   logout: async () => {
-    try { await api.post('/auth/logout'); } catch { /* offline: still sign out on this device */ } finally { await clearLocalData(); set({ status: 'anonymous', me: null }); }
+    try { await api.post('/auth/logout'); } catch { /* offline: still sign out on this device */ } finally { await clearLocalData(); window.dispatchEvent(new CustomEvent('flatmate:signed-out')); set({ status: 'anonymous', me: null }); }
   },
 }));
 

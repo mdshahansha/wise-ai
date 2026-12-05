@@ -67,7 +67,7 @@ describe('shared and extra expenses', () => {
     expect(first.statusCode).toBe(201);
     expect(again.statusCode).toBe(200);
     expect(again.json().id).toBe(first.json().id);
-    const list = await riya.send('GET', '/api/v1/expenses?month=2026-12&source=EXTRA');
+    const list = await riya.get('/api/v1/expenses?month=2026-12&source=EXTRA');
     expect(list.json().filter((e: { title: string }) => e.title === 'Groceries')).toHaveLength(1);
     const stolen = await admin.send('POST', '/api/v1/expenses', body);
     expect(stolen.statusCode).toBe(409);

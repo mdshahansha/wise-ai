@@ -26,7 +26,7 @@ export const splitPreviewRequest = z.object({ total: paiseSchema, split: splitIn
 
 export const apiErrorCodes = [
   'VALIDATION', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'CONFLICT',
-  'PERIOD_CLOSED', 'DUPLICATE', 'RATE_LIMITED', 'INTERNAL',
+  'PERIOD_CLOSED', 'DUPLICATE', 'RATE_LIMITED', 'GONE', 'INTERNAL',
 ] as const;
 export type ApiErrorCode = (typeof apiErrorCodes)[number];
 export interface ApiError {
@@ -38,3 +38,7 @@ export interface HealthResponse {
   version: string;
   time: string;
 }
+
+export interface SyncChange { seq: number; entity: string; recordId: string; op: 'UPSERT' | 'DELETE'; version: number }
+export interface SyncPullResponse { changes: SyncChange[]; nextCursor: number; hasMore: boolean }
+export interface BackupDto { name: string; sizeBytes: number; createdAt: string }

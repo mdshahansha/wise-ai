@@ -8,7 +8,9 @@
     "dev:server": "pnpm --filter @flatmate/server dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "host": "pnpm --filter @flatmate/web build && pnpm --filter @flatmate/server start",
+    "host:setup": "bash scripts/host-setup.sh"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

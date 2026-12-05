@@ -12,18 +12,34 @@ import { registerRentRoutes } from './modules/rent';
 import { registerRoomRoutes } from './modules/rooms';
 import { registerPaymentRoutes } from './modules/payments';
 import { registerRentomojoRoutes } from './modules/rentomojo';
+import { registerSyncRoutes } from './modules/sync';
+import { registerBackupRoutes } from './modules/backups';
+import fastifyStatic from '@fastify/static';
+import type { ServerOptions } from 'node:https';
 
-export const VERSION = '0.3.0';
+export interface AppOptions {
+  /** Folder holding flatmate.sqlite; backups go in its `backups` subfolder. */
+  dataDir?: string;
+  /** Built web app (apps/web/dist). When set, the host serves the PWA itself. */
+  webRoot?: string;
+  /** TLS key and certificate, e.g. from `tailscale cert`. */
+  https?: Pick<ServerOptions, 'key' | 'cert'>;
+}
+
+export const VERSION = '0.4.0';
 export const CSRF_HEADER = 'x-flatmate';
 
-export function buildApp(db: DB): FastifyInstance {
-  const app = Fastify({ logger: false, bodyLimit: 1_000_000, trustProxy: false });
+export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
+  const app = (opts.https
+    ? Fastify({ logger: false, bodyLimit: 1_000_000, trustProxy: false, https: opts.https })
+    : Fastify({ logger: false, bodyLimit: 1_000_000, trustProxy: false })) as unknown as FastifyInstance;
 
   app.addHook('onRequest', async (req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
-    reply.header('Cache-Control', 'no-store');
+    if (opts.https) reply.header('Strict-Transport-Security', 'max-age=31536000');
     if (!req.url.startsWith('/api/')) return;
+    reply.header('Cache-Control', 'no-store');
     // CSRF defence in depth (cookies are SameSite=Strict): mutations must carry a custom header.
     if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers[CSRF_HEADER] !== '1') {
       throw new AppError('FORBIDDEN', 'Missing request header', 403);
@@ -69,5 +85,25 @@ export function buildApp(db: DB): FastifyInstance {
   registerRentRoutes(app, db);
   registerPaymentRoutes(app, db);
   registerRentomojoRoutes(app, db);
+  registerSyncRoutes(app, db);
+  registerBackupRoutes(app, db, opts.dataDir);
+
+  if (opts.webRoot) {
+    const webRoot = opts.webRoot;
+    void app.register(fastifyStatic, {
+      root: webRoot,
+      wildcard: false,
+      cacheControl: false,
+      // Hashed build files never change; the shell and service worker must always revalidate.
+      setHeaders: (res, path) => {
+        res.raw.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');
+      },
+    });
+    // Client-side routes (/payments, /members/…) load the app shell.
+    app.setNotFoundHandler((req, reply) => {
+      if (req.method === 'GET' && !req.url.startsWith('/api/')) return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
+      return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Not found' } });
+    });
+  }
   return app;
 }

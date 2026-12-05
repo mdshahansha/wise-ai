@@ -7,13 +7,13 @@ Status: APPROVED 2026-12-05 (lightweight stack).
 | # | Decision | Status |
 |---|---|---|
 | D1 | UI: Radix primitives + CSS Modules + CSS variables (no Material UI). State: Zustand + Dexie live queries (no Redux Toolkit). Backend: Fastify. | Approved by user |
-| D2 | Rent payee: default = one designated "rent collector" member (configurable); members may also mark direct-to-landlord. | Default, pending user confirmation |
-| D3 | Rentomojo: full-month charge default; pro-rata by days as a setting. | Default, pending user confirmation |
-| D4 | Rent schedules, room assignments, period close: host-online only. Expenses and payments allowed offline. | Default, pending user confirmation |
+| D2 | Rent payee: default = one designated "rent collector" member (configurable); members may also mark direct-to-landlord. | Confirmed 2026-12-05 |
+| D3 | Rentomojo: full-month charge default; pro-rata by days as a setting. | Confirmed 2026-12-05 |
+| D4 | Rent schedules, room assignments, period close: host-online only. Expenses and payments allowed offline. | Confirmed 2026-12-05 |
 | D12 | AI: model only routes to read-only tools or reads bill fields; figures and text come from code. See Phase 8 status. | Decided (Phase 8) |
 | D11 | PDF export via browser print + print stylesheet; no PDF library. See Phase 7 status. | Decided (Phase 7) |
 | D10 | Change feed sends ids + versions only; devices refetch open pages. See Phase 6 status. | Decided (Phase 6) |
-| D5 | HTTPS via `tailscale cert` (MagicDNS + HTTPS enabled in Tailscale admin). | Default, pending user confirmation |
+| D5 | HTTPS via `tailscale cert` (MagicDNS + HTTPS enabled in Tailscale admin). | Confirmed 2026-12-05 |
 
 ---
 
@@ -533,4 +533,4 @@ Known gaps (not done, by decision or pending):
 - Passwords use scrypt (D8) instead of argon2id; sessions have a fixed 30-day expiry, not sliding.
 - No Playwright E2E suite; the sanity run drives the real host over HTTP instead.
 - Not tested on real devices: two phones over Tailscale on different networks, iOS install, Ollama.
-- Defaults D2–D5 still await confirmation.
+- Defaults D2–D5 confirmed by the user on 2026-12-05.

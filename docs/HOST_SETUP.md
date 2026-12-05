@@ -71,3 +71,20 @@ kept and sent again.
   flatmates' entries appear within a second. Without it, devices still check every 60 seconds and on reconnect.
 - New expenses and payments made offline wait on the device and are replayed in order. Each carries a unique key,
   so a replay can never create a duplicate.
+
+## AI features (optional)
+
+Everything AI runs on the host. Nothing is sent to a cloud service, and the server refuses a model address
+that is not on this computer.
+
+- **Works with no setup:** insights, forecast, and the assistant (it understands common questions with built-in rules).
+- **Bill scanner:** install Tesseract on the host.
+  - macOS: `brew install tesseract`
+  - Ubuntu/Debian: `sudo apt install tesseract-ocr`
+  - Windows: install from the UB Mannheim build and set `FLATMATE_TESSERACT` to the full path of `tesseract.exe`.
+- **Local model (better understanding of free-form questions and messy bills):** install Ollama
+  (<https://ollama.com>), then `ollama pull qwen2.5:3b-instruct`. FlatMate finds it automatically.
+  Use another model with `FLATMATE_OLLAMA_MODEL`, or switch AI off with `FLATMATE_AI=off`.
+
+The model only chooses which read-only report to run, or reads fields off a bill. Every amount in an answer comes
+from your records, and a scanned bill is never saved until a person checks it and presses Save.

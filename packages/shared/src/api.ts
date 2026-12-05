@@ -174,3 +174,44 @@ export interface MonthlyReportDto {
 }
 export interface TrendMonthDto { month: string; total: number; bySource: Record<ExpenseSource, number>; byCategory: Record<string, number> }
 export interface TrendReportDto { months: TrendMonthDto[]; categories: { id: string; name: string; icon: string }[] }
+
+// ---- Phase 8: AI (local, optional) ----
+export interface RangeDto { low: number; expected: number; high: number }
+export interface ForecastDto {
+  month: string;
+  /** Complete months the forecast is based on. */
+  window: { from: string; to: string };
+  total: RangeDto;
+  categories: ({ categoryId: string; name: string; monthsWithData: number } & RangeDto)[];
+  limitations: string[];
+}
+export interface InsightDto {
+  kind: 'SPIKE' | 'DROP' | 'NEW' | 'TOP';
+  categoryId: string | null;
+  message: string;
+  current: number;
+  average: number | null;
+}
+export interface InsightsDto { month: string; partialMonth: boolean; window: { from: string; to: string }; insights: InsightDto[]; forecast: ForecastDto }
+export interface AiStatusDto { llm: boolean; model: string | null; ocr: boolean }
+export const askRequest = z.object({ question: z.string().trim().min(2).max(500) });
+export interface AskResponse {
+  answer: string;
+  /** Which read-only tool produced the figures, and with what arguments. Shown so answers are checkable. */
+  tool: string | null;
+  args: Record<string, unknown>;
+  data: unknown;
+  via: 'rules' | 'llm';
+}
+export const scanBillRequest = z.object({
+  /** Base64 image (PNG/JPEG), without the data: prefix. */
+  image: z.string().min(100).max(7_000_000),
+  mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
+});
+export interface BillDraftDto {
+  title: string | null; categoryId: string | null; total: number | null; expenseDate: string | null; dueDate: string | null;
+  billingFrom: string | null; billingTo: string | null; provider: string | null;
+  confidence: 'low' | 'medium' | 'high'; via: 'rules' | 'llm';
+  duplicateOf: { expenseId: string; title: string; reason: string } | null;
+  rawText: string;
+}

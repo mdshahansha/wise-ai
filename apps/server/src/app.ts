@@ -15,6 +15,8 @@ import { registerRentomojoRoutes } from './modules/rentomojo';
 import { registerSyncRoutes } from './modules/sync';
 import { registerBackupRoutes } from './modules/backups';
 import { registerReportRoutes } from './modules/reports';
+import { registerAiRoutes, type AiOptions } from './modules/ai';
+import { noLlm } from './ai/ollama';
 import fastifyStatic from '@fastify/static';
 import type { ServerOptions } from 'node:https';
 
@@ -25,9 +27,11 @@ export interface AppOptions {
   webRoot?: string;
   /** TLS key and certificate, e.g. from `tailscale cert`. */
   https?: Pick<ServerOptions, 'key' | 'cert'>;
+  /** Local AI: model client and Tesseract path. Defaults to no model and `tesseract` on PATH. */
+  ai?: AiOptions;
 }
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 export const CSRF_HEADER = 'x-flatmate';
 
 export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
@@ -89,6 +93,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
   registerSyncRoutes(app, db);
   registerBackupRoutes(app, db, opts.dataDir);
   registerReportRoutes(app, db);
+  registerAiRoutes(app, db, opts.ai ?? { llm: noLlm, tesseract: 'tesseract' });
 
   if (opts.webRoot) {
     const webRoot = opts.webRoot;

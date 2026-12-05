@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { openDatabase } from './database/db';
+import { noLlm, ollamaClient } from './ai/ollama';
 
 const config = loadConfig();
 mkdirSync(config.FLATMATE_DATA_DIR, { recursive: true });
@@ -15,7 +16,8 @@ const https = config.FLATMATE_TLS_CERT && config.FLATMATE_TLS_KEY
   ? { cert: readFileSync(config.FLATMATE_TLS_CERT), key: readFileSync(config.FLATMATE_TLS_KEY) }
   : undefined;
 
-const app = buildApp(db, { dataDir: config.FLATMATE_DATA_DIR, webRoot, https });
+const llm = config.FLATMATE_AI === 'off' ? noLlm : ollamaClient(config.FLATMATE_OLLAMA_URL, config.FLATMATE_OLLAMA_MODEL);
+const app = buildApp(db, { dataDir: config.FLATMATE_DATA_DIR, webRoot, https, ai: { llm, tesseract: config.FLATMATE_TESSERACT } });
 app
   .listen({ host: config.FLATMATE_HOST, port: config.FLATMATE_PORT })
   .then((address) => {

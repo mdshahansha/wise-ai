@@ -19,7 +19,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
   { section: 'Household', items: [
     { path: '/members', label: 'Members', icon: Users, phase: 3, description: 'Flatmate profiles and balances.' },
     { path: '/reports', label: 'Reports', icon: ChartNoAxesCombined, phase: 7, description: 'Trends, history and exports.' },
-    { path: '/ai', label: 'AI Assistant', icon: Sparkles, phase: 8, description: 'Ask questions about your household money.' },
+    { path: '/ai', label: 'AI Assistant', icon: Sparkles, phase: 8, description: 'Ask questions, scan bills, see insights.' },
     { path: '/settings', label: 'Settings', icon: Settings, phase: 3, description: 'Theme, devices, backups and more.' },
   ] },
 ];

@@ -51,18 +51,23 @@ function initialInputs(e: ExpenseDto | undefined): Record<string, string> {
   return Object.fromEntries(e.shares.map((s) => [s.memberId, fromPaise(s.amount)]));
 }
 
-export function ExpenseForm({ members, categories, kind, meId, initial, onSubmit, busy, submitLabel }: {
-  members: MemberDto[]; categories: CategoryDto[]; kind: 'SHARED' | 'EXTRA'; meId: string; initial?: ExpenseDto;
+/** Starting values for a new expense, e.g. from a scanned bill. Ignored when editing (`initial`). */
+export type ExpensePrefill = Partial<Pick<ExpenseDto, 'categoryId' | 'title' | 'description' | 'total' | 'expenseDate' | 'dueDate'>>;
+
+export function ExpenseForm({ members, categories, kind, meId, initial, prefill, onSubmit, busy, submitLabel }: {
+  members: MemberDto[]; categories: CategoryDto[]; kind: 'SHARED' | 'EXTRA'; meId: string; initial?: ExpenseDto; prefill?: ExpensePrefill;
   onSubmit: (v: ExpenseFormValue) => void; busy: boolean; submitLabel: string;
 }) {
   const active = members.filter((m) => m.active || initial?.shares.some((s) => s.memberId === m.id));
   const cats = categories.filter((c) => !c.archived && (kind === 'EXTRA' ? c.kind === 'EXTRA' : c.kind === 'BILL' || c.kind === 'EXTRA'));
-  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? cats[0]?.id ?? '');
-  const [title, setTitle] = useState(initial?.title ?? '');
-  const [description, setDescription] = useState(initial?.description ?? '');
-  const [totalText, setTotalText] = useState(initial ? fromPaise(initial.total) : '');
-  const [date, setDate] = useState(initial?.expenseDate ?? todayIso());
-  const [due, setDue] = useState(initial?.dueDate ?? '');
+  const start = initial ?? prefill;
+  const startCat = start?.categoryId && cats.some((c) => c.id === start.categoryId) ? start.categoryId : undefined;
+  const [categoryId, setCategoryId] = useState(startCat ?? cats[0]?.id ?? '');
+  const [title, setTitle] = useState(start?.title ?? '');
+  const [description, setDescription] = useState(start?.description ?? '');
+  const [totalText, setTotalText] = useState(start?.total ? fromPaise(start.total) : '');
+  const [date, setDate] = useState(start?.expenseDate ?? todayIso());
+  const [due, setDue] = useState(start?.dueDate ?? '');
   // Edits re-open as custom amounts so the previously confirmed split is shown exactly.
   const [method, setMethod] = useState<Method>(initial ? 'CUSTOM' : 'EQUAL');
   const [selected, setSelected] = useState<string[]>(initial ? initial.shares.map((s) => s.memberId) : active.map((m) => m.id));

@@ -10,6 +10,7 @@ Status: APPROVED 2026-12-05 (lightweight stack).
 | D2 | Rent payee: default = one designated "rent collector" member (configurable); members may also mark direct-to-landlord. | Default, pending user confirmation |
 | D3 | Rentomojo: full-month charge default; pro-rata by days as a setting. | Default, pending user confirmation |
 | D4 | Rent schedules, room assignments, period close: host-online only. Expenses and payments allowed offline. | Default, pending user confirmation |
+| D12 | AI: model only routes to read-only tools or reads bill fields; figures and text come from code. See Phase 8 status. | Decided (Phase 8) |
 | D11 | PDF export via browser print + print stylesheet; no PDF library. See Phase 7 status. | Decided (Phase 7) |
 | D10 | Change feed sends ids + versions only; devices refetch open pages. See Phase 6 status. | Decided (Phase 6) |
 | D5 | HTTPS via `tailscale cert` (MagicDNS + HTTPS enabled in Tailscale admin). | Default, pending user confirmation |
@@ -460,3 +461,29 @@ selectable text, works offline. Charts stay hand-rolled (D6): Reports chunk 2.5 
 
 Tests: engine 24, server 62 (5 new, incl. S16 report = ledger), web 17 — all passing.
 Checked in the browser on a throwaway database with 6 months of data.
+
+## Phase 8 status (2026-12-05)
+
+Done:
+- `GET /ai/status` (model and OCR availability), `GET /ai/insights` (+ forecast), `POST /ai/ask`, `POST /ai/scan-bill`.
+- Assistant: six whitelisted read-only tools (`getMyBalance`, `getCategoryTotal`, `getUnpaidMembers`, `comparePeriods`,
+  `getOutstandingByMember`, `getForecast`) run with the caller's flat and identity. A keyword planner (months in plain
+  words, category aliases) handles common questions with no model; Ollama, when present, only picks a tool and its
+  args, which are Zod-validated. Answer text and figures are produced by the tool, never by the model.
+- Insights: per-category mean, MoM change, z-score; flags only changes ≥ ₹500 that are ≥ 2σ or ≥ 40%; "new" and
+  "biggest item". Forecast: mean of last 3 complete months, range ±1σ over 6 months, recurring categories only,
+  stated window and limitations.
+- Bill scanner: image checked by magic bytes, ≤ 5 MB, client downscales to 2000 px JPEG; Tesseract via stdin (nothing
+  written to disk); rule-based extraction of amount, bill/due dates (Indian formats), billing period, provider →
+  category; model fills gaps when present, and an amount disagreement lowers confidence. Duplicate check by image
+  sha256 (only the hash is stored, migration 0004) and same category + amount within ±1 month. Result is a draft
+  that opens the normal expense form; nothing is saved without the user.
+- Privacy: `FLATMATE_OLLAMA_URL` must be 127.0.0.1/localhost; `FLATMATE_AI=off` disables the model; scans rate-limited
+  to 6/min per member.
+
+Decision D12: the model never writes answer text or amounts. It routes to a tool or reads bill fields; deterministic code
+does the rest. Answers stay correct on a small 3B model, and the feature works with no model at all.
+
+Tests: engine 24, server 81 (19 new incl. S23: assistant figures equal reports/balances; model cannot call unknown
+tools; bad args rejected), web 17 — all passing. Real Tesseract read a rendered BESCOM-style bill correctly.
+Not verified here: Ollama (not installed on this machine), photo upload from a real phone camera.

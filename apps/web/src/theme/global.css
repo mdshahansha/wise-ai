@@ -291,3 +291,16 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
   .print-only { display: block; }
 }
 .bars-empty { display: grid; place-items: center; color: var(--c-muted); font-size: var(--fs-sm); border: 1px dashed var(--c-border); border-radius: var(--r-md); }
+
+/* AI assistant (Phase 8) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-text); border-radius: var(--r-full); padding: 6px 12px; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.chip:hover { border-color: var(--c-primary); }
+.chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-height: 360px; overflow-y: auto; }
+.chat-q { align-self: flex-end; margin-left: auto; width: fit-content; max-width: 85%; background: var(--c-primary); color: #fff; padding: 8px 12px; border-radius: 14px 14px 4px 14px; font-size: var(--fs-sm); }
+.chat-a { margin-top: 6px; max-width: 92%; background: var(--c-surface-2); padding: 10px 12px; border-radius: 14px 14px 14px 4px; font-size: var(--fs-sm); line-height: 1.5; }
+.chat-src { margin: 6px 0 0; font-size: var(--fs-xs); color: var(--c-muted); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: var(--fs-sm); }
+.kv dt { color: var(--c-muted); }
+.kv dd { margin: 0; }
+.notice-warning { background: var(--c-warning-soft); color: var(--c-warning); }

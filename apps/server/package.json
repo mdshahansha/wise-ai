@@ -1,0 +1,19 @@
+{
+  "name": "@flatmate/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@flatmate/financial-engine": "workspace:*",
+    "@flatmate/shared": "workspace:*",
+    "fastify": "^5.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": { "tsx": "^4.19.2", "@types/node": "^22.10.1" }
+}

@@ -56,3 +56,8 @@ export interface RentomojoMonthDto {
   expense: ExpenseDto | null;
   lines: { itemId: string; itemName: string; days: number; amount: number }[];
 }
+
+export interface TrendReportDto {
+  months: { month: string; total: number; bySource: Record<ExpenseSource, number>; byCategory: Record<string, number> }[];
+  categories: { id: string; name: string; icon: string }[];
+}

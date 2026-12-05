@@ -33,6 +33,7 @@ export default defineConfig({
       { find: 'react-native-mmkv', replacement: shim('mmkv.ts') },
       { find: 'react-native-keychain', replacement: shim('keychain.ts') },
       { find: 'react-native-restart', replacement: shim('restart.ts') },
+      { find: '@notifee/react-native', replacement: shim('notifee.ts') },
     ],
   },
   optimizeDeps: { esbuildOptions: { resolveExtensions: ['.web.js', '.js', '.ts', '.tsx'], loader: { '.js': 'jsx' } } },

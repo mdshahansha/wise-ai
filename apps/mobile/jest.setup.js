@@ -38,3 +38,13 @@ jest.mock('@op-engineering/op-sqlite', () => {
     },
   };
 });
+jest.mock('@notifee/react-native', () => ({
+  __esModule: true,
+  default: {
+    requestPermission: jest.fn(async () => ({ authorizationStatus: 1 })),
+    createChannel: jest.fn(async (c) => c.id),
+    displayNotification: jest.fn(async () => 'id'),
+  },
+  AndroidImportance: { DEFAULT: 3 },
+  AuthorizationStatus: { DENIED: 0, AUTHORIZED: 1, PROVISIONAL: 2 },
+}));

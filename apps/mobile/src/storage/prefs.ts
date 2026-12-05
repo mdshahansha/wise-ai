@@ -24,4 +24,6 @@ export const prefs = {
     return v === 'ar' || v === 'ur' ? v : 'en';
   },
   setLanguage: (v: LanguageCode) => store.set('language', v),
+  reminders: () => store.getString('reminders') !== 'off',
+  setReminders: (on: boolean) => store.set('reminders', on ? 'on' : 'off'),
 };

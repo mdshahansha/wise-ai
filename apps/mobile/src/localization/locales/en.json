@@ -197,5 +197,33 @@
     "rejected": "Rejected by the host",
     "discard": "Discard",
     "syncNow": "Sync now"
+  },
+  "reports": {
+    "title": "Reports",
+    "range": "{{from}} to {{to}}",
+    "trend": "Monthly spending",
+    "rangeTotal": "Total for these months",
+    "average": "average {{amount}} a month",
+    "export": "Share as CSV"
+  },
+  "notify": {
+    "channel": "Reminders",
+    "setting": "Reminders",
+    "settingHint": "Payments waiting for you to verify, and your shares that are due or overdue.",
+    "on": "On",
+    "off": "Off",
+    "denied": "Notifications are blocked for FlatMate. Allow them in the phone settings.",
+    "verify": {
+      "title": "Payment to verify",
+      "body": "{{from}} says they paid you {{amount}}."
+    },
+    "overdue": {
+      "title": "Payment overdue",
+      "body": "{{title}}: you still owe {{amount}} (due {{date}})."
+    },
+    "dueSoon": {
+      "title": "Payment due soon",
+      "body": "{{title}}: {{amount}} due on {{date}}."
+    }
   }
 }

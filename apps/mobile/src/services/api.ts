@@ -36,6 +36,18 @@ export function createApi(baseUrl: string) {
     get: <T>(p: string) => request<T>('GET', p),
     post: <T>(p: string, b?: unknown) => request<T>('POST', p, b ?? {}),
     patch: <T>(p: string, b: unknown) => request<T>('PATCH', p, b),
+    /** Plain-text GET (CSV export). Same headers and error mapping as JSON calls. */
+    getText: async (p: string): Promise<string> => {
+      let res: Response;
+      try { res = await fetch(root + p, { credentials: 'include', headers: { 'x-flatmate': '1' } }); }
+      catch { throw new ApiError(0, NETWORK, 'Host unreachable'); }
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null))?.error;
+        if (!err && res.status >= 500) throw new ApiError(res.status, NETWORK, 'Host unreachable');
+        throw new ApiError(res.status, err?.code ?? 'UNKNOWN', err?.message ?? `HTTP ${res.status}`);
+      }
+      return res.text();
+    },
     health: () => request<{ status: string; version: string }>('GET', '/health'),
   };
 }

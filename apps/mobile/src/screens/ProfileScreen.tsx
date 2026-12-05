@@ -11,6 +11,8 @@ import { LANGUAGES, restartApp, setLanguage, useTranslation, type Language } fro
 import { useAppDispatch, useAppSelector } from '../store';
 import { logout } from '../store/authSlice';
 import { languageChanged } from '../store/settingsSlice';
+import { requestReminderPermission } from '../notifications/notifier';
+import { prefs } from '../storage/prefs';
 import type { StackParamList } from '../navigation/RootNavigator';
 import { useTheme, type ThemePreference } from '../theme/ThemeProvider';
 
@@ -22,6 +24,13 @@ export function ProfileScreen() {
   const { preference, setPreference } = useTheme();
   const [busy, setBusy] = useState(false);
   const nav = useNavigation<NavigationProp<StackParamList>>();
+  const [reminders, setReminders] = useState(prefs.reminders() ? 'on' : 'off');
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  const pickReminders = async (v: 'on' | 'off') => {
+    setReminderNote(null);
+    if (v === 'on' && !(await requestReminderPermission().catch(() => false))) { setReminderNote(t('notify.denied')); return; }
+    prefs.setReminders(v === 'on'); setReminders(v);
+  };
 
   const pickLanguage = async (lang: Language) => {
     const restart = await setLanguage(lang);
@@ -33,6 +42,7 @@ export function ProfileScreen() {
       <AppText variant="title">{me?.member.displayName}</AppText>
       <AppText tone="secondary">{me ? `${me.flat.name} · ${t(me.member.role === 'ADMIN' ? 'profile.admin' : 'profile.member')}` : ''}</AppText>
 
+      <Button testID="btn-open-reports" kind="secondary" title={t('reports.title')} onPress={() => nav.navigate('Reports')} />
       <Button testID="btn-open-rentomojo" kind="secondary" title={t('rm.title')} onPress={() => nav.navigate('Rentomojo')} />
 
       <Card>
@@ -52,6 +62,15 @@ export function ProfileScreen() {
             <Button testID="btn-restart" kind="secondary" title={t('settings.restartNow')} onPress={restartApp} />
           </>
         ) : null}
+      </Card>
+
+      <Card>
+        <AppText variant="heading">{t('notify.setting')}</AppText>
+        <AppText tone="secondary">{t('notify.settingHint')}</AppText>
+        <Segmented<'on' | 'off'> testID="reminders" label={t('notify.setting')} value={reminders as 'on' | 'off'}
+          onChange={(v) => { pickReminders(v).catch(() => undefined); }}
+          options={[{ value: 'on', label: t('notify.on') }, { value: 'off', label: t('notify.off') }]} />
+        {reminderNote ? <Banner tone="warning" text={reminderNote} /> : null}
       </Card>
 
       <PendingChanges />

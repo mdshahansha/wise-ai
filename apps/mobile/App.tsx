@@ -7,6 +7,7 @@ import { RootNavigator } from './src/navigation/RootNavigator';
 import { store, useAppDispatch, useAppSelector } from './src/store';
 import { restoreSession } from './src/store/authSlice';
 import { startSyncEngine } from './src/offline/syncEngine';
+import { checkReminders } from './src/notifications/notifier';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
 applySavedLanguage();
@@ -18,6 +19,10 @@ function Shell() {
   useEffect(() => { dispatch(restoreSession()).catch(() => undefined); }, [dispatch]);
   // Sync runs only while signed in; signing out stops it.
   useEffect(() => (signedIn ? startSyncEngine() : undefined), [signedIn]);
+  // After each sync that brought new data, look for things to remind this member about.
+  const me = useAppSelector((s) => s.auth.me);
+  const revision = useAppSelector((s) => s.sync.revision);
+  useEffect(() => { if (signedIn && me) checkReminders(me).catch(() => undefined); }, [signedIn, me, revision]);
   return (
     <>
       <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />

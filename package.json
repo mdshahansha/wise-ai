@@ -1,0 +1,17 @@
+{
+  "name": "flatmate",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @flatmate/web dev",
+    "dev:server": "pnpm --filter @flatmate/server dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

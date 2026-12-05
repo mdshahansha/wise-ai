@@ -8,14 +8,15 @@ interface ModalProps {
   description?: string;
   children?: ReactNode;
   footer?: ReactNode;
+  wide?: boolean;
 }
 
-export function ReusableModal({ open, onOpenChange, title, description, children, footer }: ModalProps) {
+export function ReusableModal({ open, onOpenChange, title, description, children, footer, wide }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="dialog" aria-describedby={description ? undefined : undefined}>
+        <Dialog.Content className={wide ? 'dialog dialog-wide' : 'dialog'}>
           <Dialog.Title className="dialog-title">{title}</Dialog.Title>
           {description ? <Dialog.Description className="dialog-desc">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
           {children}

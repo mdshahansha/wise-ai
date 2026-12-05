@@ -11,11 +11,13 @@ import { SummaryCard } from '../../components/SummaryCard';
 import { formatMonthShort } from '../../utils/month';
 import { computeSample, CURRENT_USER_ID, SAMPLE_MEMBERS, SAMPLE_MONTHLY_TOTALS, statusFor } from './sampleData';
 import { summarise } from './summarise';
+import { useAuth } from '../../store/authStore';
 
 const SAMPLE_MONTH = '2026-12';
 const TODAY = '2026-12-05';
 
 export default function DashboardPage() {
+  const firstName = useAuth((s) => s.me?.member.displayName.split(' ')[0] ?? '');
   const [month, setMonth] = useState(SAMPLE_MONTH);
   const [view, setView] = useState<'household' | 'personal'>('household');
   const expenses = useMemo(() => (month === SAMPLE_MONTH ? computeSample() : []), [month]);
@@ -24,11 +26,11 @@ export default function DashboardPage() {
 
   return (
     <div className="stack">
-      <div className="notice" role="note"><Info size={16} aria-hidden />Design preview with sample data. Live household data arrives in later phases.</div>
+      <div className="notice" role="note"><Info size={16} aria-hidden />Sample data preview. The dashboard switches to your flat’s real numbers in Phase 7 — Rooms, Expenses and Members already use live data.</div>
 
       <div className="page-head">
         <div>
-          <h2 className="page-title">{greeting()}, Aarav</h2>
+          <h2 className="page-title">{greeting()}, {firstName}</h2>
           <p className="page-sub">Here’s where the flat stands this month.</p>
         </div>
         <div className="row" style={{ flexWrap: 'wrap' }}>

@@ -1,0 +1,80 @@
+import { KeyRound, LogOut, MonitorSmartphone, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { ConfirmDialog } from '../../components/Dialogs';
+import { MemberAvatar } from '../../components/MemberAvatar';
+import { ErrorState, LoadingSkeleton } from '../../components/States';
+import { ThemeSwitcher } from '../../components/ThemeSwitcher';
+import { useApi } from '../../hooks/useApi';
+import { api, errorMessage } from '../../services/api';
+import { useAuth } from '../../store/authStore';
+import { toast } from '../../store/toastStore';
+import { formatDate } from '../../utils/date';
+import { ResetPasswordDialog } from '../members/MembersPage';
+
+interface Device { id: string; memberId: string; name: string; lastSeenAt: string; revokedAt: string | null }
+
+export default function SettingsPage() {
+  const { me, logout } = useAuth();
+  const devices = useApi<Device[]>('/devices');
+  const [pw, setPw] = useState(false);
+  const [revoke, setRevoke] = useState<Device | null>(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  if (!me) return null;
+  const mine = (devices.data ?? []).filter((d) => d.memberId === me.member.id);
+
+  const doRevoke = async () => {
+    if (!revoke) return;
+    try { await api.post(`/devices/${revoke.id}/revoke`); toast.success(`${revoke.name} signed out`); devices.reload(); }
+    catch (e) { toast.error(errorMessage(e)); }
+  };
+
+  return (
+    <div className="stack" style={{ maxWidth: 720 }}>
+      <div className="page-head"><div><h2 className="page-title">Settings</h2><p className="page-sub">Your account, appearance and devices.</p></div></div>
+
+      <section className="card">
+        <div className="card-head"><h3 className="card-title">Account</h3></div>
+        <div className="list-row">
+          <MemberAvatar name={me.member.displayName} size={40} />
+          <div className="row-main"><div className="row-title">{me.member.displayName}</div><div className="row-sub">@{me.member.username} · {me.member.role === 'ADMIN' ? 'Admin' : 'Member'} · {me.flat.name}</div></div>
+        </div>
+        <div className="row card-pad" style={{ paddingTop: 12, paddingBottom: 16, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={() => setPw(true)}><KeyRound size={15} />Change password</button>
+          <button className="btn" onClick={() => setConfirmLogout(true)}><LogOut size={15} />Sign out</button>
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="card-head"><h3 className="card-title">Appearance</h3><ThemeSwitcher /></div>
+        <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>Light, dark, or follow your device. Saved on this device.</p>
+      </section>
+
+      <section className="card">
+        <div className="card-head"><h3 className="card-title">Your devices</h3><ShieldCheck size={16} className="muted" /></div>
+        {devices.loading && !devices.data ? <div className="card-pad"><LoadingSkeleton rows={2} /></div>
+          : devices.error ? <ErrorState description={devices.error} onRetry={devices.reload} />
+          : (
+            <ul className="list">
+              {mine.map((d) => (
+                <li className="list-row" key={d.id}>
+                  <span className="summary-icon"><MonitorSmartphone size={16} /></span>
+                  <div className="row-main">
+                    <div className="row-title">{d.name}{d.id === me.deviceId && <span className="muted"> (this device)</span>}</div>
+                    <div className="row-sub">Last active {formatDate(d.lastSeenAt.slice(0, 10))}</div>
+                  </div>
+                  {d.revokedAt ? <span className="badge badge-neutral">Signed out</span>
+                    : d.id !== me.deviceId && <button className="btn btn-sm" onClick={() => setRevoke(d)}>Sign out</button>}
+                </li>
+              ))}
+            </ul>
+          )}
+      </section>
+
+      <ResetPasswordDialog member={pw ? me.member : null} onClose={() => setPw(false)} />
+      <ConfirmDialog open={revoke !== null} onOpenChange={(o) => !o && setRevoke(null)} title={`Sign out ${revoke?.name ?? ''}?`}
+        description="That device will need to sign in again." confirmLabel="Sign out device" destructive onConfirm={() => void doRevoke()} />
+      <ConfirmDialog open={confirmLogout} onOpenChange={setConfirmLogout} title="Sign out of FlatMate?" description="You will need your password to sign in again on this device."
+        confirmLabel="Sign out" onConfirm={() => void logout()} />
+    </div>
+  );
+}

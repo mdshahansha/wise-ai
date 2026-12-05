@@ -372,3 +372,15 @@ Done: monorepo, strict TS, shared package, financial engine, Fastify skeleton, P
 Decision D6: charts use a hand-rolled SVG/CSS bar + breakdown instead of Recharts for the dashboard (keeps initial JS at 88 KB gz). Recharts may be lazy-loaded on the Reports route in Phase 7 if needed.
 
 Not yet built (scheduled later): DataTable, NotificationCenter content, auth, persistence. Non-dashboard routes show an honest "scheduled for Phase N" state.
+
+## Phase 3 status (2026-12-05)
+
+Done: auth (setup, login, sessions, devices, lockout), members, rooms, effective-dated rent schedules, room assignments, idempotent monthly rent generation with persisted per-member snapshots, categories, shared + extra expenses with multi-payer splits, revisions and voiding. Web: sign-in and first-run setup, Members, Rooms & Rent, Expenses, Extra Expenses (live split preview, excluded members shown), Settings (password, sign out, devices, theme).
+
+Decision D7: SQLite through Node's built-in `node:sqlite` instead of better-sqlite3. pnpm 10 blocks native build scripts by default and the host would need a C++ toolchain; the built-in module needs nothing. Requires Node >= 22.13 on the host. It still prints an "experimental" warning on Node 24.
+
+Decision D8: passwords hashed with Node's built-in scrypt (N=16384, r=8, p=1) instead of the argon2 package, for the same reason (no native build). Format is versioned (`scrypt$N$r$p$salt$hash`), so it can be upgraded later.
+
+Decision D9: a room whose occupants are all on FIXED shares that do not add up to the room rent blocks rent generation with a clear error. The app refuses to guess who covers the gap.
+
+Not yet: receipt upload (needs attachments, Phase 4+), category management UI (API exists), member detail page with balances (needs payments, Phase 4), dashboard on live data (Phase 7). Expense and member screens need the host online until Phase 5 adds offline storage.

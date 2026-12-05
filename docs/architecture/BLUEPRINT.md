@@ -487,3 +487,50 @@ does the rest. Answers stay correct on a small 3B model, and the feature works w
 Tests: engine 24, server 81 (19 new incl. S23: assistant figures equal reports/balances; model cannot call unknown
 tools; bad args rejected), web 17 — all passing. Real Tesseract read a rendered BESCOM-style bill correctly.
 Not verified here: Ollama (not installed on this machine), photo upload from a real phone camera.
+
+## Phase 9 status (2026-12-05): production readiness
+
+Security review and fixes:
+- Authorization matrix test built from the app's own route registry: all 57+ API routes return 401 without a
+  session (except health, setup status, setup, login); every mutation needs the CSRF header; members get 403 on all
+  21 admin routes, and the admin list is checked against the code so a new route can't slip through.
+- Web responses now carry a Content-Security-Policy (inline scripts allowed only by SHA-256 hash), X-Frame-Options
+  DENY, COOP and a Permissions-Policy. Data folder 0700, database and backups 0600.
+- Bug fixed: reversing a payment left its allocation rows behind. Balances were still correct (reads ignore reversed
+  payments), but those rows could make a share look over-allocated to raw queries. Reversal now releases them and
+  re-allocates the member's other payments, as voiding an expense already did.
+
+Integrity and recovery:
+- `pnpm check`: read-only ledger check (shares = payers = total for every live expense, no over-allocation,
+  allocations only on counting payments and confirmed expenses, safety triggers present, foreign keys, SQLite
+  integrity). Your real database passes.
+- Backup → fresh host on the backup file → identical balances, reports, trend and CSV (automated test).
+
+Performance:
+- Dexie loads on first use instead of in the start-up bundle: initial JS 125 → 92.5 KB gzip.
+- Build writes brotli and gzip copies; the host serves them (`preCompressed`). Main chunk 284 KB → 82 KB on the wire.
+- Lighthouse (mobile emulation): performance 98, accessibility 100, best practices 96; installable PWA in Chrome.
+
+Final sanity run (`pnpm sanity -- --lighthouse`): 23/23 checks passed, see `docs/testing/SANITY_REPORT.md`.
+
+Acceptance criteria (§22):
+
+| # | Criterion | Status |
+|---|---|---|
+| 1 | Scenarios and business rules have automated tests | Mostly. Tests tagged by scenario/rule exist across engine and server; no separate traceability document. |
+| 2 | Σshares = Σpayers = total | Yes: `pnpm check`, integrity test, sanity run |
+| 3 | Regenerating rent/Rentomojo is a no-op; history unchanged | Yes: tests + sanity run |
+| 4 | No mutation without session; members blocked from admin endpoints | Yes: full route matrix test |
+| 5 | Offline after first visit; offline writes sync once, no duplicates | Yes for logic (client tests, idempotent replay, browser check in Phase 5). No Playwright E2E. |
+| 6 | Initial JS ≤ 150 KB gz; Lighthouse perf ≥ 90, a11y ≥ 95; installable | Yes: 92.5 KB, 98, 100, installable in Chrome. iOS install not verified. |
+| 7 | Theme with no flash; all states | Yes |
+| 8 | AI off → all other flows work | Yes: sanity run uses `FLATMATE_AI=off` |
+| 9 | Backup → wipe → restore = identical | Yes: automated test |
+| 10 | Definition of Done | See gaps below |
+
+Known gaps (not done, by decision or pending):
+- Backups are plain SQLite copies with 0600 permissions, not encrypted with a passphrase (§14 asked for AES-GCM).
+- Passwords use scrypt (D8) instead of argon2id; sessions have a fixed 30-day expiry, not sliding.
+- No Playwright E2E suite; the sanity run drives the real host over HTTP instead.
+- Not tested on real devices: two phones over Tailscale on different networks, iOS install, Ollama.
+- Defaults D2–D5 still await confirmation.

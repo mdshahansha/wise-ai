@@ -19,6 +19,9 @@ import { registerAiRoutes, type AiOptions } from './modules/ai';
 import { noLlm } from './ai/ollama';
 import fastifyStatic from '@fastify/static';
 import type { ServerOptions } from 'node:https';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { contentSecurityPolicy } from './core/csp';
 
 export interface AppOptions {
   /** Folder holding flatmate.sqlite; backups go in its `backups` subfolder. */
@@ -34,14 +37,33 @@ export interface AppOptions {
 export const VERSION = '0.6.0';
 export const CSRF_HEADER = 'x-flatmate';
 
+declare module 'fastify' {
+  interface FastifyInstance {
+    /** Every API route registered, for the authorization matrix test. */
+    apiRoutes: { method: string; url: string }[];
+  }
+}
+
 export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
   const app = (opts.https
     ? Fastify({ logger: false, bodyLimit: 1_000_000, trustProxy: false, https: opts.https })
     : Fastify({ logger: false, bodyLimit: 1_000_000, trustProxy: false })) as unknown as FastifyInstance;
+  const apiRoutes: { method: string; url: string }[] = [];
+  app.decorate('apiRoutes', apiRoutes);
+  app.addHook('onRoute', (r) => {
+    for (const m of [r.method].flat()) if (m !== 'HEAD' && r.url.startsWith('/api/')) apiRoutes.push({ method: m, url: r.url });
+  });
+
+  const indexPath = opts.webRoot ? join(opts.webRoot, 'index.html') : undefined;
+  const csp = indexPath && existsSync(indexPath) ? contentSecurityPolicy(readFileSync(indexPath, 'utf8')) : "default-src 'none'; frame-ancestors 'none'";
 
   app.addHook('onRequest', async (req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    reply.header('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
+    reply.header('Content-Security-Policy', csp);
     if (opts.https) reply.header('Strict-Transport-Security', 'max-age=31536000');
     if (!req.url.startsWith('/api/')) return;
     reply.header('Cache-Control', 'no-store');
@@ -101,6 +123,8 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
       root: webRoot,
       wildcard: false,
       cacheControl: false,
+      // Serves the .br / .gz files written at build time when the browser accepts them.
+      preCompressed: true,
       // Hashed build files never change; the shell and service worker must always revalidate.
       setHeaders: (res, path) => {
         res.raw.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache');

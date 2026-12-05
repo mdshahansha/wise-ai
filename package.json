@@ -10,7 +10,9 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "host": "pnpm --filter @flatmate/web build && pnpm --filter @flatmate/server start",
-    "host:setup": "bash scripts/host-setup.sh"
+    "host:setup": "bash scripts/host-setup.sh",
+    "sanity": "node scripts/sanity.mjs",
+    "check": "pnpm --filter @flatmate/server check"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

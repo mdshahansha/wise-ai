@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildApp } from './app';
@@ -7,8 +7,11 @@ import { openDatabase } from './database/db';
 import { noLlm, ollamaClient } from './ai/ollama';
 
 const config = loadConfig();
-mkdirSync(config.FLATMATE_DATA_DIR, { recursive: true });
+mkdirSync(config.FLATMATE_DATA_DIR, { recursive: true, mode: 0o700 });
+// Money data and backups: readable only by the user running the host.
+try { chmodSync(config.FLATMATE_DATA_DIR, 0o700); } catch { /* Windows or not owner */ }
 const db = openDatabase(join(config.FLATMATE_DATA_DIR, 'flatmate.sqlite'));
+try { chmodSync(join(config.FLATMATE_DATA_DIR, 'flatmate.sqlite'), 0o600); } catch { /* ignore */ }
 
 const defaultWebRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 const webRoot = config.FLATMATE_WEB_ROOT ?? (existsSync(join(defaultWebRoot, 'index.html')) ? defaultWebRoot : undefined);

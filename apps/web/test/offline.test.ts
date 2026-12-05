@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../src/services/api';
-import { clearLocalData, localDb, readCache } from '../src/services/localDb';
+import { clearLocalData, openLocalDb, readCache } from '../src/services/localDb';
 import { flushOutbox, listOutbox, retryEntry } from '../src/services/outbox';
 import { useSyncStore } from '../src/store/syncStore';
 
@@ -87,15 +87,15 @@ describe('outbox', () => {
   it('does not queue validation errors from a reachable host', async () => {
     handler = () => json(400, { error: { code: 'VALIDATION', message: 'Bad amount' } });
     await expect(api.submit('/expenses', expense('x', 'X'), 'X')).rejects.toMatchObject({ status: 400 });
-    expect(await localDb.outbox.count()).toBe(0);
+    expect(await (await openLocalDb()).outbox.count()).toBe(0);
   });
 
   it('sign-out wipes cached data and the outbox', async () => {
     handler = down;
     await api.submit('/expenses', expense('a', 'A'), 'A');
     await clearLocalData();
-    expect(await localDb.outbox.count()).toBe(0);
-    expect(await localDb.cache.count()).toBe(0);
+    expect(await (await openLocalDb()).outbox.count()).toBe(0);
+    expect(await (await openLocalDb()).cache.count()).toBe(0);
   });
 });
 
@@ -146,6 +146,6 @@ describe('change feed pull', () => {
       : json(200, { changes: [], nextCursor: 3, hasMore: false });
     await pullChanges();
     expect(await readCache('/members')).toBeUndefined();
-    expect(await localDb.outbox.count()).toBe(1);
+    expect(await (await openLocalDb()).outbox.count()).toBe(1);
   });
 });

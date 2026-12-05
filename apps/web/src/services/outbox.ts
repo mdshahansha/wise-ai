@@ -1,4 +1,4 @@
-import { localDb, type OutboxEntry } from './localDb';
+import { openLocalDb, type OutboxEntry } from './localDb';
 import { ApiRequestError, rawRequest } from './api';
 import { useSyncStore } from '../store/syncStore';
 
@@ -7,11 +7,12 @@ const QUEUEABLE = [/^\/expenses$/, /^\/payments$/];
 export const isQueueable = (method: string, path: string) => method === 'POST' && QUEUEABLE.some((r) => r.test(path));
 
 export async function enqueue(entry: Pick<OutboxEntry, 'method' | 'path' | 'body' | 'label'>): Promise<void> {
-  await localDb.outbox.add({ ...entry, createdAt: new Date().toISOString(), attempts: 0, status: 'pending', lastError: null });
+  await (await openLocalDb()).outbox.add({ ...entry, createdAt: new Date().toISOString(), attempts: 0, status: 'pending', lastError: null });
   await refreshCounts();
 }
 
 export async function refreshCounts(): Promise<void> {
+  const localDb = await openLocalDb();
   const [pending, failed] = await Promise.all([
     localDb.outbox.where('status').equals('pending').count(),
     localDb.outbox.where('status').equals('failed').count(),
@@ -32,6 +33,7 @@ export interface FlushResult { sent: number; failed: number; stillPending: numbe
 export function flushOutbox(): Promise<FlushResult> {
   flushing ??= (async () => {
     const result: FlushResult = { sent: 0, failed: 0, stillPending: 0 };
+    const localDb = await openLocalDb();
     const items = await localDb.outbox.where('status').equals('pending').sortBy('id');
     if (items.length) useSyncStore.getState().set({ state: 'syncing' });
     for (const item of items) {
@@ -59,6 +61,6 @@ export function flushOutbox(): Promise<FlushResult> {
   return flushing;
 }
 
-export const listOutbox = () => localDb.outbox.orderBy('id').toArray();
-export async function retryEntry(id: number) { await localDb.outbox.update(id, { status: 'pending', lastError: null }); await refreshCounts(); return flushOutbox(); }
-export async function discardEntry(id: number) { await localDb.outbox.delete(id); await refreshCounts(); }
+export const listOutbox = async () => (await openLocalDb()).outbox.orderBy('id').toArray();
+export async function retryEntry(id: number) { await (await openLocalDb()).outbox.update(id, { status: 'pending', lastError: null }); await refreshCounts(); return flushOutbox(); }
+export async function discardEntry(id: number) { await (await openLocalDb()).outbox.delete(id); await refreshCounts(); }

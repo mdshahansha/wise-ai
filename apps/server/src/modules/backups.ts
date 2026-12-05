@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync as rmFile, statSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, rmSync as rmFile, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type { BackupDto } from '@flatmate/shared';
@@ -10,11 +10,12 @@ const KEEP = 30;
 
 /** Consistent copy of the live database, made with VACUUM INTO while the host keeps running. */
 export function createBackup(db: DB, dir: string, now = new Date()): BackupDto {
-  mkdirSync(dir, { recursive: true });
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
   const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
   const name = `flatmate-${stamp}.sqlite`;
   const path = join(dir, name);
   run(db, 'VACUUM INTO ?', path);
+  try { chmodSync(path, 0o600); } catch { /* ignore on Windows */ }
   pruneBackups(dir);
   return { name, sizeBytes: statSync(path).size, createdAt: now.toISOString() };
 }

@@ -1,6 +1,6 @@
 import type { SyncPullResponse } from '@flatmate/shared';
 import { ApiRequestError, rawRequest } from './api';
-import { getMeta, localDb, setMeta } from './localDb';
+import { getMeta, openLocalDb, setMeta } from './localDb';
 import { flushOutbox, refreshCounts } from './outbox';
 import { useSyncStore } from '../store/syncStore';
 
@@ -22,7 +22,7 @@ export async function pullChanges(): Promise<number> {
     } catch (e) {
       if (e instanceof ApiRequestError && e.status === 410) {
         // Host data was replaced (restore). Saved copies may be wrong: drop them, keep unsent writes.
-        await localDb.cache.clear();
+        await (await openLocalDb()).cache.clear();
         await setMeta(CURSOR_KEY, undefined);
         cursor = undefined;
         total++;

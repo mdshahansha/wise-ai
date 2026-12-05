@@ -158,12 +158,15 @@ export function registerPaymentRoutes(app: FastifyInstance, db: DB) {
       if (p.kind !== 'PAYMENT' || p.status !== 'VERIFIED') throw new AppError('VALIDATION', 'Only verified payments can be reversed', 400);
       if (get(db, 'SELECT 1 AS x FROM payments WHERE reverses_payment_id = ?', id)) throw new AppError('CONFLICT', 'This payment was already reversed', 409);
       const now = nowIso();
+      const before = paymentDto(db, id);
       run(db, `INSERT INTO payments (id, flat_id, from_member_id, to_member_id, amount_paise, paid_on, method, reference, notes, kind, reverses_payment_id,
                  status, idempotency_key, created_by, created_at, verified_by, verified_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         rid, actor.flatId, p.from_member_id, p.to_member_id, p.amount_paise, now.slice(0, 10), p.method, p.reference, body.reason,
         'REVERSAL', id, 'VERIFIED', body.idempotencyKey, actor.memberId, now, actor.memberId, now);
+      // The reversed payment no longer covers anything: free its shares, then let the member's other payments cover them.
+      run(db, 'DELETE FROM payment_allocations WHERE payment_id = ?', id);
       allocateOutstanding(db, p.from_member_id);
-      audit(db, actor, 'reverse', 'payment', id, paymentDto(db, id), { reversalId: rid, reason: body.reason });
+      audit(db, actor, 'reverse', 'payment', id, before, { reversalId: rid, reason: body.reason });
       recordChange(db, 'payment', rid, 1);
     });
     return reply.status(201).send(paymentDto(db, rid));

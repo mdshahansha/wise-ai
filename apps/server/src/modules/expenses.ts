@@ -215,6 +215,8 @@ export function registerExpenseRoutes(app: FastifyInstance, db: DB) {
       snapshot(db, actor, before, body.reason);
       run(db, "UPDATE expenses SET status = 'VOID', generation_key = NULL, version = version + 1, updated_at = ? WHERE id = ?", nowIso(), id);
       for (const m of releaseAllocations(db, id)) allocateOutstanding(db, m);
+      // Voided rent no longer holds the month's per-member rent rows, so the month can be generated again.
+      if (before.source === 'RENT') run(db, 'DELETE FROM member_period_rent WHERE expense_id = ?', id);
       audit(db, actor, 'void', 'expense', id, before, { reason: body.reason });
       recordChange(db, 'expense', id, before.version + 1);
     });

@@ -44,6 +44,18 @@ describe('rooms and rent', () => {
     expect(list).toHaveLength(1);
   });
 
+  it('[regenerate] a voided rent month can be generated again', async () => {
+    const { admin } = await flatWithRooms();
+    const a = (await admin.send('POST', '/api/v1/periods/2026-11/generate-rent')).json();
+    expect((await admin.send('POST', `/api/v1/expenses/${a.expense.id}/void`, { version: a.expense.version, reason: 'Wrong payer' })).statusCode).toBe(200);
+    const b = await admin.send('POST', '/api/v1/periods/2026-11/generate-rent');
+    expect(b.statusCode).toBe(200);
+    expect(b.json().created).toBe(true);
+    expect(b.json().expense.id).not.toBe(a.expense.id);
+    expect(b.json().expense.total).toBe(1800000);
+    expect((await admin.get('/api/v1/periods/2026-11/rent')).json()).toHaveLength(4);
+  });
+
   it('[S4] historical rent unchanged after reassignment and rent change', async () => {
     const { admin, kabir, riya, master, shared, study, neha } = await flatWithRooms();
     const nov = (await admin.send('POST', '/api/v1/periods/2026-11/generate-rent')).json();

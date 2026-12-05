@@ -1,6 +1,7 @@
 import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { AppText } from '../components/AppText';
+import { SyncBanner } from '../components/SyncBanner';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -12,6 +13,7 @@ import { Empty, ErrorState, Loading } from '../components/States';
 import { TextField } from '../components/TextField';
 import { errorKey, useApi, useClient } from '../hooks/useApi';
 import { useMembers } from '../hooks/useReference';
+import { submitOrQueue } from '../offline/syncEngine';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
 import { PAYMENT_METHODS, type BalancesDto, type CreatePaymentRequest, type PaymentDto, type PaymentMethod } from '../types/api';
@@ -58,8 +60,8 @@ export function PaymentsScreen() {
     setBusy(true); setMsg(null);
     const body: CreatePaymentRequest = { idempotencyKey: key, fromMemberId: fromId, toMemberId: toId, amount: total, paidOn, method, ...(reference.trim() ? { reference: reference.trim() } : {}) };
     try {
-      const p = await api.post<PaymentDto>('/payments', body);
-      setMsg({ tone: 'info', text: p.status === 'VERIFIED' ? t('pay.recorded') : t('pay.recordedPending') });
+      const r = await submitOrQueue<PaymentDto>('/payments', body, `${t('tabs.payments')}: ${members.nameOf(fromId)} → ${members.nameOf(toId)} ${formatRupees(total)}`);
+      setMsg({ tone: 'info', text: r.queued ? t('pay.queued') : r.data.status === 'VERIFIED' ? t('pay.recorded') : t('pay.recordedPending') });
       setOpen(false); setAmount(''); setReference(''); setToId(null); setKey(uuidv4());
       reloadAll();
     } catch (e) {
@@ -78,6 +80,7 @@ export function PaymentsScreen() {
   return (
     <Screen testID="screen-payments">
       <AppText variant="title">{t('tabs.payments')}</AppText>
+      <SyncBanner />
       <MonthSelector value={month} onChange={setMonth} max={thisMonth} />
       {msg ? <Banner testID="pay-message" tone={msg.tone} text={msg.text} /> : null}
 

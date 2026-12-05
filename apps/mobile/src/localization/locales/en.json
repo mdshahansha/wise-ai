@@ -101,7 +101,8 @@
     "needCategory": "Pick a category.",
     "badDate": "Use the format YYYY-MM-DD.",
     "badDueDate": "Use the format YYYY-MM-DD.",
-    "needParticipants": "Pick at least one person."
+    "needParticipants": "Pick at least one person.",
+    "queued": "Saved on this phone: {{title}} ({{amount}}). It will be sent when the host is reachable."
   },
   "pay": {
     "settleUp": "Settle up",
@@ -134,7 +135,8 @@
       "BANK_TRANSFER": "Bank transfer",
       "CARD": "Card",
       "OTHER": "Other"
-    }
+    },
+    "queued": "Payment saved on this phone. It will be sent when the host is reachable."
   },
   "rm": {
     "title": "Rentomojo",
@@ -181,5 +183,19 @@
       "ELECTRONICS": "Electronics",
       "OTHER": "Other"
     }
+  },
+  "sync": {
+    "title": "Sync",
+    "online": "Connected to the host.",
+    "offline": "Offline. Showing the last saved copy.",
+    "offlinePending": "Offline. {{count}} change(s) saved on this phone will be sent when the host is back.",
+    "sending": "Sending {{count}} saved change(s)…",
+    "failed": "{{count}} change(s) were rejected by the host. Open Profile to retry or discard.",
+    "lastSynced": "Last synced at {{time}}.",
+    "nothingPending": "Nothing waiting to be sent.",
+    "waiting": "Waiting to send",
+    "rejected": "Rejected by the host",
+    "discard": "Discard",
+    "syncNow": "Sync now"
   }
 }

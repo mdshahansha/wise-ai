@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
+import { SyncBanner } from '../components/SyncBanner';
 import { Card } from '../components/Card';
 import { MonthSelector } from '../components/MonthSelector';
 import { Row } from '../components/Row';
@@ -35,6 +36,7 @@ export function HomeScreen() {
         refreshControl={<RefreshControl refreshing={report.loading && !!r} onRefresh={() => { report.reload(); members.reload(); }} tintColor={colors.primary} />}>
         <AppText variant="title">{t('home.greeting', { name: me.member.displayName.split(' ')[0] })}</AppText>
         <MonthSelector value={month} onChange={setMonth} max={thisMonth} />
+        <SyncBanner />
 
         {report.error && !r ? <ErrorState message={report.error} onRetry={report.reload} /> : !r ? <Loading /> : (
           <>

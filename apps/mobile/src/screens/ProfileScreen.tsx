@@ -4,6 +4,7 @@ import { AppText } from '../components/AppText';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { PendingChanges } from '../components/PendingChanges';
 import { Screen } from '../components/Screen';
 import { Segmented } from '../components/Segmented';
 import { LANGUAGES, restartApp, setLanguage, useTranslation, type Language } from '../localization';
@@ -52,6 +53,8 @@ export function ProfileScreen() {
           </>
         ) : null}
       </Card>
+
+      <PendingChanges />
 
       <Button testID="btn-logout" kind="danger" title={t('profile.logout')} loading={busy}
         onPress={() => { setBusy(true); dispatch(logout()).finally(() => setBusy(false)); }} />

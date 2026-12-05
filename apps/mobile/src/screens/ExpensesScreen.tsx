@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../components/AppText';
+import { SyncBanner } from '../components/SyncBanner';
 import { MonthSelector } from '../components/MonthSelector';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
@@ -39,6 +40,7 @@ export function ExpensesScreen() {
     <SafeAreaView testID="screen-expenses" edges={['top']} style={[styles.root, { backgroundColor: colors.bg }]}>
       <View style={styles.head}>
         <AppText variant="title">{t('tabs.expenses')}</AppText>
+        <SyncBanner />
         <MonthSelector value={month} onChange={setMonth} max={thisMonth} />
         <Segmented<Filter> testID="expense-filter" label={t('expenses.filter')} value={filter} onChange={setFilter}
           options={[{ value: 'ALL', label: t('expenses.all') }, { value: 'RENT', label: t('expenses.rent') }, { value: 'SHARED', label: t('expenses.bills') }, { value: 'EXTRA', label: t('expenses.extra') }]} />

@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AppText } from '../components/AppText';
+import { SyncBanner } from '../components/SyncBanner';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -9,7 +10,8 @@ import { Screen } from '../components/Screen';
 import { Segmented } from '../components/Segmented';
 import { ErrorState, Loading } from '../components/States';
 import { TextField } from '../components/TextField';
-import { errorKey, useClient } from '../hooks/useApi';
+import { errorKey } from '../hooks/useApi';
+import { submitOrQueue } from '../offline/syncEngine';
 import { useCategories, useMembers } from '../hooks/useReference';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
@@ -27,7 +29,6 @@ type Kind = 'SHARED' | 'EXTRA';
 export function AddExpenseScreen() {
   const { t } = useTranslation();
   const nav = useNavigation();
-  const api = useClient();
   const meId = useAppSelector((s) => s.auth.me!.member.id);
   const members = useMembers();
   const categories = useCategories();
@@ -77,10 +78,16 @@ export function AddExpenseScreen() {
       payers: [{ memberId: payerId, amount: total }],
     };
     try {
-      const e = await api.post<ExpenseDto>('/expenses', body);
-      setSaved(t('add.saved', { title: e.title, amount: formatRupees(e.total) }));
-      reset();
-      nav.navigate('Expenses' as never);
+      const r = await submitOrQueue<ExpenseDto>('/expenses', body, `${t('tabs.expenses')}: ${body.title}`);
+      if (r.queued) {
+        // Saved on this phone only; it is sent when the host is reachable again.
+        setSaved(t('add.queued', { title: body.title, amount: formatRupees(body.total) }));
+        reset();
+      } else {
+        setSaved(t('add.saved', { title: r.data.title, amount: formatRupees(r.data.total) }));
+        reset();
+        nav.navigate('Expenses' as never);
+      }
     } catch (e) {
       setError(errorKey(e));
     } finally {
@@ -96,6 +103,7 @@ export function AddExpenseScreen() {
   return (
     <Screen testID="screen-add">
       <AppText variant="title">{t('add.title')}</AppText>
+      <SyncBanner />
       {saved ? <Banner tone="info" text={saved} testID="add-saved" /> : null}
       <Segmented<Kind> testID="add-kind" label={t('add.kind')} value={kind} onChange={setKind}
         options={[{ value: 'SHARED', label: t('add.sharedBill') }, { value: 'EXTRA', label: t('add.extra') }]} />

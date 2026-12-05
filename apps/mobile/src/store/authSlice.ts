@@ -5,6 +5,9 @@ import { apiFor, normaliseHostUrl } from '../services/client';
 import { prefs } from '../storage/prefs';
 import { getDeviceId, setDeviceId } from '../storage/secure';
 import { Platform } from 'react-native';
+import { localStore } from '../offline/localStore';
+
+const ME_KEY = 'me';
 
 export type AuthStatus = 'booting' | 'needsHost' | 'signedOut' | 'signedIn' | 'offline';
 
@@ -26,9 +29,14 @@ export const restoreSession = createAsyncThunk('auth/restore', async () => {
   if (!hostUrl) return { status: 'needsHost' as const, hostUrl: null, me: null };
   try {
     const me = await apiFor(hostUrl).get<MeDto>('/auth/me');
+    await localStore.metaSet(ME_KEY, me).catch(() => undefined);
     return { status: 'signedIn' as const, hostUrl, me };
   } catch (e) {
-    if (e instanceof ApiError && e.code === NETWORK) return { status: 'offline' as const, hostUrl, me: null };
+    if (e instanceof ApiError && e.code === NETWORK) {
+      // Host unreachable: open with the saved copy if this device was signed in before.
+      const saved = await localStore.metaGet<MeDto>(ME_KEY).catch(() => undefined);
+      return saved ? { status: 'signedIn' as const, hostUrl, me: saved } : { status: 'offline' as const, hostUrl, me: null };
+    }
     return { status: 'signedOut' as const, hostUrl, me: null };
   }
 });
@@ -56,6 +64,10 @@ export const login = createAsyncThunk('auth/login', async (p: { username: string
       username: p.username.trim(), password: p.password, deviceId, deviceName: `FlatMate ${Platform.OS === 'ios' ? 'iPhone' : 'Android'}`,
     });
     await setDeviceId(me.deviceId);
+    // A different member on this device must not see the previous member's saved data.
+    const previous = await localStore.metaGet<MeDto>(ME_KEY).catch(() => undefined);
+    if (previous && previous.member.id !== me.member.id) await localStore.clearAll().catch(() => undefined);
+    await localStore.metaSet(ME_KEY, me).catch(() => undefined);
     prefs.setUsername(p.username.trim());
     return me;
   } catch (e) {
@@ -67,6 +79,8 @@ export const logout = createAsyncThunk('auth/logout', async (_: void, { getState
   const { auth } = getState() as { auth: AuthState };
   // Best effort: if the host is unreachable the session still expires there on its own.
   if (auth.hostUrl) await apiFor(auth.hostUrl).post('/auth/logout').catch(() => undefined);
+  // Sign-out wipes this device's saved copy, including unsent writes.
+  await localStore.clearAll().catch(() => undefined);
 });
 
 const authSlice = createSlice({

@@ -1,4 +1,5 @@
 import { normaliseHostUrl } from '../src/services/client';
+import { localStore } from '../src/offline/localStore';
 import { prefs } from '../src/storage/prefs';
 import { getDeviceId } from '../src/storage/secure';
 import { makeStore } from '../src/store';
@@ -70,6 +71,8 @@ describe('auth flow', () => {
     await store.dispatch(restoreSession());
     expect(store.getState().auth.status).toBe('signedIn');
 
+    // Never signed in on this device before: no saved copy, so the offline screen shows.
+    await localStore.clearAll();
     store = makeStore();
     fetchSpy.mockImplementationOnce(() => Promise.reject(new TypeError('offline')));
     await store.dispatch(restoreSession());

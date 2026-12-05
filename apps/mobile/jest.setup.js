@@ -21,3 +21,20 @@ jest.mock('react-native-mmkv', () => {
   };
 });
 jest.mock('react-native-restart', () => ({ restart: jest.fn() }));
+/* op-sqlite is native. Under Jest, run the same SQL on Node's built-in SQLite (in memory). */
+jest.mock('@op-engineering/op-sqlite', () => {
+  const { DatabaseSync } = require('node:sqlite');
+  return {
+    openAsync: async () => {
+      const db = new DatabaseSync(':memory:');
+      return {
+        execute: async (sql, params = []) => {
+          const st = db.prepare(sql);
+          if (/^\s*select/i.test(sql)) return { rows: st.all(...params), rowsAffected: 0 };
+          const r = st.run(...params);
+          return { rows: [], rowsAffected: Number(r.changes), insertId: Number(r.lastInsertRowid) };
+        },
+      };
+    },
+  };
+});

@@ -11,9 +11,20 @@ import { defineConfig } from 'vite';
 const HOST = process.env.FLATMATE_PREVIEW_HOST ?? 'http://127.0.0.1:8796';
 const shim = (f: string) => path.resolve(__dirname, 'shims', f);
 
+/** Swap the SQLite store for the localStorage one, whatever relative path imports it. */
+const localStoreShim = {
+  name: 'flatmate-local-store-shim',
+  enforce: 'pre' as const,
+  async resolveId(this: { resolve: (s: string, i?: string, o?: object) => Promise<{ id: string } | null> }, source: string, importer?: string) {
+    if (!/localStore$/.test(source) || importer?.includes('/web/shims/')) return null;
+    const r = await this.resolve(source, importer, { skipSelf: true });
+    return r && r.id.endsWith('/src/offline/localStore.ts') ? shim('localStore.ts') : null;
+  },
+};
+
 export default defineConfig({
   root: __dirname,
-  plugins: [react()],
+  plugins: [localStoreShim, react()],
   define: { __DEV__: 'true', 'process.env.NODE_ENV': JSON.stringify('development'), global: 'globalThis' },
   resolve: {
     extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.json'],

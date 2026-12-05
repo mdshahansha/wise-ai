@@ -10,8 +10,10 @@ import { registerExpenseRoutes } from './modules/expenses';
 import { registerMemberRoutes } from './modules/members';
 import { registerRentRoutes } from './modules/rent';
 import { registerRoomRoutes } from './modules/rooms';
+import { registerPaymentRoutes } from './modules/payments';
+import { registerRentomojoRoutes } from './modules/rentomojo';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const CSRF_HEADER = 'x-flatmate';
 
 export function buildApp(db: DB): FastifyInstance {
@@ -65,5 +67,7 @@ export function buildApp(db: DB): FastifyInstance {
   registerRoomRoutes(app, db);
   registerExpenseRoutes(app, db);
   registerRentRoutes(app, db);
+  registerPaymentRoutes(app, db);
+  registerRentomojoRoutes(app, db);
   return app;
 }

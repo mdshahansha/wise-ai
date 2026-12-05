@@ -10,6 +10,7 @@ import { AppError } from '../errors';
 import { audit, notFound, recordChange, requireActor, requireAdmin, versionConflict, type Actor } from '../core/context';
 import { openPeriodId, yearMonthOf } from '../core/periods';
 import { newId, nowIso } from '../utils';
+import { allocateOutstanding, releaseAllocations, sharePaid } from '../core/ledger';
 
 interface ExpenseRow {
   id: string; year_month: string; period_status: string; category_id: string; source: ExpenseDto['source']; title: string;
@@ -31,8 +32,8 @@ function toDto(db: DB, r: ExpenseRow): ExpenseDto {
     notes: r.notes, total: r.total_paise, expenseDate: r.expense_date, billingFrom: r.billing_from, billingTo: r.billing_to,
     dueDate: r.due_date, allocationMethod: r.allocation_method, status: r.status, createdBy: r.created_by, version: r.version,
     createdAt: r.created_at, updatedAt: r.updated_at,
-    shares: all<{ member_id: string; share_paise: number }>(db, 'SELECT member_id, share_paise FROM expense_shares WHERE expense_id = ? ORDER BY rowid', r.id)
-      .map((s) => ({ memberId: s.member_id, amount: s.share_paise })),
+    shares: all<{ id: string; member_id: string; share_paise: number }>(db, 'SELECT id, member_id, share_paise FROM expense_shares WHERE expense_id = ? ORDER BY rowid', r.id)
+      .map((s) => ({ memberId: s.member_id, amount: s.share_paise, paid: r.status === 'CONFIRMED' ? sharePaid(db, s.id) : 0 })),
     payers: all<{ member_id: string; paid_paise: number }>(db, 'SELECT member_id, paid_paise FROM expense_payers WHERE expense_id = ? ORDER BY rowid', r.id)
       .map((s) => ({ memberId: s.member_id, amount: s.paid_paise })),
   };
@@ -47,6 +48,7 @@ function assertMembersInFlat(db: DB, flatId: string, ids: string[]) {
 
 /** Persist shares + payers. Engine guarantees exact totals; DB re-checks as a second line of defence. */
 export function writeAllocation(db: DB, expenseId: string, total: number, shares: Share[], payers: Share[]) {
+  const affected = releaseAllocations(db, expenseId);
   run(db, 'DELETE FROM expense_shares WHERE expense_id = ?', expenseId);
   run(db, 'DELETE FROM expense_payers WHERE expense_id = ?', expenseId);
   for (const s of shares) run(db, 'INSERT INTO expense_shares (id, expense_id, member_id, share_paise) VALUES (?,?,?,?)', newId(), expenseId, s.memberId, s.amount);
@@ -55,6 +57,7 @@ export function writeAllocation(db: DB, expenseId: string, total: number, shares
     `SELECT (SELECT COALESCE(SUM(share_paise),0) FROM expense_shares WHERE expense_id = ?) AS s,
             (SELECT COALESCE(SUM(paid_paise),0) FROM expense_payers WHERE expense_id = ?) AS p`, expenseId, expenseId)!;
   if (chk.s !== total || chk.p !== total) throw new AppError('INTERNAL', 'Allocation integrity check failed', 500);
+  for (const m of new Set([...affected, ...shares.map((s) => s.memberId)])) allocateOutstanding(db, m);
 }
 
 function snapshot(db: DB, actor: Actor, dto: ExpenseDto, reason: string | null) {
@@ -197,6 +200,7 @@ export function registerExpenseRoutes(app: FastifyInstance, db: DB) {
       if (before.status === 'VOID') return;
       snapshot(db, actor, before, body.reason);
       run(db, "UPDATE expenses SET status = 'VOID', generation_key = NULL, version = version + 1, updated_at = ? WHERE id = ?", nowIso(), id);
+      for (const m of releaseAllocations(db, id)) allocateOutstanding(db, m);
       audit(db, actor, 'void', 'expense', id, before, { reason: body.reason });
       recordChange(db, 'expense', id, before.version + 1);
     });

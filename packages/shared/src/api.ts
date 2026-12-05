@@ -73,6 +73,81 @@ export interface ExpenseDto {
   id: string; periodYm: string; categoryId: string; source: 'RENT' | 'SHARED' | 'RENTOMOJO' | 'EXTRA'; title: string;
   description: string | null; notes: string | null; total: number; expenseDate: string; billingFrom: string | null; billingTo: string | null;
   dueDate: string | null; allocationMethod: string; status: 'DRAFT' | 'CONFIRMED' | 'VOID'; createdBy: string; version: number;
-  createdAt: string; updatedAt: string; shares: { memberId: string; amount: number }[]; payers: { memberId: string; amount: number }[];
+  createdAt: string; updatedAt: string; shares: { memberId: string; amount: number; paid: number }[]; payers: { memberId: string; amount: number }[];
 }
 export interface RentGenerationDto { expense: ExpenseDto | null; created: boolean; warnings: string[] }
+
+// ---- Phase 4: payments, balances, Rentomojo ----
+export const PAYMENT_METHODS = ['UPI', 'CASH', 'BANK_TRANSFER', 'CARD', 'OTHER'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const createPaymentRequest = z.object({
+  idempotencyKey: z.string().uuid(),
+  fromMemberId: z.string().uuid(),
+  toMemberId: z.string().uuid(),
+  amount: paiseSchema.refine((v) => v > 0, 'Amount must be greater than zero'),
+  paidOn: isoDate,
+  method: z.enum(PAYMENT_METHODS),
+  reference: z.string().trim().max(120).optional(),
+  notes: z.string().trim().max(500).optional(),
+}).refine((v) => v.fromMemberId !== v.toMemberId, { message: 'Payer and receiver must be different', path: ['toMemberId'] });
+export const verifyPaymentRequest = z.object({ decision: z.enum(['VERIFIED', 'REJECTED']) });
+export const reversePaymentRequest = z.object({ idempotencyKey: z.string().uuid(), reason: z.string().trim().min(1).max(300) });
+
+export interface PaymentDto {
+  id: string; fromMemberId: string; toMemberId: string; amount: number; paidOn: string; method: PaymentMethod;
+  reference: string | null; notes: string | null; kind: 'PAYMENT' | 'REVERSAL'; reversesPaymentId: string | null;
+  reversedBy: string | null; status: 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED'; createdBy: string; createdAt: string;
+  verifiedBy: string | null; verifiedAt: string | null; allocated: number; possibleDuplicateOf?: string | null;
+}
+
+export interface MemberBalanceDto {
+  memberId: string;
+  /** Positive: the flat owes this member. Negative: this member owes. All-time, confirmed records only. */
+  net: number;
+  monthResponsibility: number;
+  monthPaidForHousehold: number;
+  pendingVerification: number;
+}
+export interface BalancesDto { month: string; members: MemberBalanceDto[]; settlements: { fromMemberId: string; toMemberId: string; amount: number }[] }
+
+export const RENTOMOJO_CATEGORIES = ['FURNITURE', 'APPLIANCE', 'ELECTRONICS', 'OTHER'] as const;
+export const createRentomojoItemRequest = z.object({
+  name: name,
+  category: z.enum(RENTOMOJO_CATEGORIES),
+  icon: z.enum(CATEGORY_ICONS),
+  description: z.string().trim().max(500).optional(),
+  monthlyRent: paiseSchema,
+  deposit: paiseSchema.default(0),
+  startDate: isoDate,
+  orderRef: z.string().trim().max(80).optional(),
+  roomId: z.string().uuid().nullable().default(null),
+  memberIds: z.array(z.string().uuid()).default([]),
+  notes: z.string().trim().max(500).optional(),
+});
+export const updateRentomojoItemRequest = z.object({
+  version: z.number().int().positive(),
+  name: name.optional(),
+  icon: z.enum(CATEGORY_ICONS).optional(),
+  description: z.string().trim().max(500).nullable().optional(),
+  deposit: paiseSchema.optional(),
+  orderRef: z.string().trim().max(80).nullable().optional(),
+  roomId: z.string().uuid().nullable().optional(),
+  memberIds: z.array(z.string().uuid()).optional(),
+  notes: z.string().trim().max(500).nullable().optional(),
+});
+export const rentomojoPriceRequest = z.object({ monthlyRent: paiseSchema, effectiveFrom: isoDate });
+export const returnRentomojoItemRequest = z.object({ version: z.number().int().positive(), endDate: isoDate });
+export const confirmRentomojoRequest = z.object({ version: z.number().int().positive(), payerMemberId: z.string().uuid(), dueDate: isoDate.optional() });
+
+export interface RentomojoItemDto {
+  id: string; name: string; category: (typeof RENTOMOJO_CATEGORIES)[number]; icon: string; description: string | null;
+  deposit: number; startDate: string; endDate: string | null; orderRef: string | null; roomId: string | null;
+  memberIds: string[]; notes: string | null; version: number; status: 'ACTIVE' | 'RETURNED'; currentRent: number;
+  priceHistory: { monthlyRent: number; effectiveFrom: string }[];
+}
+export interface RentomojoMonthDto {
+  month: string;
+  expense: ExpenseDto | null;
+  lines: { itemId: string; itemName: string; days: number; amount: number }[];
+}

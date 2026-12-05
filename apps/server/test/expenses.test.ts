@@ -30,7 +30,7 @@ describe('shared and extra expenses', () => {
     });
     expect(r.statusCode).toBe(201);
     const e = r.json();
-    expect(e.shares).toEqual([
+    expect(e.shares.map(({ memberId, amount }: { memberId: string; amount: number }) => ({ memberId, amount }))).toEqual([
       { memberId: admin.memberId, amount: 66667 },
       { memberId: kabir.memberId, amount: 66667 },
       { memberId: neha.memberId, amount: 66666 },

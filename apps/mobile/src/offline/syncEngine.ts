@@ -57,7 +57,9 @@ export async function cachedGet<T>(path: string): Promise<Fetched<T>> {
 /** POST a create. If the host is unreachable and the create is safe to replay, queue it instead. */
 export async function submitOrQueue<T>(path: string, body: { idempotencyKey: string }, label: string): Promise<{ queued: false; data: T } | { queued: true }> {
   try {
-    return { queued: false, data: await api().post<T>(path, body) };
+    const data = await api().post<T>(path, body);
+    deps?.dispatch(dataChanged()); // other open screens (Home, Expenses) refetch
+    return { queued: false, data };
   } catch (e) {
     if (!isNetwork(e) || !isQueueable(path)) throw e;
     await localStore.outboxAdd({ path, body, label });

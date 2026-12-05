@@ -127,3 +127,10 @@ test('sync saves the member and category lists so forms work offline', async () 
   expect((await localStore.cacheGet('/members'))?.data).toEqual([{ id: 'm1' }]);
   expect((await localStore.cacheGet('/categories'))?.data).toEqual([{ id: 'c1' }]);
 });
+
+test('a successful create tells open screens to refetch', async () => {
+  const rev = store.getState().sync.revision;
+  fetchSpy.mockImplementationOnce(() => json(201, { id: 'e9' }));
+  expect(await submitOrQueue('/expenses', { idempotencyKey: 'k9' }, 'x')).toEqual({ queued: false, data: { id: 'e9' } });
+  expect(store.getState().sync.revision).toBe(rev + 1);
+});

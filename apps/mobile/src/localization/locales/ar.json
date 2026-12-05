@@ -1,10 +1,139 @@
 {
-  "tabs": { "home": "الرئيسية", "expenses": "المصروفات", "add": "إضافة", "payments": "المدفوعات", "profile": "الملف الشخصي" },
-  "placeholder": { "title": "{{screen}}", "body": "ستتوفر هذه الشاشة في مرحلة لاحقة." },
-  "settings": { "language": "اللغة", "theme": "المظهر", "light": "فاتح", "dark": "داكن", "system": "النظام", "restartNeeded": "أعد تشغيل التطبيق لتغيير اتجاه التخطيط.", "restartNow": "إعادة التشغيل الآن" },
-  "host": { "intro": "أدخل عنوان خادم FlatMate الخاص بشقتك.", "address": "عنوان الخادم", "connect": "اتصال", "change": "استخدام خادم آخر", "invalid": "هذا لا يبدو عنوان ويب صالحًا.", "notFlatmate": "هذا العنوان ليس خادم FlatMate.", "unreachable": "تعذر الوصول إلى خادم FlatMate", "unreachableHint": "تأكد من أن {{host}} يعمل وأن Tailscale متصل." },
-  "login": { "title": "تسجيل الدخول", "username": "اسم المستخدم", "password": "كلمة المرور", "submit": "تسجيل الدخول" },
-  "profile": { "admin": "مسؤول", "member": "عضو", "logout": "تسجيل الخروج" },
-  "common": { "retry": "حاول مرة أخرى" },
-  "errors": { "unknown": "حدث خطأ ما. حاول مرة أخرى." }
+  "tabs": {
+    "home": "الرئيسية",
+    "expenses": "المصروفات",
+    "add": "إضافة",
+    "payments": "المدفوعات",
+    "profile": "الملف الشخصي"
+  },
+  "placeholder": {
+    "title": "{{screen}}",
+    "body": "ستتوفر هذه الشاشة في مرحلة لاحقة."
+  },
+  "settings": {
+    "language": "اللغة",
+    "theme": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام",
+    "restartNeeded": "أعد تشغيل التطبيق لتغيير اتجاه التخطيط.",
+    "restartNow": "إعادة التشغيل الآن"
+  },
+  "host": {
+    "intro": "أدخل عنوان خادم FlatMate الخاص بشقتك.",
+    "address": "عنوان الخادم",
+    "connect": "اتصال",
+    "change": "استخدام خادم آخر",
+    "invalid": "هذا لا يبدو عنوان ويب صالحًا.",
+    "notFlatmate": "هذا العنوان ليس خادم FlatMate.",
+    "unreachable": "تعذر الوصول إلى خادم FlatMate",
+    "unreachableHint": "تأكد من أن {{host}} يعمل وأن Tailscale متصل."
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "submit": "تسجيل الدخول"
+  },
+  "profile": {
+    "admin": "مسؤول",
+    "member": "عضو",
+    "logout": "تسجيل الخروج"
+  },
+  "common": {
+    "retry": "حاول مرة أخرى",
+    "you": "أنت",
+    "cancel": "إلغاء",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي"
+  },
+  "errors": {
+    "unknown": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "home": {
+    "greeting": "مرحبًا، {{name}}",
+    "household": "إنفاق الشقة · {{month}}",
+    "expenseCount": "المصروفات المؤكدة: {{count}}",
+    "collected": "تم تحصيل {{pct}}%",
+    "mine": "شهري",
+    "myShare": "حصتي",
+    "myRent": "إيجاري",
+    "paid": "المدفوع",
+    "outstanding": "المتبقي",
+    "byCategory": "حسب الفئة",
+    "nothingYet": "لا يوجد شيء مؤكد هذا الشهر بعد.",
+    "members": "الأعضاء",
+    "covered": "تمت تغطية {{pct}}%",
+    "dueOf": "مستحق من {{amount}}"
+  },
+  "expenses": {
+    "filter": "نوع المصروف",
+    "all": "الكل",
+    "rent": "الإيجار",
+    "bills": "الفواتير",
+    "extra": "إضافي",
+    "empty": "لا توجد مصروفات هذا الشهر.",
+    "notIncluded": "غير مشمول",
+    "settled": "مسدد",
+    "yourShare": "عليك {{amount}}",
+    "paidBy": "دفعها {{names}}",
+    "draft": "مسودة"
+  },
+  "add": {
+    "title": "إضافة مصروف",
+    "kind": "نوع المصروف",
+    "sharedBill": "فاتورة مشتركة",
+    "extra": "إضافي",
+    "titleLabel": "العنوان",
+    "titleBillHint": "مثال: الكهرباء، نوفمبر",
+    "titleExtraHint": "مثال: عشاء عيد ميلاد",
+    "amount": "المبلغ (₹)",
+    "date": "التاريخ",
+    "dueDate": "تاريخ الاستحقاق (اختياري)",
+    "category": "الفئة",
+    "paidBy": "دفعها",
+    "splitBetween": "تقسيم بالتساوي بين",
+    "preview": "معاينة: {{amounts}}",
+    "save": "حفظ المصروف",
+    "saved": "تم حفظ {{title}} ({{amount}}).",
+    "needTitle": "أضف عنوانًا.",
+    "needAmount": "أدخل مبلغًا مثل 1250 أو 1250.50.",
+    "needCategory": "اختر فئة.",
+    "badDate": "استخدم الصيغة YYYY-MM-DD.",
+    "badDueDate": "استخدم الصيغة YYYY-MM-DD.",
+    "needParticipants": "اختر شخصًا واحدًا على الأقل."
+  },
+  "pay": {
+    "settleUp": "تسوية الحسابات",
+    "allSettled": "الجميع مسدد.",
+    "owes": "{{from}} يدفع إلى {{to}}",
+    "record": "تسجيل",
+    "recordPayment": "تسجيل دفعة",
+    "from": "من",
+    "to": "إلى",
+    "paidOn": "تاريخ الدفع",
+    "method": "الطريقة",
+    "reference": "المرجع (اختياري)",
+    "save": "حفظ الدفعة",
+    "recorded": "تم تسجيل الدفعة.",
+    "recordedPending": "تم تسجيل الدفعة. تُحتسب بعد تأكيد المستلم.",
+    "history": "دفعات هذا الشهر",
+    "none": "لا توجد دفعات هذا الشهر.",
+    "verify": "تأكيد",
+    "reject": "رفض",
+    "reversal": "عكس",
+    "reversed": "معكوسة",
+    "status": {
+      "PENDING_VERIFICATION": "بانتظار التأكيد",
+      "VERIFIED": "مؤكدة",
+      "REJECTED": "مرفوضة"
+    },
+    "methods": {
+      "UPI": "UPI",
+      "CASH": "نقدًا",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CARD": "بطاقة",
+      "OTHER": "أخرى"
+    }
+  }
 }

@@ -1,10 +1,139 @@
 {
-  "tabs": { "home": "ہوم", "expenses": "اخراجات", "add": "شامل کریں", "payments": "ادائیگیاں", "profile": "پروفائل" },
-  "placeholder": { "title": "{{screen}}", "body": "یہ اسکرین بعد کے مرحلے میں آئے گی۔" },
-  "settings": { "language": "زبان", "theme": "تھیم", "light": "روشن", "dark": "تاریک", "system": "سسٹم", "restartNeeded": "لے آؤٹ کی سمت بدلنے کے لیے ایپ دوبارہ شروع کریں۔", "restartNow": "ابھی دوبارہ شروع کریں" },
-  "host": { "intro": "اپنے فلیٹ کے FlatMate ہوسٹ کا پتہ درج کریں۔", "address": "ہوسٹ کا پتہ", "connect": "جڑیں", "change": "دوسرا ہوسٹ استعمال کریں", "invalid": "یہ ویب ایڈریس نہیں لگتا۔", "notFlatmate": "یہ پتہ FlatMate ہوسٹ نہیں ہے۔", "unreachable": "FlatMate ہوسٹ تک رسائی نہیں ہو سکی", "unreachableHint": "یقینی بنائیں کہ {{host}} چل رہا ہے اور Tailscale منسلک ہے۔" },
-  "login": { "title": "سائن ان", "username": "صارف نام", "password": "پاس ورڈ", "submit": "سائن ان" },
-  "profile": { "admin": "منتظم", "member": "رکن", "logout": "سائن آؤٹ" },
-  "common": { "retry": "دوبارہ کوشش کریں" },
-  "errors": { "unknown": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔" }
+  "tabs": {
+    "home": "ہوم",
+    "expenses": "اخراجات",
+    "add": "شامل کریں",
+    "payments": "ادائیگیاں",
+    "profile": "پروفائل"
+  },
+  "placeholder": {
+    "title": "{{screen}}",
+    "body": "یہ اسکرین بعد کے مرحلے میں آئے گی۔"
+  },
+  "settings": {
+    "language": "زبان",
+    "theme": "تھیم",
+    "light": "روشن",
+    "dark": "تاریک",
+    "system": "سسٹم",
+    "restartNeeded": "لے آؤٹ کی سمت بدلنے کے لیے ایپ دوبارہ شروع کریں۔",
+    "restartNow": "ابھی دوبارہ شروع کریں"
+  },
+  "host": {
+    "intro": "اپنے فلیٹ کے FlatMate ہوسٹ کا پتہ درج کریں۔",
+    "address": "ہوسٹ کا پتہ",
+    "connect": "جڑیں",
+    "change": "دوسرا ہوسٹ استعمال کریں",
+    "invalid": "یہ ویب ایڈریس نہیں لگتا۔",
+    "notFlatmate": "یہ پتہ FlatMate ہوسٹ نہیں ہے۔",
+    "unreachable": "FlatMate ہوسٹ تک رسائی نہیں ہو سکی",
+    "unreachableHint": "یقینی بنائیں کہ {{host}} چل رہا ہے اور Tailscale منسلک ہے۔"
+  },
+  "login": {
+    "title": "سائن ان",
+    "username": "صارف نام",
+    "password": "پاس ورڈ",
+    "submit": "سائن ان"
+  },
+  "profile": {
+    "admin": "منتظم",
+    "member": "رکن",
+    "logout": "سائن آؤٹ"
+  },
+  "common": {
+    "retry": "دوبارہ کوشش کریں",
+    "you": "آپ",
+    "cancel": "منسوخ کریں",
+    "prevMonth": "پچھلا مہینہ",
+    "nextMonth": "اگلا مہینہ"
+  },
+  "errors": {
+    "unknown": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔"
+  },
+  "home": {
+    "greeting": "سلام، {{name}}",
+    "household": "فلیٹ کے اخراجات · {{month}}",
+    "expenseCount": "تصدیق شدہ اخراجات: {{count}}",
+    "collected": "{{pct}}% وصول",
+    "mine": "میرا مہینہ",
+    "myShare": "میرا حصہ",
+    "myRent": "میرا کرایہ",
+    "paid": "ادا شدہ",
+    "outstanding": "باقی",
+    "byCategory": "زمرہ وار",
+    "nothingYet": "اس مہینے ابھی کچھ تصدیق شدہ نہیں۔",
+    "members": "اراکین",
+    "covered": "{{pct}}% ادا",
+    "dueOf": "{{amount}} میں سے باقی"
+  },
+  "expenses": {
+    "filter": "خرچ کی قسم",
+    "all": "سب",
+    "rent": "کرایہ",
+    "bills": "بل",
+    "extra": "اضافی",
+    "empty": "اس مہینے کوئی خرچ نہیں۔",
+    "notIncluded": "شامل نہیں",
+    "settled": "ادا شدہ",
+    "yourShare": "آپ پر {{amount}}",
+    "paidBy": "ادا کیا {{names}} نے",
+    "draft": "مسودہ"
+  },
+  "add": {
+    "title": "خرچ شامل کریں",
+    "kind": "خرچ کی قسم",
+    "sharedBill": "مشترکہ بل",
+    "extra": "اضافی",
+    "titleLabel": "عنوان",
+    "titleBillHint": "مثلاً بجلی، نومبر",
+    "titleExtraHint": "مثلاً سالگرہ کا کھانا",
+    "amount": "رقم (₹)",
+    "date": "تاریخ",
+    "dueDate": "آخری تاریخ (اختیاری)",
+    "category": "زمرہ",
+    "paidBy": "ادا کنندہ",
+    "splitBetween": "برابر تقسیم",
+    "preview": "پیش نظارہ: {{amounts}}",
+    "save": "خرچ محفوظ کریں",
+    "saved": "{{title}} ({{amount}}) محفوظ ہو گیا۔",
+    "needTitle": "عنوان لکھیں۔",
+    "needAmount": "رقم لکھیں جیسے 1250 یا 1250.50۔",
+    "needCategory": "زمرہ چنیں۔",
+    "badDate": "YYYY-MM-DD فارمیٹ استعمال کریں۔",
+    "badDueDate": "YYYY-MM-DD فارمیٹ استعمال کریں۔",
+    "needParticipants": "کم از کم ایک شخص چنیں۔"
+  },
+  "pay": {
+    "settleUp": "حساب برابر کریں",
+    "allSettled": "سب کا حساب برابر ہے۔",
+    "owes": "{{from}} کو {{to}} کو ادا کرنا ہے",
+    "record": "درج کریں",
+    "recordPayment": "ادائیگی درج کریں",
+    "from": "از",
+    "to": "بنام",
+    "paidOn": "ادائیگی کی تاریخ",
+    "method": "طریقہ",
+    "reference": "حوالہ (اختیاری)",
+    "save": "ادائیگی محفوظ کریں",
+    "recorded": "ادائیگی درج ہو گئی۔",
+    "recordedPending": "ادائیگی درج ہو گئی۔ وصول کنندہ کی تصدیق کے بعد شمار ہو گی۔",
+    "history": "اس مہینے کی ادائیگیاں",
+    "none": "اس مہینے کوئی ادائیگی نہیں۔",
+    "verify": "تصدیق",
+    "reject": "مسترد",
+    "reversal": "واپسی",
+    "reversed": "واپس شدہ",
+    "status": {
+      "PENDING_VERIFICATION": "تصدیق کا انتظار",
+      "VERIFIED": "تصدیق شدہ",
+      "REJECTED": "مسترد"
+    },
+    "methods": {
+      "UPI": "UPI",
+      "CASH": "نقد",
+      "BANK_TRANSFER": "بینک ٹرانسفر",
+      "CARD": "کارڈ",
+      "OTHER": "دیگر"
+    }
+  }
 }

@@ -1,10 +1,139 @@
 {
-  "tabs": { "home": "Home", "expenses": "Expenses", "add": "Add", "payments": "Payments", "profile": "Profile" },
-  "placeholder": { "title": "{{screen}}", "body": "This screen arrives in a later phase." },
-  "settings": { "language": "Language", "theme": "Theme", "light": "Light", "dark": "Dark", "system": "System", "restartNeeded": "Restart the app to switch layout direction.", "restartNow": "Restart now" },
-  "host": { "intro": "Enter the address of your flat's FlatMate host.", "address": "Host address", "connect": "Connect", "change": "Use a different host", "invalid": "That doesn't look like a web address.", "notFlatmate": "That address isn't a FlatMate host.", "unreachable": "Can't reach the FlatMate host", "unreachableHint": "Check that {{host}} is running and that Tailscale is connected." },
-  "login": { "title": "Sign in", "username": "Username", "password": "Password", "submit": "Sign in" },
-  "profile": { "admin": "Admin", "member": "Member", "logout": "Sign out" },
-  "common": { "retry": "Try again" },
-  "errors": { "unknown": "Something went wrong. Try again." }
+  "tabs": {
+    "home": "Home",
+    "expenses": "Expenses",
+    "add": "Add",
+    "payments": "Payments",
+    "profile": "Profile"
+  },
+  "placeholder": {
+    "title": "{{screen}}",
+    "body": "This screen arrives in a later phase."
+  },
+  "settings": {
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "restartNeeded": "Restart the app to switch layout direction.",
+    "restartNow": "Restart now"
+  },
+  "host": {
+    "intro": "Enter the address of your flat's FlatMate host.",
+    "address": "Host address",
+    "connect": "Connect",
+    "change": "Use a different host",
+    "invalid": "That doesn't look like a web address.",
+    "notFlatmate": "That address isn't a FlatMate host.",
+    "unreachable": "Can't reach the FlatMate host",
+    "unreachableHint": "Check that {{host}} is running and that Tailscale is connected."
+  },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in"
+  },
+  "profile": {
+    "admin": "Admin",
+    "member": "Member",
+    "logout": "Sign out"
+  },
+  "common": {
+    "retry": "Try again",
+    "you": "you",
+    "cancel": "Cancel",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
+  "errors": {
+    "unknown": "Something went wrong. Try again."
+  },
+  "home": {
+    "greeting": "Hi, {{name}}",
+    "household": "Household spending · {{month}}",
+    "expenseCount": "Confirmed expenses: {{count}}",
+    "collected": "{{pct}}% collected",
+    "mine": "My month",
+    "myShare": "My share",
+    "myRent": "My rent",
+    "paid": "Paid",
+    "outstanding": "Outstanding",
+    "byCategory": "By category",
+    "nothingYet": "Nothing confirmed this month yet.",
+    "members": "Members",
+    "covered": "{{pct}}% covered",
+    "dueOf": "due of {{amount}}"
+  },
+  "expenses": {
+    "filter": "Expense type",
+    "all": "All",
+    "rent": "Rent",
+    "bills": "Bills",
+    "extra": "Extra",
+    "empty": "No expenses this month.",
+    "notIncluded": "Not included",
+    "settled": "Settled",
+    "yourShare": "You owe {{amount}}",
+    "paidBy": "paid by {{names}}",
+    "draft": "Draft"
+  },
+  "add": {
+    "title": "Add expense",
+    "kind": "Expense type",
+    "sharedBill": "Shared bill",
+    "extra": "Extra",
+    "titleLabel": "Title",
+    "titleBillHint": "e.g. Electricity, November",
+    "titleExtraHint": "e.g. Birthday dinner",
+    "amount": "Amount (₹)",
+    "date": "Date",
+    "dueDate": "Due date (optional)",
+    "category": "Category",
+    "paidBy": "Paid by",
+    "splitBetween": "Split equally between",
+    "preview": "Preview: {{amounts}}",
+    "save": "Save expense",
+    "saved": "Saved {{title}} ({{amount}}).",
+    "needTitle": "Add a title.",
+    "needAmount": "Enter an amount like 1250 or 1250.50.",
+    "needCategory": "Pick a category.",
+    "badDate": "Use the format YYYY-MM-DD.",
+    "badDueDate": "Use the format YYYY-MM-DD.",
+    "needParticipants": "Pick at least one person."
+  },
+  "pay": {
+    "settleUp": "Settle up",
+    "allSettled": "Everyone is settled up.",
+    "owes": "{{from}} pays {{to}}",
+    "record": "Record",
+    "recordPayment": "Record a payment",
+    "from": "From",
+    "to": "To",
+    "paidOn": "Paid on",
+    "method": "Method",
+    "reference": "Reference (optional)",
+    "save": "Save payment",
+    "recorded": "Payment recorded.",
+    "recordedPending": "Payment recorded. It counts once the receiver verifies it.",
+    "history": "Payments this month",
+    "none": "No payments this month.",
+    "verify": "Verify",
+    "reject": "Reject",
+    "reversal": "Reversal",
+    "reversed": "Reversed",
+    "status": {
+      "PENDING_VERIFICATION": "Awaiting verification",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected"
+    },
+    "methods": {
+      "UPI": "UPI",
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer",
+      "CARD": "Card",
+      "OTHER": "Other"
+    }
+  }
 }

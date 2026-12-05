@@ -6,7 +6,10 @@ import { useTranslation } from '../localization';
 import { HostScreen } from '../screens/HostScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { OfflineScreen } from '../screens/OfflineScreen';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { AddExpenseScreen } from '../screens/AddExpenseScreen';
+import { ExpensesScreen } from '../screens/ExpensesScreen';
+import { HomeScreen } from '../screens/HomeScreen';
+import { PaymentsScreen } from '../screens/PaymentsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
@@ -14,21 +17,15 @@ import { useTheme } from '../theme/ThemeProvider';
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
 
-const PLACEHOLDER_TABS: { name: Exclude<keyof TabParamList, 'Profile'>; key: string }[] = [
-  { name: 'Home', key: 'tabs.home' }, { name: 'Expenses', key: 'tabs.expenses' }, { name: 'Add', key: 'tabs.add' },
-  { name: 'Payments', key: 'tabs.payments' },
-];
-
 function Tabs() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   return (
     <Tab.Navigator screenOptions={{ tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textSecondary, headerShown: false }}>
-      {PLACEHOLDER_TABS.map(({ name, key }) => (
-        <Tab.Screen key={name} name={name} options={{ title: t(key), tabBarButtonTestID: `tab-${name.toLowerCase()}` }}>
-          {() => <PlaceholderScreen titleKey={key} testID={`screen-${name.toLowerCase()}`} />}
-        </Tab.Screen>
-      ))}
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: t('tabs.home'), tabBarButtonTestID: 'tab-home' }} />
+      <Tab.Screen name="Expenses" component={ExpensesScreen} options={{ title: t('tabs.expenses'), tabBarButtonTestID: 'tab-expenses' }} />
+      <Tab.Screen name="Add" component={AddExpenseScreen} options={{ title: t('tabs.add'), tabBarButtonTestID: 'tab-add' }} />
+      <Tab.Screen name="Payments" component={PaymentsScreen} options={{ title: t('tabs.payments'), tabBarButtonTestID: 'tab-payments' }} />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: t('tabs.profile'), tabBarButtonTestID: 'tab-profile' }} />
     </Tab.Navigator>
   );

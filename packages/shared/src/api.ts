@@ -36,6 +36,8 @@ export const createCategoryRequest = z.object({ name, icon: z.enum(CATEGORY_ICON
 
 export const payerSchema = z.object({ memberId: z.string().uuid(), amount: paiseSchema.refine((v) => v > 0, 'Must be greater than zero') });
 export const createExpenseRequest = z.object({
+  /** Client-chosen key so an offline replay never creates the expense twice. */
+  idempotencyKey: z.string().uuid().optional(),
   source: z.enum(['SHARED', 'EXTRA']),
   categoryId: z.string().uuid(),
   title: name,
@@ -49,7 +51,7 @@ export const createExpenseRequest = z.object({
   split: splitInputSchema,
   payers: z.array(payerSchema).min(1),
 });
-export const updateExpenseRequest = createExpenseRequest.omit({ source: true }).extend({
+export const updateExpenseRequest = createExpenseRequest.omit({ source: true, idempotencyKey: true }).extend({
   version: z.number().int().positive(), reason: z.string().max(300).optional(),
 });
 export const voidExpenseRequest = z.object({ version: z.number().int().positive(), reason: z.string().min(1).max(300) });

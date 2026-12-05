@@ -1,6 +1,7 @@
 import type { MeDto } from '@flatmate/shared';
 import { create } from 'zustand';
 import { api, ApiRequestError, setUnauthorizedHandler } from '../services/api';
+import { clearLocalData, getMeta, setMeta } from '../services/localDb';
 
 type Status = 'loading' | 'needsSetup' | 'anonymous' | 'authenticated' | 'unreachable';
 const DEVICE_KEY = 'flatmate.deviceId';
@@ -32,18 +33,22 @@ export const useAuth = create<AuthState>((set) => ({
       const { needsSetup } = await api.get<{ needsSetup: boolean }>('/setup/status');
       if (needsSetup) return set({ status: 'needsSetup', me: null });
       const me = await api.get<MeDto>('/auth/me');
+      void setMeta('me', me);
       set({ status: 'authenticated', me });
     } catch (e) {
-      if (e instanceof ApiRequestError && e.status === 401) set({ status: 'anonymous', me: null });
-      else set({ status: 'unreachable', me: null });
+      if (e instanceof ApiRequestError && e.status === 401) { await clearLocalData(); return set({ status: 'anonymous', me: null }); }
+      // Host unreachable: open with the member saved on this device, so saved data stays usable offline.
+      const saved = e instanceof ApiRequestError && e.code === 'NETWORK' ? await getMeta<MeDto>('me') : undefined;
+      set(saved ? { status: 'authenticated', me: saved } : { status: 'unreachable', me: null });
     }
   },
   signedIn: (me) => {
     try { localStorage.setItem(DEVICE_KEY, me.deviceId); } catch { /* storage unavailable */ }
+    void setMeta('me', me);
     set({ status: 'authenticated', me });
   },
   logout: async () => {
-    try { await api.post('/auth/logout'); } finally { set({ status: 'anonymous', me: null }); }
+    try { await api.post('/auth/logout'); } catch { /* offline: still sign out on this device */ } finally { await clearLocalData(); set({ status: 'anonymous', me: null }); }
   },
 }));
 

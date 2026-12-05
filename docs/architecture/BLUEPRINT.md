@@ -394,3 +394,22 @@ Done:
 
 Tests: engine 24, server 50, web 8 — all passing. Web build OK (precache 34 entries, ~451 KiB).
 Next: Phase 5 — offline-first with Dexie and an outbox.
+
+## Phase 5 status (2026-12-05)
+
+Done:
+- Dexie database on each device (`flatmate`): `cache` (last good GET per path), `outbox` (queued writes), `meta` (signed-in member).
+- Reads are stale-while-revalidate: saved copy shows at once, fresh copy replaces it; offline the saved copy stays.
+- Offline start-up: if the host is unreachable, the app opens with the member saved on this device.
+- Outbox: expense and payment creates are queued when the host is unreachable and replayed oldest first.
+  Replays are safe: the server dedupes by `idempotencyKey` (migration 0003 adds it to expenses; payments had it).
+  A network error stops the replay to keep order; a host rejection marks that entry failed for retry or discard.
+- Sync engine: checks `/health` on load, on reconnect, when the tab becomes visible, and every 30 s, then flushes.
+- UI: offline banner, header sync badge with counts, "Changes on this device" in Settings, sign-out warns about unsent changes.
+- A proxy answering 502/503/504, or 500 without a FlatMate error body, counts as "host unreachable".
+- Sign-out wipes the device cache, outbox and saved member.
+
+Online-only by design: edits, voids, verify/reverse payments, rent and Rentomojo generation, member and room changes.
+They need the current `version` from the host, so queuing them would create conflicts. Phase 6 revisits this.
+
+Tests: engine 24, server 51, web 17 — all passing.

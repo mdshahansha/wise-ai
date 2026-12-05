@@ -168,7 +168,9 @@ function RecordPaymentDialog({ prefill, members, onClose, onDone }: { prefill: P
   const submit = async () => {
     setBusy(true); setError(null);
     try {
-      const p = await api.post<PaymentDto>('/payments', { idempotencyKey: key, fromMemberId: from, toMemberId: to, amount: paise, paidOn, method, reference: reference || undefined, notes: notes || undefined });
+      const r = await api.submit<PaymentDto>('/payments', { idempotencyKey: key, fromMemberId: from, toMemberId: to, amount: paise, paidOn, method, reference: reference || undefined, notes: notes || undefined }, `Payment ${formatRupees(paise ?? 0)}`);
+      if (r.queued) { toast.success('Saved on this device. It will be sent when the host is reachable.'); onDone(); onClose(); return; }
+      const p = r.data;
       toast.success(p.status === 'VERIFIED' ? 'Payment recorded and confirmed' : 'Payment recorded. Waiting for the receiver to confirm.');
       if (p.possibleDuplicateOf) toast.error('A payment with the same details already exists. Check it is not a duplicate.');
       onDone(); onClose();

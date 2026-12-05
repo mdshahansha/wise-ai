@@ -12,12 +12,12 @@ const MAP: Record<SyncState, { label: string; tone: string; Icon: typeof Refresh
 };
 
 export function SyncStatusIndicator() {
-  const { state, pendingCount } = useSyncStore();
+  const { state, pendingCount, failedCount } = useSyncStore();
   const { label, tone, Icon } = MAP[state];
   return (
     <span className={`badge badge-${tone}`} role="status" aria-live="polite">
       <Icon size={12} className={state === 'syncing' ? 'spin' : undefined} />
-      {label}{state === 'pending' && pendingCount > 0 ? ` (${pendingCount})` : ''}
+      {label}{state === 'pending' && pendingCount > 0 ? ` (${pendingCount})` : state === 'failed' && failedCount > 0 ? ` (${failedCount})` : ''}
     </span>
   );
 }

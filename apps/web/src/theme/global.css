@@ -258,3 +258,8 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .nav-link[aria-current='page'] { box-shadow: inset 3px 0 0 var(--c-primary); }
 .page-title { letter-spacing: -.025em; }
 @media (prefers-reduced-transparency: reduce) { .card, .sidebar, .mobile-nav { backdrop-filter: none; background: var(--c-surface); } }
+
+/* Offline / host-unreachable notice above page content */
+.offline-banner { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; padding: 10px 14px; border-radius: var(--r-md);
+  background: var(--c-warning-soft); color: var(--c-warning); font-size: var(--fs-sm); line-height: 1.45; }
+.offline-banner svg { flex: none; margin-top: 2px; }

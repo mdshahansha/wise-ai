@@ -10,6 +10,8 @@ import { useAuth } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { formatDate } from '../../utils/date';
 import { ResetPasswordDialog } from '../members/MembersPage';
+import { PendingChanges } from '../sync/PendingChanges';
+import { useSyncStore } from '../../store/syncStore';
 
 interface Device { id: string; memberId: string; name: string; lastSeenAt: string; revokedAt: string | null }
 
@@ -19,6 +21,7 @@ export default function SettingsPage() {
   const [pw, setPw] = useState(false);
   const [revoke, setRevoke] = useState<Device | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const unsent = useSyncStore((s) => s.pendingCount + s.failedCount);
   if (!me) return null;
   const mine = (devices.data ?? []).filter((d) => d.memberId === me.member.id);
 
@@ -70,13 +73,17 @@ export default function SettingsPage() {
           )}
       </section>
 
+      <PendingChanges />
+
       {me.member.role === 'ADMIN' && <ActivityLog />}
 
       <ResetPasswordDialog member={pw ? me.member : null} onClose={() => setPw(false)} />
       <ConfirmDialog open={revoke !== null} onOpenChange={(o) => !o && setRevoke(null)} title={`Sign out ${revoke?.name ?? ''}?`}
         description="That device will need to sign in again." confirmLabel="Sign out device" destructive onConfirm={() => void doRevoke()} />
-      <ConfirmDialog open={confirmLogout} onOpenChange={setConfirmLogout} title="Sign out of FlatMate?" description="You will need your password to sign in again on this device."
-        confirmLabel="Sign out" onConfirm={() => void logout()} />
+      <ConfirmDialog open={confirmLogout} onOpenChange={setConfirmLogout} title="Sign out of FlatMate?" description={unsent > 0
+          ? `${unsent} change${unsent === 1 ? '' : 's'} on this device ${unsent === 1 ? 'has' : 'have'} not reached the host and will be lost. Signing out also removes saved data from this device.`
+          : 'You will need your password to sign in again. Saved data is removed from this device.'}
+        confirmLabel="Sign out" destructive={unsent > 0} onConfirm={() => void logout()} />
     </div>
   );
 }

@@ -55,6 +55,24 @@ describe('shared and extra expenses', () => {
     expect(payersBad.statusCode).toBe(400);
   });
 
+  it('replaying a create with the same idempotency key returns the original expense', async () => {
+    const { admin, riya } = await ctx();
+    const body = {
+      idempotencyKey: '5b7d1c2e-4a7f-4c3b-9e2a-1f0d6c8b9a10', source: 'EXTRA', categoryId: await categoryId(riya, 'Food & Dining'),
+      title: 'Groceries', total: 50000, expenseDate: '2026-12-04',
+      split: { method: 'EQUAL', participants: [admin.memberId, riya.memberId] }, payers: [{ memberId: riya.memberId, amount: 50000 }],
+    };
+    const first = await riya.send('POST', '/api/v1/expenses', body);
+    const again = await riya.send('POST', '/api/v1/expenses', body);
+    expect(first.statusCode).toBe(201);
+    expect(again.statusCode).toBe(200);
+    expect(again.json().id).toBe(first.json().id);
+    const list = await riya.send('GET', '/api/v1/expenses?month=2026-12&source=EXTRA');
+    expect(list.json().filter((e: { title: string }) => e.title === 'Groceries')).toHaveLength(1);
+    const stolen = await admin.send('POST', '/api/v1/expenses', body);
+    expect(stolen.statusCode).toBe(409);
+  });
+
   it('members cannot add household bills, but can add extras', async () => {
     const { riya } = await ctx();
     const r = await riya.send('POST', '/api/v1/expenses', {

@@ -1,3 +1,4 @@
+import { newKey } from '../../utils/status';
 import { formatRupees } from '@flatmate/financial-engine';
 import type { CategoryIcon, ExpenseDto } from '@flatmate/shared';
 import { History, PartyPopper, Pencil, Plus, Receipt, Trash2 } from 'lucide-react';
@@ -45,8 +46,8 @@ export default function ExpensesPage({ source }: { source: 'SHARED' | 'EXTRA' })
   const create = async (v: ExpenseFormValue) => {
     setBusy(true);
     try {
-      await api.post('/expenses', { source, ...v });
-      toast.success(`${v.title} saved`);
+      const r = await api.submit('/expenses', { idempotencyKey: newKey(), source, ...v }, `Expense: ${v.title}`);
+      toast.success(r.queued ? `${v.title} saved on this device. It will be sent when the host is reachable.` : `${v.title} saved`);
       setCreating(false);
       setYm(v.expenseDate.slice(0, 7));
       list.reload();

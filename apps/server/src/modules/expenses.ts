@@ -132,6 +132,14 @@ export function registerExpenseRoutes(app: FastifyInstance, db: DB) {
     const actor = requireActor(req);
     const body = createExpenseRequest.parse(req.body);
     if (body.source === 'SHARED' && actor.role !== 'ADMIN') throw new AppError('FORBIDDEN', 'Only an admin can add household bills', 403);
+    if (body.idempotencyKey) {
+      // A replayed create returns the original expense instead of adding a duplicate.
+      const existing = get<{ id: string; created_by: string }>(db, 'SELECT id, created_by FROM expenses WHERE idempotency_key = ?', body.idempotencyKey);
+      if (existing) {
+        if (existing.created_by !== actor.memberId) throw new AppError('CONFLICT', 'Idempotency key already used', 409);
+        return reply.status(200).send(expenseDto(db, existing.id));
+      }
+    }
     const total = paise(body.total);
     const shares = computeShares(total, body.split);
     const payers = validatePayers(total, body.payers);
@@ -142,9 +150,9 @@ export function registerExpenseRoutes(app: FastifyInstance, db: DB) {
       const periodId = openPeriodId(db, actor.flatId, yearMonthOf(body.expenseDate));
       const now = nowIso();
       run(db, `INSERT INTO expenses (id, period_id, category_id, source, title, description, notes, total_paise, expense_date, billing_from, billing_to,
-                 due_date, allocation_method, allocation_input, status, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+                 due_date, allocation_method, allocation_input, status, created_by, created_at, updated_at, idempotency_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         id, periodId, body.categoryId, body.source, body.title, body.description ?? null, body.notes ?? null, total, body.expenseDate,
-        body.billingFrom ?? null, body.billingTo ?? null, body.dueDate ?? null, body.split.method, JSON.stringify(body.split), 'CONFIRMED', actor.memberId, now, now);
+        body.billingFrom ?? null, body.billingTo ?? null, body.dueDate ?? null, body.split.method, JSON.stringify(body.split), 'CONFIRMED', actor.memberId, now, now, body.idempotencyKey ?? null);
       writeAllocation(db, id, total, shares, payers);
       const dto = expenseDto(db, id);
       audit(db, actor, 'create', 'expense', id, undefined, dto);

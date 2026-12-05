@@ -42,3 +42,17 @@ export interface MonthlyReportDto {
   byCategory: { categoryId: string; name: string; icon: string; total: number }[];
   members: { memberId: string; share: number; paid: number; rent: number }[];
 }
+
+export const RENTOMOJO_CATEGORIES = ['FURNITURE', 'APPLIANCE', 'ELECTRONICS', 'OTHER'] as const;
+export type RentomojoCategory = (typeof RENTOMOJO_CATEGORIES)[number];
+export interface RentomojoItemDto {
+  id: string; name: string; category: RentomojoCategory; icon: string; description: string | null;
+  deposit: number; startDate: string; endDate: string | null; orderRef: string | null; roomId: string | null;
+  memberIds: string[]; notes: string | null; version: number; status: 'ACTIVE' | 'RETURNED'; currentRent: number;
+  priceHistory: { monthlyRent: number; effectiveFrom: string }[];
+}
+export interface RentomojoMonthDto {
+  month: string;
+  expense: ExpenseDto | null;
+  lines: { itemId: string; itemName: string; days: number; amount: number }[];
+}

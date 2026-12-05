@@ -1,3 +1,4 @@
+import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { AppText } from '../components/AppText';
 import { Banner } from '../components/Banner';
@@ -9,6 +10,7 @@ import { LANGUAGES, restartApp, setLanguage, useTranslation, type Language } fro
 import { useAppDispatch, useAppSelector } from '../store';
 import { logout } from '../store/authSlice';
 import { languageChanged } from '../store/settingsSlice';
+import type { StackParamList } from '../navigation/RootNavigator';
 import { useTheme, type ThemePreference } from '../theme/ThemeProvider';
 
 export function ProfileScreen() {
@@ -18,6 +20,7 @@ export function ProfileScreen() {
   const { language, restartPending } = useAppSelector((s) => s.settings);
   const { preference, setPreference } = useTheme();
   const [busy, setBusy] = useState(false);
+  const nav = useNavigation<NavigationProp<StackParamList>>();
 
   const pickLanguage = async (lang: Language) => {
     const restart = await setLanguage(lang);
@@ -28,6 +31,8 @@ export function ProfileScreen() {
     <Screen testID="screen-profile">
       <AppText variant="title">{me?.member.displayName}</AppText>
       <AppText tone="secondary">{me ? `${me.flat.name} · ${t(me.member.role === 'ADMIN' ? 'profile.admin' : 'profile.member')}` : ''}</AppText>
+
+      <Button testID="btn-open-rentomojo" kind="secondary" title={t('rm.title')} onPress={() => nav.navigate('Rentomojo')} />
 
       <Card>
         <AppText variant="heading">{t('settings.theme')}</AppText>

@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -11,11 +12,26 @@ import { ExpensesScreen } from '../screens/ExpensesScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PaymentsScreen } from '../screens/PaymentsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
+import { RentomojoScreen } from '../screens/RentomojoScreen';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
 
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
+
+export type StackParamList = { Main: undefined; Rentomojo: undefined };
+const Stack = createNativeStackNavigator<StackParamList>();
+
+/** Tabs plus screens opened from them (Rentomojo from Profile). */
+function SignedIn() {
+  const { t } = useTranslation();
+  return (
+    <Stack.Navigator>
+      <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
+      <Stack.Screen name="Rentomojo" component={RentomojoScreen} options={{ title: t('rm.title'), headerBackButtonDisplayMode: 'minimal' }} />
+    </Stack.Navigator>
+  );
+}
 
 function Tabs() {
   const { colors } = useTheme();
@@ -41,7 +57,7 @@ export function RootNavigator() {
     : status === 'needsHost' ? <HostScreen />
     : status === 'signedOut' ? <LoginScreen />
     : status === 'offline' ? <OfflineScreen />
-    : <Tabs />;
+    : <SignedIn />;
   return (
     <NavigationContainer theme={{ ...base, colors: { ...base.colors, background: colors.bg, card: colors.bgSecondary, text: colors.text, border: colors.divider, primary: colors.primary } }}>
       {body}

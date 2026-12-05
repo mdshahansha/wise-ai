@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATEGORY_ICONS } from './constants';
+import { CATEGORY_ICONS, type ExpenseSource } from './constants';
 import { isoDate, paiseSchema, splitInputSchema, yearMonth } from './schemas';
 
 const name = z.string().trim().min(1).max(80);
@@ -153,3 +153,24 @@ export interface RentomojoMonthDto {
   expense: ExpenseDto | null;
   lines: { itemId: string; itemName: string; days: number; amount: number }[];
 }
+
+// ---- Phase 7: reports ----
+export interface CategoryTotalDto { categoryId: string; name: string; icon: string; total: number }
+export interface MemberMonthDto {
+  memberId: string;
+  /** Sum of this member's shares in confirmed expenses this month. */
+  share: number;
+  /** Part of those shares already covered by their own payments for the flat and verified payments. */
+  paid: number;
+  rent: number;
+}
+export interface MonthlyReportDto {
+  month: string; expenseCount: number; total: number; collected: number; outstanding: number;
+  /** Unpaid shares whose due date has passed. */
+  overdueShares: number;
+  bySource: Record<ExpenseSource, number>;
+  byCategory: CategoryTotalDto[];
+  members: MemberMonthDto[];
+}
+export interface TrendMonthDto { month: string; total: number; bySource: Record<ExpenseSource, number>; byCategory: Record<string, number> }
+export interface TrendReportDto { months: TrendMonthDto[]; categories: { id: string; name: string; icon: string }[] }

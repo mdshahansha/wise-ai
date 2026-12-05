@@ -263,3 +263,31 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .offline-banner { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; padding: 10px 14px; border-radius: var(--r-md);
   background: var(--c-warning-soft); color: var(--c-warning); font-size: var(--fs-sm); line-height: 1.45; }
 .offline-banner svg { flex: none; margin-top: 2px; }
+
+/* Stacked month bars (Phase 7) */
+.bar-stack { width: 100%; max-width: 40px; min-height: 2px; display: flex; flex-direction: column-reverse; gap: 1px; border-radius: 4px 4px 2px 2px; overflow: hidden; opacity: .45; transition: opacity var(--dur); }
+.bar-stack.current { opacity: 1; }
+.bar-col:hover .bar-stack { opacity: .85; }
+.bar-col-btn { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+.bar-col-btn:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; border-radius: 4px; }
+.legend-inline { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--c-muted); }
+.legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.data-table th, .data-table td { padding: 10px var(--sp-4); text-align: left; border-bottom: 1px solid var(--c-border); }
+.data-table th { font-weight: 500; color: var(--c-muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .03em; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tfoot td { font-weight: 600; border-bottom: 0; }
+.table-wrap { overflow-x: auto; }
+.print-only { display: none; }
+
+/* Print / Save as PDF: report content only, no app chrome or wallpaper. */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff !important; color: #000; }
+  .sidebar, .header, .mobile-nav, .offline-banner, .no-print, .toaster { display: none !important; }
+  .shell, .main, .content { display: block !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; background: #fff !important; backdrop-filter: none !important; }
+  .bar-stack { opacity: 1 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-only { display: block; }
+}
+.bars-empty { display: grid; place-items: center; color: var(--c-muted); font-size: var(--fs-sm); border: 1px dashed var(--c-border); border-radius: var(--r-md); }

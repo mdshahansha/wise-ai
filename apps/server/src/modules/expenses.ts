@@ -26,6 +26,12 @@ export function expenseDto(db: DB, id: string): ExpenseDto {
   return toDto(db, r);
 }
 
+/** Confirmed and draft expenses of a flat for months from..to (inclusive), oldest first. VOID excluded. */
+export function expensesInRange(db: DB, flatId: string, from: string, to: string): ExpenseDto[] {
+  return all<ExpenseRow>(db, `${SELECT} WHERE p.flat_id = ? AND p.year_month BETWEEN ? AND ? AND e.status != 'VOID' ORDER BY e.expense_date, e.created_at`, flatId, from, to)
+    .map((r) => toDto(db, r));
+}
+
 function toDto(db: DB, r: ExpenseRow): ExpenseDto {
   return {
     id: r.id, periodYm: r.year_month, categoryId: r.category_id, source: r.source, title: r.title, description: r.description,

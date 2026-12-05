@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
-interface Props { label: string; value: string; hint?: string; icon: LucideIcon }
+interface Props { label: string; value: string; hint?: ReactNode; icon: LucideIcon }
 
 export function SummaryCard({ label, value, hint, icon: Icon }: Props) {
   return (

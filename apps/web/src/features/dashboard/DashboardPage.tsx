@@ -1,37 +1,55 @@
 import { formatRupees } from '@flatmate/financial-engine';
-import { CalendarDays, CircleAlert, Info, Plus, Receipt, Users, Wallet, BedDouble } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import type { ExpenseDto, MonthlyReportDto, TrendReportDto } from '@flatmate/shared';
+import { BedDouble, CalendarDays, ChartNoAxesCombined, CircleAlert, Plus, Receipt, Users, Wallet } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExpenseCategoryIcon } from '../../components/ExpenseCategoryIcon';
 import { MemberAvatar } from '../../components/MemberAvatar';
+import { MonthBars, SOURCE_META, SOURCES, shade } from '../../components/MonthBars';
 import { MonthlySelector } from '../../components/MonthlySelector';
 import { PaymentStatusBadge } from '../../components/PaymentStatusBadge';
-import { EmptyState } from '../../components/States';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
 import { SummaryCard } from '../../components/SummaryCard';
-import { formatMonthShort } from '../../utils/month';
-import { computeSample, CURRENT_USER_ID, SAMPLE_MEMBERS, SAMPLE_MONTHLY_TOTALS, statusFor } from './sampleData';
-import { summarise } from './summarise';
+import { useApi } from '../../hooks/useApi';
+import { useCategories, useMembers } from '../../hooks/useReference';
+import { useRoomsByMember } from '../../hooks/useRoomsByMember';
 import { useAuth } from '../../store/authStore';
+import { todayIso } from '../../utils/date';
+import { currentYearMonth, shiftMonth } from '../../utils/month';
+import { shareStatus } from '../../utils/status';
+import type { CategoryIcon } from '@flatmate/shared';
 
-const SAMPLE_MONTH = '2026-12';
-const TODAY = '2026-12-05';
+const RECENT = 6;
+const pct = (part: number, whole: number) => (whole === 0 ? 0 : Math.round((part * 100) / whole));
 
 export default function DashboardPage() {
-  const firstName = useAuth((s) => s.me?.member.displayName.split(' ')[0] ?? '');
-  const [month, setMonth] = useState(SAMPLE_MONTH);
+  const me = useAuth((s) => s.me)!;
+  const meId = me.member.id;
+  const firstName = me.member.displayName.split(' ')[0] ?? '';
+  const thisMonth = currentYearMonth();
+  const today = todayIso();
+  const [month, setMonth] = useState(thisMonth);
   const [view, setView] = useState<'household' | 'personal'>('household');
-  const expenses = useMemo(() => (month === SAMPLE_MONTH ? computeSample() : []), [month]);
-  const s = useMemo(() => summarise(expenses, CURRENT_USER_ID, TODAY), [expenses]);
-  const maxMonthly = Math.max(...SAMPLE_MONTHLY_TOTALS.map((m) => m.total));
+
+  const report = useApi<MonthlyReportDto>(`/reports/monthly?month=${month}`);
+  const trend = useApi<TrendReportDto>(`/reports/trend?from=${shiftMonth(month, -5)}&to=${month}`);
+  const expenses = useApi<ExpenseDto[]>(`/expenses?month=${month}`);
+  const members = useMembers();
+  const categories = useCategories();
+  const roomOf = useRoomsByMember(today);
+
+  const r = report.data;
+  const mine = r?.members.find((m) => m.memberId === meId) ?? { share: 0, paid: 0, rent: 0 };
+  const nameOf = (id: string) => members.data?.find((m) => m.id === id)?.displayName ?? 'Former member';
+  const catOf = (id: string) => categories.data?.find((c) => c.id === id);
+  const recent = (expenses.data ?? []).filter((e) => e.status === 'CONFIRMED').slice(0, RECENT);
 
   return (
     <div className="stack">
-      <div className="notice" role="note"><Info size={16} aria-hidden />Sample data preview. The dashboard switches to your flat’s real numbers in Phase 7 — Rooms, Expenses and Members already use live data.</div>
-
       <div className="page-head">
         <div>
           <h2 className="page-title">{greeting()}, {firstName}</h2>
-          <p className="page-sub">Here’s where the flat stands this month.</p>
+          <p className="page-sub">Here’s where {me.flat.name} stands{month === thisMonth ? ' this month' : ''}.</p>
         </div>
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <div className="segmented" role="radiogroup" aria-label="Dashboard view">
@@ -41,122 +59,133 @@ export default function DashboardPage() {
               </button>
             ))}
           </div>
-          <MonthlySelector value={month} onChange={setMonth} max={SAMPLE_MONTH} />
+          <MonthlySelector value={month} onChange={setMonth} max={thisMonth} />
         </div>
       </div>
 
-      {expenses.length === 0 ? (
-        <div className="card"><EmptyState icon={CalendarDays} title="No expenses this month" description="Nothing has been recorded for this month yet." /></div>
-      ) : (
-        <>
+      {report.error && !r ? <div className="card"><ErrorState description={report.error} onRetry={report.reload} /></div>
+        : !r ? <div className="grid grid-4">{[0, 1, 2, 3].map((i) => <div className="card card-pad" key={i}><LoadingSkeleton rows={2} /></div>)}</div>
+        : (
           <div className="grid grid-4">
             {view === 'household' ? (
               <>
-                <SummaryCard label="Total expenditure" value={formatRupees(s.total)} hint={`${expenses.length} expenses`} icon={Wallet} />
-                <SummaryCard label="Room rent" value={formatRupees(s.rent)} hint="Across all rooms" icon={BedDouble} />
-                <SummaryCard label="Collected" value={formatRupees(s.paid)} hint={`${Math.round((s.paid * 100) / s.total)}% of shares`} icon={Receipt} />
-                <SummaryCard label="Pending" value={formatRupees(s.total - s.paid)} hint={`${s.overdueCount} overdue`} icon={CircleAlert} />
+                <SummaryCard label="Total expenditure" value={formatRupees(r.total)} hint={`${r.expenseCount} confirmed expense${r.expenseCount === 1 ? '' : 's'}`} icon={Wallet} />
+                <SummaryCard label="Room rent" value={formatRupees(r.bySource.RENT)} hint={r.bySource.RENT ? 'Across all rooms' : 'Not generated yet'} icon={BedDouble} />
+                <SummaryCard label="Collected" value={formatRupees(r.collected)} hint={`${pct(r.collected, r.total)}% of shares`} icon={Receipt} />
+                <SummaryCard label="Pending" value={formatRupees(r.outstanding)} hint={`${r.overdueShares} overdue share${r.overdueShares === 1 ? '' : 's'}`} icon={CircleAlert} />
               </>
             ) : (
               <>
-                <SummaryCard label="My responsibility" value={formatRupees(s.mine.share)} hint="Rent + shared + extras" icon={Wallet} />
-                <SummaryCard label="My rent" value={formatRupees(s.mine.rent)} hint="Master Bedroom" icon={BedDouble} />
-                <SummaryCard label="I’ve paid" value={formatRupees(s.mine.paid)} icon={Receipt} />
-                <SummaryCard label="I still owe" value={formatRupees(s.mine.share - s.mine.paid)} icon={CircleAlert} />
+                <SummaryCard label="My responsibility" value={formatRupees(mine.share)} hint="Rent + bills + extras" icon={Wallet} />
+                <SummaryCard label="My rent" value={formatRupees(mine.rent)} hint={roomOf.get(meId) ?? 'No room assigned'} icon={BedDouble} />
+                <SummaryCard label="I’ve covered" value={formatRupees(mine.paid)} hint={`${pct(mine.paid, mine.share)}% of my shares`} icon={Receipt} />
+                <SummaryCard label="I still owe" value={formatRupees(mine.share - mine.paid)} hint={<Link to="/payments">Settle up</Link>} icon={CircleAlert} />
               </>
             )}
           </div>
+        )}
 
-          <div className="grid grid-2-1">
-            <section className="card">
-              <div className="card-head">
-                <h3 className="card-title">Monthly expenditure</h3>
-                <span className="muted num" style={{ fontSize: 13 }}>Last 6 months</span>
-              </div>
-              <div className="card-pad">
-                <div className="bars" role="img" aria-label={SAMPLE_MONTHLY_TOTALS.map((m) => `${formatMonthShort(m.ym)} ${formatRupees(m.total)}`).join(', ')}>
-                  {SAMPLE_MONTHLY_TOTALS.map((m) => (
-                    <div className="bar-col" key={m.ym} title={formatRupees(m.total)}>
-                      <div className={`bar${m.ym === month ? ' current' : ''}`} style={{ height: `${(m.total / maxMonthly) * 100}%` }} />
-                      <span className="bar-label">{formatMonthShort(m.ym)}</span>
-                    </div>
-                  ))}
+      <div className="grid grid-2-1">
+        <section className="card">
+          <div className="card-head">
+            <h3 className="card-title">Monthly expenditure</h3>
+            <Link to="/reports" className="btn btn-sm btn-ghost"><ChartNoAxesCombined size={14} />Reports</Link>
+          </div>
+          <div className="card-pad">
+            {trend.data ? (
+              <>
+                <MonthBars highlight={month} onSelect={setMonth}
+                  data={trend.data.months.map((m) => ({ month: m.month, segments: SOURCES.map((s) => ({ key: s, label: SOURCE_META[s].label, value: m.bySource[s], color: SOURCE_META[s].color })) }))} />
+                <div className="legend-inline">
+                  {SOURCES.map((s) => <span key={s}><i className="legend-swatch" style={{ background: SOURCE_META[s].color }} />{SOURCE_META[s].label}</span>)}
                 </div>
-              </div>
-            </section>
+              </>
+            ) : trend.error ? <ErrorState description={trend.error} onRetry={trend.reload} /> : <LoadingSkeleton rows={3} height={40} />}
+          </div>
+        </section>
 
-            <section className="card">
-              <div className="card-head"><h3 className="card-title">By category</h3></div>
-              <div className="card-pad">
+        <section className="card">
+          <div className="card-head"><h3 className="card-title">By category</h3></div>
+          <div className="card-pad">
+            {!r ? <LoadingSkeleton rows={4} /> : r.byCategory.length === 0 ? <p className="muted">Nothing confirmed this month yet.</p> : (
+              <>
                 <div className="breakdown" aria-hidden>
-                  {s.byCategory.map((c, i) => <div key={c.category} style={{ flex: c.total, background: `color-mix(in srgb, var(--c-primary) ${100 - i * 14}%, var(--c-surface-2))` }} />)}
+                  {r.byCategory.map((c, i) => <div key={c.categoryId} style={{ flex: c.total, background: shade(i) }} />)}
                 </div>
-                {s.byCategory.map((c, i) => (
-                  <div className="legend-row" key={c.category}>
-                    <span className="legend-swatch" style={{ background: `color-mix(in srgb, var(--c-primary) ${100 - i * 14}%, var(--c-surface-2))` }} />
-                    <span style={{ flex: 1 }}>{c.category}</span>
+                {r.byCategory.map((c, i) => (
+                  <div className="legend-row" key={c.categoryId}>
+                    <span className="legend-swatch" style={{ background: shade(i) }} />
+                    <span style={{ flex: 1 }}>{c.name}</span>
+                    <span className="muted num" style={{ fontSize: 12 }}>{pct(c.total, r.total)}%</span>
                     <span className="num">{formatRupees(c.total)}</span>
                   </div>
                 ))}
-              </div>
-            </section>
+              </>
+            )}
           </div>
+        </section>
+      </div>
 
-          <div className="grid grid-2-1">
-            <section className="card">
-              <div className="card-head">
-                <h3 className="card-title">Recent expenses</h3>
-                <Link to="/extra" className="btn btn-sm btn-primary"><Plus size={14} />Add expense</Link>
-              </div>
+      <div className="grid grid-2-1">
+        <section className="card">
+          <div className="card-head">
+            <h3 className="card-title">Recent expenses</h3>
+            <Link to="/extra" className="btn btn-sm btn-primary"><Plus size={14} />Add expense</Link>
+          </div>
+          {expenses.loading && !expenses.data ? <div className="card-pad"><LoadingSkeleton rows={3} /></div>
+            : recent.length === 0 ? <EmptyState icon={CalendarDays} title="No expenses this month" description="Bills, rent and extras you add show up here." />
+            : (
               <ul className="list">
-                {[...expenses].reverse().map((e) => {
-                  const myShare = e.shares.find((x) => x.memberId === CURRENT_USER_ID)?.amount ?? 0;
-                  const payer = SAMPLE_MEMBERS.find((m) => m.id === e.paidBy)!;
+                {recent.map((e) => {
+                  const share = e.shares.find((x) => x.memberId === meId);
+                  const cat = catOf(e.categoryId);
+                  const payers = e.payers.map((p) => nameOf(p.memberId).split(' ')[0]).join(', ');
                   return (
                     <li className="list-row" key={e.id}>
-                      <ExpenseCategoryIcon icon={e.icon} label={e.category} />
+                      <ExpenseCategoryIcon icon={(cat?.icon ?? 'receipt') as CategoryIcon} label={cat?.name ?? 'Expense'} />
                       <div className="row-main">
                         <div className="row-title">{e.title}</div>
-                        <div className="row-sub">{payer.name.split(' ')[0]} paid · {e.shares.length} of {SAMPLE_MEMBERS.length} members</div>
+                        <div className="row-sub">{payers} paid · {e.shares.length} of {members.data?.filter((m) => m.active).length ?? e.shares.length} members</div>
                       </div>
                       <div className="row-end">
                         <span className="num" style={{ fontWeight: 500 }}>{formatRupees(e.total)}</span>
-                        {myShare > 0
-                          ? <PaymentStatusBadge status={statusFor(myShare, e.paidShares[CURRENT_USER_ID] ?? 0, e.dueDate, TODAY)} />
+                        {share ? <PaymentStatusBadge status={shareStatus(share.amount, share.paid, e.dueDate, today)} />
                           : <span className="badge badge-neutral">Not included</span>}
                       </div>
                     </li>
                   );
                 })}
               </ul>
-            </section>
+            )}
+        </section>
 
-            <section className="card">
-              <div className="card-head"><h3 className="card-title">Members</h3><Users size={16} className="muted" aria-hidden /></div>
+        <section className="card">
+          <div className="card-head"><h3 className="card-title">Members</h3><Users size={16} className="muted" aria-hidden /></div>
+          {!r ? <div className="card-pad"><LoadingSkeleton rows={3} /></div>
+            : r.members.length === 0 ? <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>No shares this month yet.</p>
+            : (
               <ul className="list">
-                {s.members.map((m) => {
-                  const member = SAMPLE_MEMBERS.find((x) => x.id === m.memberId)!;
-                  const pct = m.share === 0 ? 100 : Math.round((m.paid * 100) / m.share);
+                {[...r.members].sort((a, b) => (b.share - b.paid) - (a.share - a.paid)).map((m) => {
+                  const p = m.share === 0 ? 100 : pct(m.paid, m.share);
                   return (
                     <li className="list-row" key={m.memberId} style={{ flexWrap: 'wrap' }}>
-                      <MemberAvatar name={member.name} />
+                      <MemberAvatar name={nameOf(m.memberId)} />
                       <div className="row-main">
-                        <div className="row-title">{member.name}</div>
-                        <div className="row-sub">{member.room}</div>
+                        <Link to={`/members/${m.memberId}`} className="row-title">{nameOf(m.memberId)}{m.memberId === meId && <span className="muted"> (you)</span>}</Link>
+                        <div className="row-sub">{roomOf.get(m.memberId) ?? 'No room'}</div>
                       </div>
                       <div className="row-end">
                         <span className="num" style={{ fontWeight: 500 }}>{formatRupees(m.share - m.paid)}</span>
                         <span className="row-sub">due of {formatRupees(m.share)}</span>
                       </div>
-                      <div className="progress" style={{ flexBasis: '100%' }} aria-label={`${pct}% paid`}><div style={{ width: `${pct}%` }} /></div>
+                      <div className="progress" style={{ flexBasis: '100%' }} role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label={`${nameOf(m.memberId)} ${p}% covered`}><div style={{ width: `${p}%` }} /></div>
                     </li>
                   );
                 })}
               </ul>
-            </section>
-          </div>
-        </>
-      )}
+            )}
+        </section>
+      </div>
     </div>
   );
 }

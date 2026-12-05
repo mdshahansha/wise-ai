@@ -10,6 +10,7 @@ Status: APPROVED 2026-12-05 (lightweight stack).
 | D2 | Rent payee: default = one designated "rent collector" member (configurable); members may also mark direct-to-landlord. | Default, pending user confirmation |
 | D3 | Rentomojo: full-month charge default; pro-rata by days as a setting. | Default, pending user confirmation |
 | D4 | Rent schedules, room assignments, period close: host-online only. Expenses and payments allowed offline. | Default, pending user confirmation |
+| D11 | PDF export via browser print + print stylesheet; no PDF library. See Phase 7 status. | Decided (Phase 7) |
 | D10 | Change feed sends ids + versions only; devices refetch open pages. See Phase 6 status. | Decided (Phase 6) |
 | D5 | HTTPS via `tailscale cert` (MagicDNS + HTTPS enabled in Tailscale admin). | Default, pending user confirmation |
 
@@ -440,3 +441,22 @@ Push endpoint and conflict UI (§12–13): not built. Offline writes are limited
 
 Not verified here: two real devices on different networks over Tailscale (Tailscale is not installed on this machine).
 Tests: engine 24, server 57, web 19 — all passing.
+
+## Phase 7 status (2026-12-05)
+
+Done:
+- Server `reports` module: `GET /reports/monthly?month`, `GET /reports/trend?from&to` (max 36 months, empty months filled),
+  `GET /reports/export.csv?from&to` (one row per expense, per-member share/covered columns, UTF-8 BOM,
+  spreadsheet-formula cells neutralised). Only CONFIRMED expenses count; drafts and voids are excluded.
+- "Covered" = what a member paid for the flat plus payments applied FIFO (oldest share first), the same allocation balances use.
+- Dashboard now runs on live data: household/personal cards, 6-month stacked bars by expense type (click a bar to
+  switch month), category breakdown, recent expenses with my share status, members by amount due with current room.
+- Reports page: 3/6/12-month range, stacked spending chart, per-category trend with month-on-month change,
+  monthly category and member tables, CSV download, and Print / Save as PDF (print stylesheet hides app chrome).
+- Sample dashboard data removed.
+
+Decision D11: PDF comes from the browser's print dialog with a print stylesheet, not a PDF library. Zero extra bytes,
+selectable text, works offline. Charts stay hand-rolled (D6): Reports chunk 2.5 KB gz, Dashboard 3.1 KB gz.
+
+Tests: engine 24, server 62 (5 new, incl. S16 report = ledger), web 17 — all passing.
+Checked in the browser on a throwaway database with 6 months of data.

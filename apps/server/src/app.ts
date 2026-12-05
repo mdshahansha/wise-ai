@@ -14,6 +14,7 @@ import { registerPaymentRoutes } from './modules/payments';
 import { registerRentomojoRoutes } from './modules/rentomojo';
 import { registerSyncRoutes } from './modules/sync';
 import { registerBackupRoutes } from './modules/backups';
+import { registerReportRoutes } from './modules/reports';
 import fastifyStatic from '@fastify/static';
 import type { ServerOptions } from 'node:https';
 
@@ -26,7 +27,7 @@ export interface AppOptions {
   https?: Pick<ServerOptions, 'key' | 'cert'>;
 }
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 export const CSRF_HEADER = 'x-flatmate';
 
 export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
@@ -87,6 +88,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
   registerRentomojoRoutes(app, db);
   registerSyncRoutes(app, db);
   registerBackupRoutes(app, db, opts.dataDir);
+  registerReportRoutes(app, db);
 
   if (opts.webRoot) {
     const webRoot = opts.webRoot;

@@ -11,6 +11,7 @@ const Payments = lazy(() => import('../features/payments/PaymentsPage'));
 const Rentomojo = lazy(() => import('../features/rentomojo/RentomojoPage'));
 const MemberDetail = lazy(() => import('../features/members/MemberDetailPage'));
 const Settings = lazy(() => import('../features/settings/SettingsPage'));
+const Reports = lazy(() => import('../features/reports/ReportsPage'));
 const ComingSoon = lazy(() => import('./ComingSoon'));
 
 export const router = createBrowserRouter([
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
         { path: 'rooms', element: <Rooms /> },
         { path: 'expenses', element: <Expenses source="SHARED" /> },
         { path: 'extra', element: <Expenses source="EXTRA" /> },
+        { path: 'reports', element: <Reports /> },
         { path: 'settings', element: <Settings /> },
         { path: '*', element: <ComingSoon /> },
       ],

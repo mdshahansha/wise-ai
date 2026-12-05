@@ -12,7 +12,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
   { section: 'Money', items: [
     { path: '/rooms', label: 'Rooms & Rent', icon: BedDouble, phase: 3, description: 'Rooms, assignments and historical rent.' },
     { path: '/expenses', label: 'Expenses', icon: Receipt, phase: 3, description: 'Shared household bills and their splits.' },
-    { path: '/extra', label: 'Extra Expenses', icon: PartyPopper, phase: 4, description: 'Parties, outings and anything with selected members.' },
+    { path: '/extra', label: 'Extra Expenses', icon: PartyPopper, phase: 3, description: 'Parties, outings and anything with selected members.' },
     { path: '/rentomojo', label: 'Rentomojo Inventory', icon: Sofa, phase: 4, description: 'Rented furniture and appliances.' },
     { path: '/payments', label: 'Payments', icon: CreditCard, phase: 4, description: 'Payments, verification and settlements.' },
   ] },

@@ -13,7 +13,9 @@ import { useCategories, useMembers } from '../../hooks/useReference';
 import { api, errorMessage } from '../../services/api';
 import { useAuth } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
-import { formatDate } from '../../utils/date';
+import { formatDate, todayIso } from '../../utils/date';
+import { shareStatus } from '../../utils/status';
+import { PaymentStatusBadge } from '../../components/PaymentStatusBadge';
 import { currentYearMonth } from '../../utils/month';
 import { ExpenseForm, type ExpenseFormValue } from './ExpenseForm';
 
@@ -69,7 +71,7 @@ export default function ExpensesPage({ source }: { source: 'SHARED' | 'EXTRA' })
             <ul className="list">
               {rows.map((e) => {
                 const cat = catOf(e.categoryId);
-                const mine = e.shares.find((s) => s.memberId === me.member.id)?.amount;
+                const mine = e.shares.find((s) => s.memberId === me.member.id);
                 return (
                   <li key={e.id}>
                     <button className="list-row" style={{ width: '100%', border: 0, background: 'none', textAlign: 'left', cursor: 'pointer' }} onClick={() => setOpen(e)}>
@@ -80,7 +82,9 @@ export default function ExpensesPage({ source }: { source: 'SHARED' | 'EXTRA' })
                       </div>
                       <div className="row-end">
                         <span className="num" style={{ fontWeight: 500 }}>{formatRupees(e.total)}</span>
-                        {mine !== undefined ? <span className="row-sub num">Your share {formatRupees(mine)}</span> : <span className="badge badge-neutral">Not included</span>}
+                        {mine !== undefined
+                          ? <span className="row" style={{ gap: 6 }}><span className="row-sub num">You {formatRupees(mine.amount)}</span>{e.status === 'CONFIRMED' ? <PaymentStatusBadge status={shareStatus(mine.amount, mine.paid, e.dueDate, todayIso())} /> : <span className="badge badge-warning">Draft</span>}</span>
+                          : <span className="badge badge-neutral">Not included</span>}
                       </div>
                     </button>
                   </li>
@@ -142,6 +146,7 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
                   <MemberAvatar name={m.displayName} size={24} />
                   <span style={{ flex: 1 }}>{m.displayName}{paid && <span className="badge badge-success" style={{ marginLeft: 8 }}>Paid {formatRupees(paid.amount)}</span>}</span>
                   <span className="num">{share ? formatRupees(share.amount) : 'Not included'}</span>
+                  {share && expense.status === 'CONFIRMED' && <PaymentStatusBadge status={shareStatus(share.amount, share.paid, expense.dueDate, todayIso())} />}
                 </div>
               );
             })}

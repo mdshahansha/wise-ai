@@ -1,6 +1,7 @@
 import type { MemberDto } from '@flatmate/shared';
 import { KeyRound, Plus, UserCheck, UserX, Users } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ConfirmDialog, ReusableModal } from '../../components/Dialogs';
 import { FormField } from '../../components/Inputs';
 import { MemberAvatar } from '../../components/MemberAvatar';
@@ -43,7 +44,7 @@ export default function MembersPage() {
                 <li className="list-row" key={m.id}>
                   <MemberAvatar name={m.displayName} size={36} />
                   <div className="row-main">
-                    <div className="row-title">{m.displayName}{m.id === meId && <span className="muted"> (you)</span>}</div>
+                    <Link to={`/members/${m.id}`} className="row-title" style={{ display: 'block' }}>{m.displayName}{m.id === meId && <span className="muted"> (you)</span>}</Link>
                     <div className="row-sub">@{m.username}</div>
                   </div>
                   <span className={`badge ${m.role === 'ADMIN' ? 'badge-info' : 'badge-neutral'}`}>{m.role === 'ADMIN' ? 'Admin' : 'Member'}</span>

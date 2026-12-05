@@ -384,3 +384,13 @@ Decision D8: passwords hashed with Node's built-in scrypt (N=16384, r=8, p=1) in
 Decision D9: a room whose occupants are all on FIXED shares that do not add up to the room rent blocks rent generation with a clear error. The app refuses to guess who covers the gap.
 
 Not yet: receipt upload (needs attachments, Phase 4+), category management UI (API exists), member detail page with balances (needs payments, Phase 4), dashboard on live data (Phase 7). Expense and member screens need the host online until Phase 5 adds offline storage.
+
+## Phase 4 status (2026-12-05)
+
+Done:
+- Server: payments (idempotent, PENDING_VERIFICATION → VERIFIED/REJECTED, REVERSAL corrections, FIFO allocation), net balances + settle-up suggestions, audit feed, Rentomojo inventory (items, price history, returns) and idempotent monthly bill draft/confirm.
+- Web: Payments page (balances, settle up, record/verify/reverse), Rentomojo page (inventory, monthly bill), member detail page, expense share status badges, admin activity log in Settings.
+- Theme: original "Grand Line" palette and wallpapers (light/dark).
+
+Tests: engine 24, server 50, web 8 — all passing. Web build OK (precache 34 entries, ~451 KiB).
+Next: Phase 5 — offline-first with Dexie and an outbox.

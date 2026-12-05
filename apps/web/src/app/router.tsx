@@ -7,6 +7,9 @@ const Dashboard = lazy(() => import('../features/dashboard/DashboardPage'));
 const Members = lazy(() => import('../features/members/MembersPage'));
 const Rooms = lazy(() => import('../features/rooms/RoomsPage'));
 const Expenses = lazy(() => import('../features/expenses/ExpensesPage'));
+const Payments = lazy(() => import('../features/payments/PaymentsPage'));
+const Rentomojo = lazy(() => import('../features/rentomojo/RentomojoPage'));
+const MemberDetail = lazy(() => import('../features/members/MemberDetailPage'));
 const Settings = lazy(() => import('../features/settings/SettingsPage'));
 const ComingSoon = lazy(() => import('./ComingSoon'));
 
@@ -19,6 +22,9 @@ export const router = createBrowserRouter([
       children: [
         { index: true, element: <Dashboard /> },
         { path: 'members', element: <Members /> },
+        { path: 'members/:id', element: <MemberDetail /> },
+        { path: 'payments', element: <Payments /> },
+        { path: 'rentomojo', element: <Rentomojo /> },
         { path: 'rooms', element: <Rooms /> },
         { path: 'expenses', element: <Expenses source="SHARED" /> },
         { path: 'extra', element: <Expenses source="EXTRA" /> },

@@ -70,11 +70,36 @@ export default function SettingsPage() {
           )}
       </section>
 
+      {me.member.role === 'ADMIN' && <ActivityLog />}
+
       <ResetPasswordDialog member={pw ? me.member : null} onClose={() => setPw(false)} />
       <ConfirmDialog open={revoke !== null} onOpenChange={(o) => !o && setRevoke(null)} title={`Sign out ${revoke?.name ?? ''}?`}
         description="That device will need to sign in again." confirmLabel="Sign out device" destructive onConfirm={() => void doRevoke()} />
       <ConfirmDialog open={confirmLogout} onOpenChange={setConfirmLogout} title="Sign out of FlatMate?" description="You will need your password to sign in again on this device."
         confirmLabel="Sign out" onConfirm={() => void logout()} />
     </div>
+  );
+}
+
+function ActivityLog() {
+  const log = useApi<{ id: string; actorMemberId: string | null; action: string; entity: string; at: string }[]>('/audit?limit=30');
+  const members = useApi<{ id: string; displayName: string }[]>('/members');
+  const nameOf = (id: string | null) => (id ? members.data?.find((m) => m.id === id)?.displayName ?? 'Unknown' : 'System');
+  return (
+    <section className="card">
+      <div className="card-head"><h3 className="card-title">Activity log</h3><span className="row-sub">Admin only · append-only</span></div>
+      {log.loading && !log.data ? <div className="card-pad"><LoadingSkeleton rows={3} /></div>
+        : log.error ? <ErrorState description={log.error} onRetry={log.reload} />
+        : (
+          <ul className="list">
+            {(log.data ?? []).map((a) => (
+              <li className="list-row" key={a.id} style={{ padding: '8px 20px' }}>
+                <div className="row-main"><span className="row-title" style={{ fontWeight: 400 }}><b>{nameOf(a.actorMemberId)}</b> · {a.action.replace(/_/g, ' ')} {a.entity.replace(/_/g, ' ')}</span></div>
+                <span className="row-sub">{new Date(a.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
   );
 }

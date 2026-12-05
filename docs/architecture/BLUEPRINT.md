@@ -364,3 +364,11 @@ Errors: `{ error: { code, message, details? } }`, codes `VALIDATION`, `UNAUTHORI
 8. AI disabled → all non-AI flows pass E2E.
 9. Backup → wipe → restore yields identical balances and reports.
 10. Every feature meets the Definition of Done in the brief.
+
+## Phase 2 status (2026-12-05)
+
+Done: monorepo, strict TS, shared package, financial engine, Fastify skeleton, PWA shell, design tokens, light/dark/system theme with no-flash inline script, responsive layout (sidebar / bottom nav + sheet), core components, dashboard preview on sample data computed by the real engine.
+
+Decision D6: charts use a hand-rolled SVG/CSS bar + breakdown instead of Recharts for the dashboard (keeps initial JS at 88 KB gz). Recharts may be lazy-loaded on the Reports route in Phase 7 if needed.
+
+Not yet built (scheduled later): DataTable, NotificationCenter content, auth, persistence. Non-dashboard routes show an honest "scheduled for Phase N" state.

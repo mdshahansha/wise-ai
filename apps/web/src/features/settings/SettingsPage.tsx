@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '../../components/Dialogs';
 import { MemberAvatar } from '../../components/MemberAvatar';
 import { ErrorState, LoadingSkeleton } from '../../components/States';
-import { ThemeSwitcher } from '../../components/ThemeSwitcher';
+import { SkinPicker, ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { useApi } from '../../hooks/useApi';
 import { api, errorMessage } from '../../services/api';
 import { useAuth } from '../../store/authStore';
@@ -42,7 +42,7 @@ export default function SettingsPage() {
           <MemberAvatar name={me.member.displayName} size={40} />
           <div className="row-main"><div className="row-title">{me.member.displayName}</div><div className="row-sub">@{me.member.username} · {me.member.role === 'ADMIN' ? 'Admin' : 'Member'} · {me.flat.name}</div></div>
         </div>
-        <div className="row card-pad" style={{ paddingTop: 12, paddingBottom: 16, flexWrap: 'wrap' }}>
+        <div className="row card-pad pad-list wrap">
           <button className="btn" onClick={() => setPw(true)}><KeyRound size={15} />Change password</button>
           <button className="btn" onClick={() => setConfirmLogout(true)}><LogOut size={15} />Sign out</button>
         </div>
@@ -50,7 +50,10 @@ export default function SettingsPage() {
 
       <section className="card">
         <div className="card-head"><h3 className="card-title">Appearance</h3><ThemeSwitcher /></div>
-        <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>Light, dark, or follow your device. Saved on this device.</p>
+        <div className="card-pad stack">
+          <SkinPicker />
+          <p className="muted">Pick a look, then light, dark, or follow your device. Saved on this device.</p>
+        </div>
       </section>
 
       <section className="card">
@@ -104,7 +107,7 @@ function ActivityLog() {
           <ul className="list">
             {(log.data ?? []).map((a) => (
               <li className="list-row" key={a.id} style={{ padding: '8px 20px' }}>
-                <div className="row-main"><span className="row-title" style={{ fontWeight: 400 }}><b>{nameOf(a.actorMemberId)}</b> · {a.action.replace(/_/g, ' ')} {a.entity.replace(/_/g, ' ')}</span></div>
+                <div className="row-main"><span className="row-title fw-400"><b>{nameOf(a.actorMemberId)}</b> · {a.action.replace(/_/g, ' ')} {a.entity.replace(/_/g, ' ')}</span></div>
                 <span className="row-sub">{new Date(a.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
               </li>
             ))}

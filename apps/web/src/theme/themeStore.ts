@@ -20,23 +20,53 @@ export function resolveTheme(pref: ThemePreference): ResolvedTheme {
   return pref;
 }
 
-function apply(resolved: ResolvedTheme) {
+/** Visual look ("skin"). Each look has its own light and dark palette. */
+export type Skin = 'grandline' | 'supernova';
+const SKIN_KEY = 'flatmate.skin';
+
+export function readSkin(): Skin {
+  try {
+    return localStorage.getItem(SKIN_KEY) === 'supernova' ? 'supernova' : 'grandline';
+  } catch {
+    return 'grandline';
+  }
+}
+
+const BAR_COLOURS: Record<Skin, Record<ResolvedTheme, string>> = {
+  grandline: { light: '#FBF6EA', dark: '#07131F' },
+  supernova: { light: '#F7F8FC', dark: '#090B14' },
+};
+
+function apply(resolved: ResolvedTheme, skin: Skin = readSkin()) {
   document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.skin = skin;
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', resolved === 'dark' ? '#07131F' : '#FBF6EA');
+  meta?.setAttribute('content', BAR_COLOURS[skin][resolved]);
 }
 
 interface ThemeState {
   preference: ThemePreference;
   resolved: ResolvedTheme;
+  skin: Skin;
   setPreference: (p: ThemePreference) => void;
+  setSkin: (s: Skin) => void;
 }
 
-export const useThemeStore = create<ThemeState>((set) => {
+export const useThemeStore = create<ThemeState>((set, getState) => {
   const preference = readPreference();
   return {
     preference,
     resolved: resolveTheme(preference),
+    skin: readSkin(),
+    setSkin: (skin) => {
+      try {
+        localStorage.setItem(SKIN_KEY, skin);
+      } catch {
+        /* storage unavailable: look still applies for this session */
+      }
+      apply(getState().resolved, skin);
+      set({ skin });
+    },
     setPreference: (p) => {
       try {
         localStorage.setItem(STORAGE_KEY, p);
@@ -44,7 +74,7 @@ export const useThemeStore = create<ThemeState>((set) => {
         /* storage unavailable (private mode): preference still applies for this session */
       }
       const resolved = resolveTheme(p);
-      apply(resolved);
+      apply(resolved, getState().skin);
       set({ preference: p, resolved });
     },
   };

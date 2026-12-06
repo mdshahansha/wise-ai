@@ -27,7 +27,7 @@ export function Backups() {
       {list.loading && !list.data ? <div className="card-pad"><LoadingSkeleton rows={1} /></div>
         : list.error ? <ErrorState description={list.error} onRetry={list.reload} />
         : (
-          <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>
+          <p className="card-pad muted pad-list">
             {latest ? `Latest: ${new Date(latest.createdAt).toLocaleString()} (${size(latest.sizeBytes)}). ${list.data!.length} kept on the host, newest 30.`
               : 'No backups yet. Back up before big changes, and copy the backups folder off the host now and then.'}
           </p>

@@ -31,7 +31,7 @@ export function PendingChanges() {
         </button>
       </div>
       {items.length === 0 ? (
-        <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>
+        <p className="card-pad muted pad-list">
           Everything is sent to the host.{lastSyncedAt ? ` Last checked ${new Date(lastSyncedAt).toLocaleTimeString()}.` : ''}
         </p>
       ) : (

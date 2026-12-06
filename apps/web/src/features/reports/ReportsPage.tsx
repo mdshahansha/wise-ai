@@ -47,16 +47,16 @@ export default function ReportsPage() {
           <p className="page-sub">Trends, monthly breakdowns and exports. Only confirmed expenses are counted.</p>
           <p className="print-only">{flat} · {formatMonth(from)} – {formatMonth(to)} · printed {new Date().toLocaleDateString('en-IN')}</p>
         </div>
-        <div className="row no-print" style={{ flexWrap: 'wrap' }}>
+        <div className="row no-print wrap">
           <a className="btn" href={`/api/v1/reports/export.csv?from=${from}&to=${to}`} download><Download size={15} />CSV</a>
           <button className="btn" onClick={() => window.print()}><Printer size={15} />Print / PDF</button>
         </div>
       </div>
 
       <section className="card">
-        <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+        <div className="card-head wrap gap-2">
           <h3 className="card-title">Spending over time</h3>
-          <div className="row no-print" style={{ flexWrap: 'wrap' }}>
+          <div className="row no-print wrap">
             <div className="segmented" role="radiogroup" aria-label="Range">
               {RANGES.map((n) => (
                 <button key={n} role="radio" aria-checked={span === n} onClick={() => setSpan(n)} style={{ width: 'auto', padding: '0 10px', fontSize: 13 }}>{n} mo</button>
@@ -69,8 +69,8 @@ export default function ReportsPage() {
           {!t ? (trend.error ? <ErrorState description={trend.error} onRetry={trend.reload} /> : <LoadingSkeleton rows={3} height={40} />) : (
             <>
               <div className="row" style={{ gap: 24, flexWrap: 'wrap', marginBottom: 12 }}>
-                <div><div className="muted" style={{ fontSize: 12 }}>Total, {span} months</div><div className="num" style={{ fontSize: 20, fontWeight: 600 }}>{formatRupees(rangeTotal)}</div></div>
-                <div><div className="muted" style={{ fontSize: 12 }}>Monthly average</div><div className="num" style={{ fontSize: 20, fontWeight: 600 }}>{formatRupees(avg)}</div></div>
+                <div><div className="muted text-xs">Total, {span} months</div><div className="num text-lg-num">{formatRupees(rangeTotal)}</div></div>
+                <div><div className="muted text-xs">Monthly average</div><div className="num text-lg-num">{formatRupees(avg)}</div></div>
               </div>
               <MonthBars highlight={month} onSelect={setMonth}
                 data={t.months.map((m) => ({ month: m.month, segments: SOURCES.map((s) => ({ key: s, label: SOURCE_META[s].label, value: m.bySource[s], color: SOURCE_META[s].color })) }))} />
@@ -84,14 +84,14 @@ export default function ReportsPage() {
 
       {t && t.categories.length > 0 && cat && (
         <section className="card">
-          <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+          <div className="card-head wrap gap-2">
             <h3 className="card-title">Category trend</h3>
-            <select className="input no-print" style={{ width: 'auto' }} aria-label="Category" value={cat.id} onChange={(e) => setCategoryId(e.target.value)}>
+            <select className="input no-print w-auto" aria-label="Category" value={cat.id} onChange={(e) => setCategoryId(e.target.value)}>
               {t.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="card-pad">
-            <p className="muted" style={{ marginTop: 0 }}>
+            <p className="muted mt-0">
               {cat.name} in {formatMonth(to)}: <strong className="num">{formatRupees(last)}</strong>
               {prev > 0 && <> · {last >= prev ? 'up' : 'down'} {pct(Math.abs(last - prev), prev)} from last month</>}
             </p>
@@ -101,12 +101,12 @@ export default function ReportsPage() {
       )}
 
       <section className="card">
-        <div className="card-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+        <div className="card-head wrap gap-2">
           <h3 className="card-title">{formatMonth(month)}</h3>
           <div className="no-print"><MonthlySelector value={month} onChange={setMonth} max={thisMonth} /></div>
         </div>
         {!r ? <div className="card-pad">{report.error ? <ErrorState description={report.error} onRetry={report.reload} /> : <LoadingSkeleton rows={4} />}</div>
-          : r.expenseCount === 0 ? <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>No confirmed expenses in {formatMonth(month)}.</p>
+          : r.expenseCount === 0 ? <p className="card-pad muted pad-list">No confirmed expenses in {formatMonth(month)}.</p>
           : (
             <>
               <p className="card-pad muted" style={{ paddingTop: 12, marginBottom: 0 }}>
@@ -119,7 +119,7 @@ export default function ReportsPage() {
                   <tbody>
                     {r.byCategory.map((c, i) => (
                       <tr key={c.categoryId}>
-                        <td><span className="row" style={{ gap: 8 }}><i className="legend-swatch" style={{ background: shade(i) }} />{c.name}</span></td>
+                        <td><span className="row gap-2"><i className="legend-swatch" style={{ background: shade(i) }} />{c.name}</span></td>
                         <td className="num">{formatRupees(c.total)}</td>
                         <td className="num">{pct(c.total, r.total)}</td>
                       </tr>
@@ -128,7 +128,7 @@ export default function ReportsPage() {
                   <tfoot><tr><td>Total</td><td className="num">{formatRupees(r.total)}</td><td className="num">100%</td></tr></tfoot>
                 </table>
               </div>
-              <div className="table-wrap" style={{ marginTop: 8 }}>
+              <div className="table-wrap mt-2">
                 <table className="data-table">
                   <thead><tr><th>Member</th><th className="num">Rent</th><th className="num">Total share</th><th className="num">Covered</th><th className="num">Still due</th></tr></thead>
                   <tbody>

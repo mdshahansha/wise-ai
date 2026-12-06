@@ -35,7 +35,7 @@ export default function AiPage() {
           <p className="page-sub">Runs on the host computer. Your bills and balances never leave the flat.</p>
         </div>
         {s && (
-          <div className="row" style={{ flexWrap: 'wrap' }}>
+          <div className="row wrap">
             <span className={`badge ${s.llm ? 'badge-success' : 'badge-neutral'}`} title={s.llm ? `Model: ${s.model}` : 'No local model. Answers use built-in rules.'}><Cpu size={12} />{s.llm ? 'Local model on' : 'Rules mode'}</span>
             <span className={`badge ${s.ocr ? 'badge-success' : 'badge-neutral'}`}><ScanText size={12} />{s.ocr ? 'Bill scanner ready' : 'Scanner off'}</span>
           </div>
@@ -73,10 +73,10 @@ function Ask() {
   return (
     <section className="card">
       <div className="card-head"><h3 className="card-title">Ask about your flat’s money</h3><Sparkles size={16} className="muted" aria-hidden /></div>
-      <div className="card-pad stack" style={{ gap: 12, paddingTop: 12, paddingBottom: 16 }}>
+      <div className="card-pad stack gap-3 pad-list">
         {turns.length === 0 ? (
           <div className="chips">
-            {SUGGESTIONS.map((s) => <button key={s} className="chip" onClick={() => void send(s)}>{s}</button>)}
+            {SUGGESTIONS.map((s) => <button key={s} className="chip-suggest" onClick={() => void send(s)}>{s}</button>)}
           </div>
         ) : (
           <ol className="chat" aria-live="polite">
@@ -88,7 +88,7 @@ function Ask() {
                     : !t.a ? <span className="muted">Working it out…</span>
                     : (
                       <>
-                        <p style={{ margin: 0 }}>{t.a.answer}</p>
+                        <p className="m-0">{t.a.answer}</p>
                         {t.a.tool && <p className="chat-src">From {TOOL_LABEL[t.a.tool] ?? t.a.tool}{t.a.via === 'llm' ? ' · question understood by the local model' : ''}</p>}
                       </>
                     )}
@@ -98,10 +98,10 @@ function Ask() {
           </ol>
         )}
         <form className="row" onSubmit={submit}>
-          <input className="input" style={{ flex: 1 }} placeholder="e.g. How much was Wi-Fi in October?" aria-label="Your question" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} />
+          <input className="input flex-1" placeholder="e.g. How much was Wi-Fi in October?" aria-label="Your question" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} />
           <button className="btn btn-primary" disabled={busy || q.trim().length < 2} aria-label="Ask"><Send size={15} /></button>
         </form>
-        <p className="muted" style={{ fontSize: 12, margin: 0 }}>Answers are read from your records and can’t change anything.</p>
+        <p className="muted text-xs m-0">Answers are read from your records and can’t change anything.</p>
       </div>
     </section>
   );
@@ -144,28 +144,28 @@ function BillScanner({ ocr }: { ocr: boolean }) {
   return (
     <section className="card">
       <div className="card-head"><h3 className="card-title">Scan a bill</h3><Camera size={16} className="muted" aria-hidden /></div>
-      <div className="card-pad stack" style={{ gap: 12, paddingTop: 12, paddingBottom: 16 }}>
-        {!ocr ? <p className="muted" style={{ margin: 0 }}>The host needs Tesseract to read bills. See the host setup guide.</p> : (
+      <div className="card-pad stack gap-3 pad-list">
+        {!ocr ? <p className="muted m-0">The host needs Tesseract to read bills. See the host setup guide.</p> : (
           <>
-            <p className="muted" style={{ margin: 0 }}>Take a photo of an electricity, Wi-Fi or other bill. You check every field before anything is saved.</p>
+            <p className="muted m-0">Take a photo of an electricity, Wi-Fi or other bill. You check every field before anything is saved.</p>
             <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" capture="environment" hidden onChange={(e) => void scan(e.target.files?.[0])} />
             <button className="btn" disabled={busy} onClick={() => input.current?.click()}><Camera size={15} />{busy ? 'Reading the bill…' : 'Choose photo'}</button>
           </>
         )}
         {error && <div className="form-error" role="alert">{error}</div>}
         {draft && (
-          <div className="stack" style={{ gap: 8 }}>
+          <div className="stack gap-2">
             {draft.duplicateOf && <div className="notice notice-warning" role="alert"><AlertTriangle size={15} />Possible duplicate. {draft.duplicateOf.reason}</div>}
-            <dl className="kv">
+            <dl className="kv-list">
               <dt>Amount</dt><dd className="num">{draft.total !== null ? formatRupees(draft.total) : <span className="muted">Not found</span>}</dd>
               <dt>Category</dt><dd>{catName ?? <span className="muted">Not sure</span>}</dd>
               <dt>Bill date</dt><dd>{draft.expenseDate ?? <span className="muted">Not found</span>}</dd>
               <dt>Due</dt><dd>{draft.dueDate ?? <span className="muted">Not found</span>}</dd>
               {period && <><dt>Period</dt><dd>{draft.billingFrom} → {draft.billingTo}</dd></>}
             </dl>
-            <p className="muted" style={{ fontSize: 12, margin: 0 }}>Confidence: {draft.confidence}{draft.via === 'llm' ? ' · read with the local model' : ''}. Check the amount against the bill.</p>
+            <p className="muted text-xs m-0">Confidence: {draft.confidence}{draft.via === 'llm' ? ' · read with the local model' : ''}. Check the amount against the bill.</p>
             <button className="btn btn-primary" disabled={!members.data || !categories.data} onClick={() => setCreating(true)}>Review and save</button>
-            {!isAdmin && <p className="muted" style={{ fontSize: 12, margin: 0 }}>Household bills are added by an admin; you can save it as an extra expense.</p>}
+            {!isAdmin && <p className="muted text-xs m-0">Household bills are added by an admin; you can save it as an extra expense.</p>}
           </div>
         )}
       </div>
@@ -186,10 +186,10 @@ function Insights({ data }: { data: InsightsDto }) {
     <div className="grid grid-2-1">
       <section className="card">
         <div className="card-head"><h3 className="card-title">What stands out in {formatMonth(data.month)}{data.partialMonth ? ' so far' : ''}</h3></div>
-        {data.insights.length === 0 ? <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>Nothing unusual. Insights appear once a few months of bills are recorded.</p> : (
+        {data.insights.length === 0 ? <p className="card-pad muted pad-list">Nothing unusual. Insights appear once a few months of bills are recorded.</p> : (
           <ul className="list">
             {data.insights.map((i, n) => (
-              <li className="list-row" key={n}><span className="summary-icon">{icon(i.kind)}</span><div className="row-main"><div className="row-title" style={{ fontWeight: 400 }}>{i.message}</div></div></li>
+              <li className="list-row" key={n}><span className="summary-icon">{icon(i.kind)}</span><div className="row-main"><div className="row-title fw-400">{i.message}</div></div></li>
             ))}
           </ul>
         )}
@@ -197,7 +197,7 @@ function Insights({ data }: { data: InsightsDto }) {
       </section>
       <section className="card">
         <div className="card-head"><h3 className="card-title">Forecast: {formatMonth(f.month)}</h3></div>
-        {f.categories.length === 0 ? <p className="card-pad muted" style={{ paddingTop: 12 }}>{f.limitations[0]}</p> : (
+        {f.categories.length === 0 ? <p className="card-pad muted pt-3">{f.limitations[0]}</p> : (
           <div className="table-wrap">
             <table className="data-table">
               <thead><tr><th>Category</th><th className="num">Likely</th><th className="num">Range</th></tr></thead>

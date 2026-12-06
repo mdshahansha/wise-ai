@@ -97,7 +97,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
   const inputLabel = method === 'CUSTOM' ? '₹' : method === 'PERCENT' ? '%' : '×';
 
   return (
-    <div className="form" style={{ marginTop: 16 }}>
+    <div className="form mt-4">
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="field" style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Category</legend>
         <div className="cat-grid" role="radiogroup" aria-label="Category">
@@ -117,7 +117,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
       {kind === 'SHARED' && <FormField label="Due date (optional)">{(p) => <input {...p} className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} />}</FormField>}
 
       <div className="field">
-        <span style={{ fontSize: 13, fontWeight: 500 }}>Who shares this?</span>
+        <span className="text-sm fw-500">Who shares this?</span>
         <div className="chips">
           {active.map((m) => (
             <button type="button" key={m.id} className="chip" aria-pressed={selected.includes(m.id)} onClick={() => setSelected(toggle(selected, m.id))}>
@@ -128,7 +128,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
       </div>
 
       <div className="field">
-        <span style={{ fontSize: 13, fontWeight: 500 }}>How to split</span>
+        <span className="text-sm fw-500">How to split</span>
         <div className="segmented" role="radiogroup" aria-label="Split method" style={{ alignSelf: 'flex-start' }}>
           {METHODS.map((m) => (
             <button type="button" key={m.value} role="radio" aria-checked={method === m.value} title={m.hint} style={{ width: 'auto', padding: '0 12px', fontSize: 13 }} onClick={() => setMethod(m.value)}>{m.label}</button>
@@ -144,9 +144,9 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
           return (
             <div key={m.id} className={`preview-row${inc ? '' : ' excluded'}`}>
               <MemberAvatar name={m.displayName} size={24} />
-              <span style={{ flex: 1 }}>{m.displayName}</span>
+              <span className="flex-1">{m.displayName}</span>
               {inc && method !== 'EQUAL' && (
-                <label className="row" style={{ gap: 4 }}>
+                <label className="row gap-1">
                   <span className="muted">{inputLabel}</span>
                   <input className="input num" inputMode="decimal" aria-label={`${m.displayName} ${method.toLowerCase()}`} value={inputs[m.id] ?? ''} onChange={(e) => setInputs({ ...inputs, [m.id]: e.target.value })} />
                 </label>
@@ -164,7 +164,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
       </div>
 
       <div className="field">
-        <span style={{ fontSize: 13, fontWeight: 500 }}>Paid by</span>
+        <span className="text-sm fw-500">Paid by</span>
         <div className="chips">
           {active.map((m) => (
             <button type="button" key={m.id} className="chip" aria-pressed={payerIds.includes(m.id)} onClick={() => setPayerIds(toggle(payerIds, m.id))}>
@@ -173,13 +173,13 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
           ))}
         </div>
         {payerIds.length > 1 && (
-          <div className="preview" style={{ marginTop: 8 }}>
+          <div className="preview mt-2">
             {payerIds.map((id) => {
               const m = active.find((x) => x.id === id);
               return (
                 <div className="preview-row" key={id}>
-                  <span style={{ flex: 1 }}>{m?.displayName}</span>
-                  <label className="row" style={{ gap: 4 }}><span className="muted">₹</span>
+                  <span className="flex-1">{m?.displayName}</span>
+                  <label className="row gap-1"><span className="muted">₹</span>
                     <input className="input num" inputMode="decimal" aria-label={`${m?.displayName} paid`} value={payerInputs[id] ?? ''} onChange={(e) => setPayerInputs({ ...payerInputs, [id]: e.target.value })} />
                   </label>
                 </div>

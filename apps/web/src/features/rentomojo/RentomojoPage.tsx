@@ -62,7 +62,7 @@ export default function RentomojoPage() {
             <div className="grid card-pad" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', borderTop: '1px solid var(--c-border)' }}>
               {list.map((i) => (
                 <article className="card" key={i.id} style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="row" style={{ gap: 12 }}>
+                  <div className="row gap-3">
                     <ExpenseCategoryIcon icon={i.icon as CategoryIcon} size={40} />
                     <div className="row-main">
                       <div className="row-title">{i.name}</div>
@@ -70,14 +70,14 @@ export default function RentomojoPage() {
                     </div>
                   </div>
                   <div className="row" style={{ justifyContent: 'space-between' }}>
-                    <span className="num" style={{ fontSize: 20, fontWeight: 600 }}>{formatRupees(i.currentRent)}<span className="row-sub"> /mo</span></span>
+                    <span className="num text-lg-num">{formatRupees(i.currentRent)}<span className="row-sub"> /mo</span></span>
                     <span className={`badge ${i.status === 'ACTIVE' ? 'badge-success' : 'badge-neutral'}`}>{i.status === 'ACTIVE' ? 'Active' : 'Returned'}</span>
                   </div>
                   <div className="row-sub">Since {formatDate(i.startDate)}{i.endDate ? ` · ${i.status === 'ACTIVE' ? 'returning' : 'returned'} ${formatDate(i.endDate)}` : ''}{i.deposit ? ` · deposit ${formatRupees(i.deposit)}` : ''}</div>
                   <div className="row-sub">Shared by: {i.memberIds.length === 0 ? 'everyone' : i.memberIds.map((m) => nameOf(m).split(' ')[0]).join(', ')}</div>
                   {i.priceHistory.length > 1 && <div className="row-sub">Price history: {i.priceHistory.map((p) => `${formatRupees(p.monthlyRent)} from ${formatDate(p.effectiveFrom)}`).join(' · ')}</div>}
                   {isAdmin && i.status === 'ACTIVE' && (
-                    <div className="row" style={{ marginTop: 'auto' }}>
+                    <div className="row mt-auto">
                       <button className="btn btn-sm" onClick={() => setDialog({ kind: 'price', item: i })}>Change price</button>
                       {!i.endDate && <button className="btn btn-sm" onClick={() => setDialog({ kind: 'return', item: i })}>Mark returned</button>}
                     </div>
@@ -120,7 +120,7 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
   };
   return (
     <section className="card">
-      <div className="card-head" style={{ flexWrap: 'wrap' }}>
+      <div className="card-head wrap">
         <div className="row"><h3 className="card-title">Monthly bill</h3>{e && <span className={`badge ${e.status === 'CONFIRMED' ? 'badge-success' : 'badge-warning'}`}>{e.status === 'CONFIRMED' ? 'Confirmed' : 'Draft — review'}</span>}</div>
         <MonthlySelector value={ym} onChange={setYm} />
       </div>
@@ -135,7 +135,7 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
               <thead><tr><th>Item</th><th className="right">Days</th><th className="right">Charge</th></tr></thead>
               <tbody>
                 {month.data!.lines.map((l) => <tr key={l.itemId}><td data-label="Item">{l.itemName}</td><td data-label="Days" className="right num">{l.days}</td><td data-label="Charge" className="right num">{formatRupees(l.amount)}</td></tr>)}
-                <tr><td style={{ fontWeight: 600 }}>Total</td><td /><td data-label="Total" className="right num" style={{ fontWeight: 600 }}>{formatRupees(e.total)}</td></tr>
+                <tr><td className="fw-600">Total</td><td /><td data-label="Total" className="right num fw-600">{formatRupees(e.total)}</td></tr>
               </tbody>
             </table>
             <div className="card-pad" style={{ borderTop: '1px solid var(--c-border)' }}>
@@ -177,7 +177,7 @@ function AddItemDialog({ members, rooms, onClose, onDone }: { members: MemberDto
   return (
     <ReusableModal open wide onOpenChange={(o) => !o && onClose()} title="Add rented item"
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || !f.name || rent === null || deposit === null} onClick={() => void submit()}>Add item</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="cat-grid" role="radiogroup" aria-label="Icon" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))' }}>
           {ITEM_ICONS.map((ic) => <button type="button" key={ic} className="cat-option" role="radio" aria-checked={f.icon === ic} aria-label={ic} onClick={() => setF({ ...f, icon: ic })}><ExpenseCategoryIcon icon={ic} size={28} /></button>)}
@@ -196,7 +196,7 @@ function AddItemDialog({ members, rooms, onClose, onDone }: { members: MemberDto
         </div>
         <FormField label="Where is it?">{(p) => <select {...p} className="input" value={f.roomId} onChange={set('roomId')}><option value="">Common area</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>}</FormField>
         <div className="field">
-          <span style={{ fontSize: 13, fontWeight: 500 }}>Who pays for it?</span>
+          <span className="text-sm fw-500">Who pays for it?</span>
           <div className="chips">
             {members.filter((m) => m.active).map((m) => (
               <button type="button" key={m.id} className="chip" aria-pressed={memberIds.includes(m.id)} onClick={() => setMemberIds(memberIds.includes(m.id) ? memberIds.filter((x) => x !== m.id) : [...memberIds, m.id])}>
@@ -224,7 +224,7 @@ function PriceDialog({ item, onClose, onDone }: { item: RentomojoItemDto; onClos
   return (
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title={`Change price — ${item.name}`} description={`Now ${formatRupees(item.currentRent)}/month. Confirmed months keep their old price.`}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || paise === null} onClick={() => void submit()}>Save price</button></>}>
-      <div className="form-row" style={{ marginTop: 16 }}>
+      <div className="form-row mt-4">
         <FormField label="New monthly rent (₹)">{(p) => <MoneyInput {...p} value={rent} onChange={setRent} />}</FormField>
         <FormField label="Effective from">{(p) => <input {...p} className="input" type="date" min={item.startDate} value={from} onChange={(e) => setFrom(e.target.value)} />}</FormField>
       </div>
@@ -243,7 +243,7 @@ function ReturnDialog({ item, onClose, onDone }: { item: RentomojoItemDto; onClo
   return (
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title={`Return ${item.name}?`} description="It stays in history and on past bills. It won’t be charged after this date."
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy} onClick={() => void submit()}>Mark returned</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         <FormField label="Last rental day">{(p) => <input {...p} className="input" type="date" min={item.startDate} value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
       </div>
     </ReusableModal>

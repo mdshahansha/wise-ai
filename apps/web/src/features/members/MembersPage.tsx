@@ -91,7 +91,7 @@ function AddMemberDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
     <ReusableModal open={open} onOpenChange={onOpenChange} title="Add member" description="Share the username and password with your flatmate privately."
       footer={<><button className="btn" onClick={() => onOpenChange(false)}>Cancel</button>
         <button className="btn btn-primary" disabled={busy || !f.displayName || f.username.length < 3 || f.password.length < 10} onClick={() => void submit()}>Add member</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <FormField label="Name">{(p) => <input {...p} className="input" value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} />}</FormField>
         <div className="form-row">
@@ -122,7 +122,7 @@ export function ResetPasswordDialog({ member, onClose }: { member: MemberDto | n
   return (
     <ReusableModal open={member !== null} onOpenChange={(o) => !o && onClose()} title={`New password for ${member?.displayName ?? ''}`}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || pw.length < 10} onClick={() => void submit()}>Save password</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         <FormField label="New password" hint="At least 10 characters">{(p) => <input {...p} className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />}</FormField>
       </div>
     </ReusableModal>

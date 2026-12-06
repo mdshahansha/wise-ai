@@ -40,11 +40,12 @@ export function MonthBars({ data, highlight, height = 180, onSelect }: {
 
 /** Colours for expense types, shared by dashboard and reports. */
 export const SOURCE_META = {
-  RENT: { label: 'Room rent', color: 'var(--c-primary)' },
-  SHARED: { label: 'Household bills', color: 'color-mix(in srgb, var(--c-primary) 55%, var(--c-accent))' },
-  RENTOMOJO: { label: 'Rentomojo', color: 'var(--c-accent)' },
-  EXTRA: { label: 'Extra expenses', color: 'color-mix(in srgb, var(--c-accent) 45%, var(--c-surface-2))' },
+  RENT: { label: 'Room rent', color: 'var(--chart-1)' },
+  SHARED: { label: 'Household bills', color: 'var(--chart-2)' },
+  RENTOMOJO: { label: 'Rentomojo', color: 'var(--chart-3)' },
+  EXTRA: { label: 'Extra expenses', color: 'var(--chart-4)' },
 } as const;
 export const SOURCES = ['RENT', 'SHARED', 'RENTOMOJO', 'EXTRA'] as const;
 
-export const shade = (i: number) => `color-mix(in srgb, var(--c-primary) ${Math.max(22, 100 - i * 15)}%, var(--c-surface-2))`;
+/** Category colours: six distinct chart hues from the active look, then softer repeats. */
+export const shade = (i: number) => (i < 6 ? `var(--chart-${i + 1})` : `color-mix(in srgb, var(--chart-${(i % 6) + 1}) 55%, var(--c-surface-2))`);

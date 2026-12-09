@@ -4,6 +4,9 @@
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 24px; --fs-3xl: 30px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
   --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-full: 999px;
+  --fs-display: 36px; --lh-tight: 1.15;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --tap: 44px;
   --dur: 150ms; --ease: cubic-bezier(.2,.8,.2,1);
   --sidebar-w: 248px; --header-h: 60px; --mobile-nav-h: 64px;
 }
@@ -23,6 +26,10 @@
   --c-overlay: rgb(20 16 8 / .40);
   --wallpaper: url('/wallpaper-light.svg');
   --glass: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  --c-subtle: #857a63; --c-highlight: #e0a33a;
+  --hero: linear-gradient(135deg, #7a0a1c 0%, #c8102e 60%, #b7791f 140%);
+  --on-hero: #fffdf8; --on-hero-muted: rgb(255 253 248 / .75);
+  --chart-1: #c8102e; --chart-2: #1b4965; --chart-3: #b7791f; --chart-4: #6b8f71; --chart-5: #8c5a3c; --chart-6: #5c6b8a;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -39,4 +46,46 @@
   --c-overlay: rgb(0 6 12 / .65);
   --wallpaper: url('/wallpaper-dark.svg');
   --glass: color-mix(in srgb, var(--c-surface) 86%, transparent);
+  --c-subtle: #7f95a8; --c-highlight: #f2c14e;
+  --hero: linear-gradient(135deg, #3a0d14 0%, #7a1621 55%, #13293c 130%);
+  --on-hero: #eef3f7; --on-hero-muted: rgb(238 243 247 / .72);
+  --chart-1: #ff5a5f; --chart-2: #5fa8d3; --chart-3: #f2c14e; --chart-4: #4ade80; --chart-5: #c084fc; --chart-6: #fb923c;
+}
+
+/* ---------- Supernova look: violet and cyan on deep space. ---------- */
+[data-skin='supernova'][data-theme='light'] {
+  --c-primary: #6d4fe0; --c-primary-hover: #5b3dd0; --c-primary-soft: #efeafe; --c-on-primary: #fff;
+  --c-accent: #0e7490; --c-accent-soft: #e3f6fa; --c-sea: #0e7490; --c-highlight: #8b6cf0;
+  --c-bg: #f7f8fc; --c-surface: #ffffff; --c-surface-2: #f1f3f9; --c-border: #e8eaf2; --c-border-strong: #d5d9e6;
+  --c-text: #15172b; --c-muted: #5f6880; --c-subtle: #8a93a8;
+  --c-success: #047857; --c-success-soft: #e3f7ef;
+  --c-warning: #a15c07; --c-warning-soft: #fdf3dc;
+  --c-error: #be123c; --c-error-soft: #fde8ee;
+  --c-info: #0e7490; --c-info-soft: #e3f6fa;
+  --shadow-1: 0 1px 2px rgb(21 23 43 / .04);
+  --shadow-2: 0 12px 32px rgb(21 23 43 / .12), 0 1px 2px rgb(21 23 43 / .06);
+  --c-overlay: rgb(15 17 32 / .38);
+  --wallpaper: radial-gradient(900px 420px at 85% -10%, rgb(118 87 232 / .10), transparent 70%), radial-gradient(700px 360px at -10% 0%, rgb(8 145 178 / .07), transparent 70%);
+  --glass: color-mix(in srgb, var(--c-surface) 86%, transparent);
+  --hero: linear-gradient(135deg, #2a1f63 0%, #4a34b8 55%, #0e7490 130%);
+  --on-hero: #f8fafc; --on-hero-muted: rgb(248 250 252 / .72);
+  --chart-1: #6d4fe0; --chart-2: #0e7490; --chart-3: #c026d3; --chart-4: #d97706; --chart-5: #059669; --chart-6: #e11d48;
+}
+[data-skin='supernova'][data-theme='dark'] {
+  --c-primary: #a78bfa; --c-primary-hover: #c4b5fd; --c-primary-soft: #231d45; --c-on-primary: #120d2a;
+  --c-accent: #67e8f9; --c-accent-soft: #0f2a33; --c-sea: #67e8f9; --c-highlight: #c4b5fd;
+  --c-bg: #090b14; --c-surface: #111525; --c-surface-2: #191f32; --c-border: #252d42; --c-border-strong: #313a54;
+  --c-text: #f8fafc; --c-muted: #94a3b8; --c-subtle: #7b8aa3;
+  --c-success: #34d399; --c-success-soft: #0c2a22;
+  --c-warning: #fbbf24; --c-warning-soft: #2e230b;
+  --c-error: #fb7185; --c-error-soft: #321420;
+  --c-info: #67e8f9; --c-info-soft: #0f2a33;
+  --shadow-1: none;
+  --shadow-2: 0 16px 40px rgb(0 0 0 / .55);
+  --c-overlay: rgb(3 4 10 / .66);
+  --wallpaper: radial-gradient(900px 460px at 85% -10%, rgb(167 139 250 / .13), transparent 70%), radial-gradient(700px 380px at -10% 0%, rgb(103 232 249 / .06), transparent 70%);
+  --glass: color-mix(in srgb, var(--c-surface) 84%, transparent);
+  --hero: linear-gradient(135deg, #1c1640 0%, #2d2170 55%, #0b3b4a 130%);
+  --on-hero: #f8fafc; --on-hero-muted: rgb(248 250 252 / .7);
+  --chart-1: #a78bfa; --chart-2: #67e8f9; --chart-3: #f0abfc; --chart-4: #fbbf24; --chart-5: #34d399; --chart-6: #fb7185;
 }

@@ -79,10 +79,20 @@ export default function ExpensesPage({ source }: { source: 'SHARED' | 'EXTRA' })
                       <ExpenseCategoryIcon icon={(cat?.icon ?? 'receipt') as CategoryIcon} label={cat?.name} />
                       <div className="row-main">
                         <div className="row-title">{e.title}</div>
-                        <div className="row-sub">{formatDate(e.expenseDate)} · {e.payers.map((p) => nameOf(p.memberId)).join(', ')} paid · {e.shares.length} of {members.data?.length ?? '?'} members</div>
+                        <div className="paid-by">
+                          Paid by{' '}
+                          {e.payers.map((p, i) => (
+                            <span key={p.memberId}>
+                              {i > 0 && ', '}
+                              <strong>{nameOf(p.memberId)}</strong>
+                              {e.payers.length > 1 && <span className="num"> {formatRupees(p.amount)}</span>}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="row-sub">{formatDate(e.expenseDate)} · split between {e.shares.length} of {members.data?.length ?? '?'} members</div>
                       </div>
                       <div className="row-end">
-                        <span className="num" style={{ fontWeight: 500 }}>{formatRupees(e.total)}</span>
+                        <span className="num fw-500">{formatRupees(e.total)}</span>
                         {mine !== undefined
                           ? <span className="row" style={{ gap: 6 }}><span className="row-sub num">You {formatRupees(mine.amount)}</span>{e.status === 'CONFIRMED' ? <PaymentStatusBadge status={shareStatus(mine.amount, mine.paid, e.dueDate, todayIso())} /> : <span className="badge badge-warning">Draft</span>}</span>
                           : <span className="badge badge-neutral">Not included</span>}
@@ -133,11 +143,11 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
       wide description={`${formatDate(expense.expenseDate)} · ${formatRupees(expense.total)}${expense.dueDate ? ` · due ${formatDate(expense.dueDate)}` : ''}`}>
       {mode === 'edit' && members.data && categories.data ? (
         <>
-          <div style={{ marginTop: 16 }}><FormField label="Reason for change (optional)">{(p) => <input {...p} className="input" value={reason} onChange={(e) => setReason(e.target.value)} />}</FormField></div>
+          <div className="mt-4"><FormField label="Reason for change (optional)">{(p) => <input {...p} className="input" value={reason} onChange={(e) => setReason(e.target.value)} />}</FormField></div>
           <ExpenseForm members={members.data} categories={categories.data} kind={expense.source === 'EXTRA' ? 'EXTRA' : 'SHARED'} meId={me.member.id} initial={expense} busy={busy} submitLabel="Save changes" onSubmit={(v) => void save(v)} />
         </>
       ) : (
-        <div className="stack" style={{ marginTop: 16 }}>
+        <div className="stack mt-4">
           <div className="preview">
             {(members.data ?? []).map((m) => {
               const share = expense.shares.find((s) => s.memberId === m.id);
@@ -145,7 +155,7 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
               return (
                 <div key={m.id} className={`preview-row${included.has(m.id) ? '' : ' excluded'}`}>
                   <MemberAvatar name={m.displayName} size={24} />
-                  <span style={{ flex: 1 }}>{m.displayName}{paid && <span className="badge badge-success" style={{ marginLeft: 8 }}>Paid {formatRupees(paid.amount)}</span>}</span>
+                  <span className="flex-1">{m.displayName}{paid && <span className="badge badge-success ml-2">Paid {formatRupees(paid.amount)}</span>}</span>
                   <span className="num">{share ? formatRupees(share.amount) : 'Not included'}</span>
                   {share && expense.status === 'CONFIRMED' && <PaymentStatusBadge status={shareStatus(share.amount, share.paid, expense.dueDate, todayIso())} />}
                 </div>
@@ -157,7 +167,7 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
           <div className="row-sub">Created by {nameOf(expense.createdBy)} · {formatDate(expense.createdAt.slice(0, 10))}{expense.version > 1 ? ` · edited ${expense.version - 1}×` : ''}</div>
           {history.data && history.data.length > 0 && (
             <details>
-              <summary className="row muted" style={{ cursor: 'pointer', fontSize: 13 }}><History size={14} />Edit history</summary>
+              <summary className="row muted pointer text-sm"><History size={14} />Edit history</summary>
               {history.data.map((h) => (
                 <div className="kv" key={h.version}><span className="muted">v{h.version} · {formatRupees(h.snapshot.total)} · {nameOf(h.changedBy)}{h.reason ? ` — ${h.reason}` : ''}</span><span>{formatDate(h.at.slice(0, 10))}</span></div>
               ))}
@@ -166,15 +176,15 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
           {mode === 'void' && (
             <div className="form">
               <FormField label="Why are you voiding this?">{(p) => <input {...p} className="input" value={reason} onChange={(e) => setReason(e.target.value)} />}</FormField>
-              <div className="dialog-actions" style={{ marginTop: 0 }}>
+              <div className="dialog-actions mt-0">
                 <button className="btn" onClick={() => setMode('view')}>Back</button>
                 <button className="btn btn-danger" disabled={busy || !reason.trim()} onClick={() => void doVoid()}>Void expense</button>
               </div>
             </div>
           )}
           {mode === 'view' && (
-            <div className="dialog-actions" style={{ marginTop: 0 }}>
-              {generated && <span className="row-sub" style={{ marginRight: 'auto' }}>Generated automatically — not editable.</span>}
+            <div className="dialog-actions mt-0">
+              {generated && <span className="row-sub mr-auto">Generated automatically — not editable.</span>}
               {canChange && <button className="btn" onClick={() => setMode('void')}><Trash2 size={15} />Void</button>}
               {canChange && <button className="btn" onClick={() => setMode('edit')}><Pencil size={15} />Edit</button>}
               <button className="btn btn-primary" onClick={onClose}>Done</button>

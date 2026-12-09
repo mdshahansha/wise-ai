@@ -60,7 +60,7 @@ export default function MemberDetailPage() {
                 {mine.map(({ e, s }) => (
                   <li className="list-row" key={e.id}>
                     <div className="row-main"><div className="row-title">{e.title}</div><div className="row-sub">{formatDate(e.expenseDate)} · total {formatRupees(e.total)}</div></div>
-                    <div className="row-end"><span className="num" style={{ fontWeight: 500 }}>{formatRupees(s!.amount)}</span><PaymentStatusBadge status={shareStatus(s!.amount, s!.paid, e.dueDate, today)} /></div>
+                    <div className="row-end"><span className="num fw-500">{formatRupees(s!.amount)}</span><PaymentStatusBadge status={shareStatus(s!.amount, s!.paid, e.dueDate, today)} /></div>
                   </li>
                 ))}
               </ul>
@@ -78,7 +78,7 @@ export default function MemberDetailPage() {
                       <div className="row-title">{p.kind === 'REVERSAL' ? 'Reversal · ' : ''}{p.fromMemberId === id ? `To ${nameOf(p.toMemberId)}` : `From ${nameOf(p.fromMemberId)}`}</div>
                       <div className="row-sub">{formatDate(p.paidOn)}{p.status === 'PENDING_VERIFICATION' ? ' · awaiting' : p.status === 'REJECTED' ? ' · rejected' : p.reversedBy ? ' · reversed' : ''}</div>
                     </div>
-                    <span className="num" style={{ fontWeight: 500 }}>{formatRupees(p.amount)}</span>
+                    <span className="num fw-500">{formatRupees(p.amount)}</span>
                   </li>
                 ))}
               </ul>

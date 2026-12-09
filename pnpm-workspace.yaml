@@ -1,3 +1,5 @@
 packages:
   - apps/*
   - packages/*
+  # React Native app uses its own npm install (Metro and native autolinking need a flat node_modules).
+  - '!apps/mobile'

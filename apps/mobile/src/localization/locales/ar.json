@@ -1,0 +1,229 @@
+{
+  "tabs": {
+    "home": "الرئيسية",
+    "expenses": "المصروفات",
+    "add": "إضافة",
+    "payments": "المدفوعات",
+    "profile": "الملف الشخصي"
+  },
+  "placeholder": {
+    "title": "{{screen}}",
+    "body": "ستتوفر هذه الشاشة في مرحلة لاحقة."
+  },
+  "settings": {
+    "language": "اللغة",
+    "theme": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام",
+    "restartNeeded": "أعد تشغيل التطبيق لتغيير اتجاه التخطيط.",
+    "restartNow": "إعادة التشغيل الآن"
+  },
+  "host": {
+    "intro": "أدخل عنوان خادم FlatMate الخاص بشقتك.",
+    "address": "عنوان الخادم",
+    "connect": "اتصال",
+    "change": "استخدام خادم آخر",
+    "invalid": "هذا لا يبدو عنوان ويب صالحًا.",
+    "notFlatmate": "هذا العنوان ليس خادم FlatMate.",
+    "unreachable": "تعذر الوصول إلى خادم FlatMate",
+    "unreachableHint": "تأكد من أن {{host}} يعمل وأن Tailscale متصل."
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "submit": "تسجيل الدخول"
+  },
+  "profile": {
+    "admin": "مسؤول",
+    "member": "عضو",
+    "logout": "تسجيل الخروج"
+  },
+  "common": {
+    "retry": "حاول مرة أخرى",
+    "you": "أنت",
+    "cancel": "إلغاء",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي"
+  },
+  "errors": {
+    "unknown": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "home": {
+    "greeting": "مرحبًا، {{name}}",
+    "household": "إنفاق الشقة · {{month}}",
+    "expenseCount": "المصروفات المؤكدة: {{count}}",
+    "collected": "تم تحصيل {{pct}}%",
+    "mine": "شهري",
+    "myShare": "حصتي",
+    "myRent": "إيجاري",
+    "paid": "المدفوع",
+    "outstanding": "المتبقي",
+    "byCategory": "حسب الفئة",
+    "nothingYet": "لا يوجد شيء مؤكد هذا الشهر بعد.",
+    "members": "الأعضاء",
+    "covered": "تمت تغطية {{pct}}%",
+    "dueOf": "مستحق من {{amount}}"
+  },
+  "expenses": {
+    "filter": "نوع المصروف",
+    "all": "الكل",
+    "rent": "الإيجار",
+    "bills": "الفواتير",
+    "extra": "إضافي",
+    "empty": "لا توجد مصروفات هذا الشهر.",
+    "notIncluded": "غير مشمول",
+    "settled": "مسدد",
+    "yourShare": "عليك {{amount}}",
+    "paidBy": "دفعها {{names}}",
+    "draft": "مسودة"
+  },
+  "add": {
+    "title": "إضافة مصروف",
+    "kind": "نوع المصروف",
+    "sharedBill": "فاتورة مشتركة",
+    "extra": "إضافي",
+    "titleLabel": "العنوان",
+    "titleBillHint": "مثال: الكهرباء، نوفمبر",
+    "titleExtraHint": "مثال: عشاء عيد ميلاد",
+    "amount": "المبلغ (₹)",
+    "date": "التاريخ",
+    "dueDate": "تاريخ الاستحقاق (اختياري)",
+    "category": "الفئة",
+    "paidBy": "دفعها",
+    "splitBetween": "تقسيم بالتساوي بين",
+    "preview": "معاينة: {{amounts}}",
+    "save": "حفظ المصروف",
+    "saved": "تم حفظ {{title}} ({{amount}}).",
+    "needTitle": "أضف عنوانًا.",
+    "needAmount": "أدخل مبلغًا مثل 1250 أو 1250.50.",
+    "needCategory": "اختر فئة.",
+    "badDate": "استخدم الصيغة YYYY-MM-DD.",
+    "badDueDate": "استخدم الصيغة YYYY-MM-DD.",
+    "needParticipants": "اختر شخصًا واحدًا على الأقل.",
+    "queued": "تم الحفظ على هذا الهاتف: {{title}} ({{amount}}). سيُرسل عند توفر الخادم."
+  },
+  "pay": {
+    "settleUp": "تسوية الحسابات",
+    "allSettled": "الجميع مسدد.",
+    "owes": "{{from}} يدفع إلى {{to}}",
+    "record": "تسجيل",
+    "recordPayment": "تسجيل دفعة",
+    "from": "من",
+    "to": "إلى",
+    "paidOn": "تاريخ الدفع",
+    "method": "الطريقة",
+    "reference": "المرجع (اختياري)",
+    "save": "حفظ الدفعة",
+    "recorded": "تم تسجيل الدفعة.",
+    "recordedPending": "تم تسجيل الدفعة. تُحتسب بعد تأكيد المستلم.",
+    "history": "دفعات هذا الشهر",
+    "none": "لا توجد دفعات هذا الشهر.",
+    "verify": "تأكيد",
+    "reject": "رفض",
+    "reversal": "عكس",
+    "reversed": "معكوسة",
+    "status": {
+      "PENDING_VERIFICATION": "بانتظار التأكيد",
+      "VERIFIED": "مؤكدة",
+      "REJECTED": "مرفوضة"
+    },
+    "methods": {
+      "UPI": "UPI",
+      "CASH": "نقدًا",
+      "BANK_TRANSFER": "تحويل بنكي",
+      "CARD": "بطاقة",
+      "OTHER": "أخرى"
+    },
+    "queued": "تم حفظ الدفعة على هذا الهاتف. ستُرسل عند توفر الخادم."
+  },
+  "rm": {
+    "title": "Rentomojo",
+    "monthBill": "الفاتورة الشهرية",
+    "days": "{{days}} يوم",
+    "noBill": "لا توجد فاتورة لهذا الشهر بعد.",
+    "generate": "إنشاء مسودة الفاتورة",
+    "generated": "تم إنشاء مسودة الفاتورة.",
+    "total": "الإجمالي",
+    "confirmed": "مؤكدة",
+    "draft": "مسودة",
+    "confirm": "تأكيد وتقسيم",
+    "confirmedMsg": "تم تأكيد الفاتورة وتقسيمها.",
+    "items": "العناصر",
+    "active": "نشطة",
+    "returned": "مُرجعة",
+    "noActive": "لا توجد عناصر مستأجرة.",
+    "noReturned": "لم يُرجع شيء بعد.",
+    "since": "منذ {{date}}",
+    "returnedOn": "أُرجع في {{date}}",
+    "deposit": "التأمين",
+    "perMonth": "شهريًا",
+    "changePrice": "تغيير السعر",
+    "markReturned": "تحديد كمُرجع",
+    "addItem": "إضافة عنصر",
+    "name": "اسم العنصر",
+    "category": "الفئة",
+    "monthlyRent": "الإيجار الشهري (₹)",
+    "depositOptional": "التأمين (₹، اختياري)",
+    "startDate": "تاريخ البدء",
+    "orderRef": "مرجع الطلب (اختياري)",
+    "save": "حفظ",
+    "added": "تمت إضافة العنصر.",
+    "changePriceFor": "سعر جديد لـ {{name}}",
+    "priceNote": "الأشهر المؤكدة تحتفظ بالسعر القديم.",
+    "effectiveFrom": "ساري من",
+    "priceSaved": "تم حفظ تغيير السعر.",
+    "returnItem": "إرجاع {{name}}",
+    "returnDate": "تاريخ الإرجاع",
+    "returnedMsg": "تم تحديد العنصر كمُرجع.",
+    "cat": {
+      "FURNITURE": "أثاث",
+      "APPLIANCE": "جهاز منزلي",
+      "ELECTRONICS": "إلكترونيات",
+      "OTHER": "أخرى"
+    }
+  },
+  "sync": {
+    "title": "المزامنة",
+    "online": "متصل بالخادم.",
+    "offline": "غير متصل. يتم عرض آخر نسخة محفوظة.",
+    "offlinePending": "غير متصل. سيتم إرسال {{count}} تغيير محفوظ على هذا الهاتف عند عودة الخادم.",
+    "sending": "جارٍ إرسال {{count}} تغيير محفوظ…",
+    "failed": "رفض الخادم {{count}} تغيير. افتح الملف الشخصي لإعادة المحاولة أو الحذف.",
+    "lastSynced": "آخر مزامنة في {{time}}.",
+    "nothingPending": "لا شيء بانتظار الإرسال.",
+    "waiting": "بانتظار الإرسال",
+    "rejected": "رفضه الخادم",
+    "discard": "تجاهل",
+    "syncNow": "مزامنة الآن"
+  },
+  "reports": {
+    "title": "التقارير",
+    "range": "من {{from}} إلى {{to}}",
+    "trend": "الإنفاق الشهري",
+    "rangeTotal": "إجمالي هذه الأشهر",
+    "average": "بمتوسط {{amount}} شهريًا",
+    "export": "مشاركة كملف CSV"
+  },
+  "notify": {
+    "channel": "التذكيرات",
+    "setting": "التذكيرات",
+    "settingHint": "الدفعات التي تنتظر تأكيدك، وحصصك المستحقة أو المتأخرة.",
+    "on": "تشغيل",
+    "off": "إيقاف",
+    "denied": "الإشعارات محظورة لتطبيق FlatMate. اسمح بها من إعدادات الهاتف.",
+    "verify": {
+      "title": "دفعة بانتظار التأكيد",
+      "body": "يقول {{from}} إنه دفع لك {{amount}}."
+    },
+    "overdue": {
+      "title": "دفعة متأخرة",
+      "body": "{{title}}: ما زال عليك {{amount}} (مستحق {{date}})."
+    },
+    "dueSoon": {
+      "title": "دفعة مستحقة قريبًا",
+      "body": "{{title}}: {{amount}} مستحق في {{date}}."
+    }
+  }
+}

@@ -15,7 +15,7 @@ import { useCategories, useMembers } from '../../hooks/useReference';
 import { useRoomsByMember } from '../../hooks/useRoomsByMember';
 import { useAuth } from '../../store/authStore';
 import { todayIso } from '../../utils/date';
-import { currentYearMonth, shiftMonth } from '../../utils/month';
+import { currentYearMonth, formatMonth, shiftMonth } from '../../utils/month';
 import { shareStatus } from '../../utils/status';
 import type { CategoryIcon } from '@flatmate/shared';
 
@@ -51,10 +51,10 @@ export default function DashboardPage() {
           <h2 className="page-title">{greeting()}, {firstName}</h2>
           <p className="page-sub">Here’s where {me.flat.name} stands{month === thisMonth ? ' this month' : ''}.</p>
         </div>
-        <div className="row" style={{ flexWrap: 'wrap' }}>
-          <div className="segmented" role="radiogroup" aria-label="Dashboard view">
+        <div className="row wrap">
+          <div className="segmented segmented-lg" role="radiogroup" aria-label="Dashboard view">
             {(['household', 'personal'] as const).map((v) => (
-              <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)} style={{ width: 'auto', padding: '0 10px', fontSize: 13 }}>
+              <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)}>
                 {v === 'household' ? 'Household' : 'Personal'}
               </button>
             ))}
@@ -62,6 +62,19 @@ export default function DashboardPage() {
           <MonthlySelector value={month} onChange={setMonth} max={thisMonth} />
         </div>
       </div>
+
+      {r && (
+        <section className="hero" aria-label="This month at a glance">
+          <div className="hero-label">Household spending · {formatMonth(month)}</div>
+          <div className="hero-value">{formatRupees(r.total)}</div>
+          <div className="hero-sub">{r.expenseCount} confirmed expense{r.expenseCount === 1 ? '' : 's'} · {pct(r.collected, r.total)}% collected</div>
+          <div className="hero-grid">
+            <div><div className="hero-label">My share</div><div className="hero-value">{formatRupees(mine.share)}</div></div>
+            <div><div className="hero-label">Paid</div><div className="hero-value">{formatRupees(mine.paid)}</div></div>
+            <div><div className="hero-label">Outstanding</div><div className="hero-value">{formatRupees(mine.share - mine.paid)}</div></div>
+          </div>
+        </section>
+      )}
 
       {report.error && !r ? <div className="card"><ErrorState description={report.error} onRetry={report.reload} /></div>
         : !r ? <div className="grid grid-4">{[0, 1, 2, 3].map((i) => <div className="card card-pad" key={i}><LoadingSkeleton rows={2} /></div>)}</div>
@@ -115,8 +128,8 @@ export default function DashboardPage() {
                 {r.byCategory.map((c, i) => (
                   <div className="legend-row" key={c.categoryId}>
                     <span className="legend-swatch" style={{ background: shade(i) }} />
-                    <span style={{ flex: 1 }}>{c.name}</span>
-                    <span className="muted num" style={{ fontSize: 12 }}>{pct(c.total, r.total)}%</span>
+                    <span className="flex-1">{c.name}</span>
+                    <span className="muted num text-xs">{pct(c.total, r.total)}%</span>
                     <span className="num">{formatRupees(c.total)}</span>
                   </div>
                 ))}
@@ -148,7 +161,7 @@ export default function DashboardPage() {
                         <div className="row-sub">{payers} paid · {e.shares.length} of {members.data?.filter((m) => m.active).length ?? e.shares.length} members</div>
                       </div>
                       <div className="row-end">
-                        <span className="num" style={{ fontWeight: 500 }}>{formatRupees(e.total)}</span>
+                        <span className="num fw-500">{formatRupees(e.total)}</span>
                         {share ? <PaymentStatusBadge status={shareStatus(share.amount, share.paid, e.dueDate, today)} />
                           : <span className="badge badge-neutral">Not included</span>}
                       </div>
@@ -162,23 +175,23 @@ export default function DashboardPage() {
         <section className="card">
           <div className="card-head"><h3 className="card-title">Members</h3><Users size={16} className="muted" aria-hidden /></div>
           {!r ? <div className="card-pad"><LoadingSkeleton rows={3} /></div>
-            : r.members.length === 0 ? <p className="card-pad muted" style={{ paddingTop: 12, paddingBottom: 16 }}>No shares this month yet.</p>
+            : r.members.length === 0 ? <p className="card-pad muted pad-list">No shares this month yet.</p>
             : (
               <ul className="list">
                 {[...r.members].sort((a, b) => (b.share - b.paid) - (a.share - a.paid)).map((m) => {
                   const p = m.share === 0 ? 100 : pct(m.paid, m.share);
                   return (
-                    <li className="list-row" key={m.memberId} style={{ flexWrap: 'wrap' }}>
+                    <li className="list-row wrap" key={m.memberId}>
                       <MemberAvatar name={nameOf(m.memberId)} />
                       <div className="row-main">
                         <Link to={`/members/${m.memberId}`} className="row-title">{nameOf(m.memberId)}{m.memberId === meId && <span className="muted"> (you)</span>}</Link>
                         <div className="row-sub">{roomOf.get(m.memberId) ?? 'No room'}</div>
                       </div>
                       <div className="row-end">
-                        <span className="num" style={{ fontWeight: 500 }}>{formatRupees(m.share - m.paid)}</span>
+                        <span className="num fw-500">{formatRupees(m.share - m.paid)}</span>
                         <span className="row-sub">due of {formatRupees(m.share)}</span>
                       </div>
-                      <div className="progress" style={{ flexBasis: '100%' }} role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label={`${nameOf(m.memberId)} ${p}% covered`}><div style={{ width: `${p}%` }} /></div>
+                      <div className="progress progress-full" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label={`${nameOf(m.memberId)} ${p}% covered`}><div style={{ width: `${p}%` }} /></div>
                     </li>
                   );
                 })}

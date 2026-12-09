@@ -56,14 +56,14 @@ export default function RoomsPage() {
               return (
                 <section className="card room-card" key={room.id}>
                   <div className="card-head">
-                    <div className="row" style={{ gap: 12 }}>
+                    <div className="row gap-3">
                       <span className="cat-icon"><BedDouble size={17} strokeWidth={1.75} /></span>
                       <div>
                         <h3 className="card-title">{room.name}</h3>
                         <div className="row-sub">{current.length === 0 ? 'Vacant' : `${current.length} occupant${current.length > 1 ? 's' : ''}`}</div>
                       </div>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
+                    <div className="text-right">
                       <div className="num" style={{ fontWeight: 600, fontSize: 18 }}>{room.currentRent === null ? '—' : formatRupees(room.currentRent)}</div>
                       <div className="row-sub">per month</div>
                     </div>
@@ -82,16 +82,16 @@ export default function RoomsPage() {
                     ))}
                   </ul>
                   {(room.schedules.length > 1 || past.length > 0) && (
-                    <details className="card-pad" style={{ paddingTop: 12, paddingBottom: 12, borderTop: '1px solid var(--c-border)' }}>
-                      <summary className="row muted" style={{ cursor: 'pointer', fontSize: 13 }}><History size={14} />History</summary>
-                      <div style={{ marginTop: 8 }}>
+                    <details className="card-pad pad-y-3 divider-top">
+                      <summary className="row muted pointer text-sm"><History size={14} />History</summary>
+                      <div className="mt-2">
                         {room.schedules.map((s) => <div className="kv" key={s.id}><span className="muted">Rent from {formatDate(s.effectiveFrom)}</span><span className="num">{formatRupees(s.monthlyRent)}</span></div>)}
                         {past.map((a) => <div className="kv" key={a.id}><span className="muted">{nameOf(a.memberId)}</span><span>{formatDate(a.startDate)} – {a.endDate ? formatDate(a.endDate) : 'now'}</span></div>)}
                       </div>
                     </details>
                   )}
                   {isAdmin && (
-                    <div className="row card-pad" style={{ paddingTop: 12, paddingBottom: 12, borderTop: '1px solid var(--c-border)' }}>
+                    <div className="row card-pad pad-y-3 divider-top">
                       <button className="btn btn-sm" onClick={() => setDialog({ kind: 'assign', room })}><UserPlus size={14} />Assign</button>
                       <button className="btn btn-sm" onClick={() => setDialog({ kind: 'rent', room })}><CalendarClock size={14} />Change rent</button>
                     </div>
@@ -111,7 +111,7 @@ export default function RoomsPage() {
         description="Pick their last day in this room. Months already billed are not affected."
         footer={<><button className="btn" onClick={() => setEnding(null)}>Cancel</button>
           <button className="btn btn-primary" disabled={!endDate} onClick={() => { void endAssignment(); setEnding(null); }}>Confirm move-out</button></>}>
-        <div className="form" style={{ marginTop: 16 }}>
+        <div className="form mt-4">
           <FormField label="Last day in room">{(p) => <input {...p} className="input" type="date" min={ending?.startDate} value={endDate} onChange={(e) => setEndDate(e.target.value)} />}</FormField>
         </div>
       </ReusableModal>
@@ -134,7 +134,7 @@ function RoomDialog({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   return (
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title="Add room"
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || !name || paise === null} onClick={() => void submit()}>Add room</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <FormField label="Room name">{(p) => <input {...p} className="input" placeholder="e.g. Master Bedroom" value={name} onChange={(e) => setName(e.target.value)} />}</FormField>
         <div className="form-row">
@@ -160,7 +160,7 @@ function RentDialog({ room, onClose, onDone }: { room: RoomDto; onClose: () => v
   return (
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title={`Change rent — ${room.name}`} description={`Current: ${room.currentRent === null ? 'not set' : formatRupees(room.currentRent)}. Earlier months keep their original rent.`}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || paise === null} onClick={() => void submit()}>Save rent change</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="form-row">
           <FormField label="New monthly rent (₹)">{(p) => <MoneyInput {...p} value={rent} onChange={setRent} />}</FormField>
@@ -189,7 +189,7 @@ function AssignDialog({ room, members, onClose, onDone }: { room: RoomDto; membe
   return (
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title={`Assign to ${room.name}`} description="A member can hold one room at a time. Move them out of their current room first."
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || !memberId || (shareType === 'FIXED' && fixedPaise === null)} onClick={() => void submit()}>Assign</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="form-row">
           <FormField label="Member">{(p) => <select {...p} className="input" value={memberId} onChange={(e) => setMemberId(e.target.value)}>{members.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}</select>}</FormField>
@@ -223,7 +223,7 @@ function MonthlyRentPanel({ members, isAdmin }: { members: MemberDto[]; isAdmin:
   const total = (rent.data ?? []).reduce((a, r) => a + r.amount, 0);
   return (
     <section className="card">
-      <div className="card-head" style={{ flexWrap: 'wrap' }}>
+      <div className="card-head wrap">
         <h3 className="card-title">Monthly rent</h3>
         <div className="row"><MonthlySelector value={ym} onChange={setYm} /></div>
       </div>
@@ -245,7 +245,7 @@ function MonthlyRentPanel({ members, isAdmin }: { members: MemberDto[]; isAdmin:
                   <td data-label="Rent" className="right num">{formatRupees(r.amount)}</td>
                 </tr>
               ))}
-              <tr><td data-label="" style={{ fontWeight: 600 }}>Total</td><td /><td /><td data-label="Total" className="right num" style={{ fontWeight: 600 }}>{formatRupees(total)}</td></tr>
+              <tr><td className="fw-600" data-label="">Total</td><td /><td /><td data-label="Total" className="right num fw-600">{formatRupees(total)}</td></tr>
             </tbody>
           </table>
         )}

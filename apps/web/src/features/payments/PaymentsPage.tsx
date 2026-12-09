@@ -91,12 +91,12 @@ export default function PaymentsPage() {
                 {balances.data.settlements.map((s) => {
                   const canRecord = isAdmin || s.fromMemberId === me.member.id;
                   return (
-                    <li className="list-row" key={`${s.fromMemberId}-${s.toMemberId}`} style={{ flexWrap: 'wrap' }}>
+                    <li className="list-row wrap" key={`${s.fromMemberId}-${s.toMemberId}`}>
                       <span className="row" style={{ flex: 1, minWidth: 0 }}>
                         <MemberAvatar name={nameOf(s.fromMemberId)} size={26} /><ArrowRight size={14} className="muted" /><MemberAvatar name={nameOf(s.toMemberId)} size={26} />
                         <span className="row-sub" style={{ marginLeft: 4 }}>{nameOf(s.fromMemberId).split(' ')[0]} → {nameOf(s.toMemberId).split(' ')[0]}</span>
                       </span>
-                      <span className="num" style={{ fontWeight: 600 }}>{formatRupees(s.amount)}</span>
+                      <span className="num fw-600">{formatRupees(s.amount)}</span>
                       {canRecord && <button className="btn btn-sm" onClick={() => setRecord(s)}>Record</button>}
                     </li>
                   );
@@ -179,7 +179,7 @@ function RecordPaymentDialog({ prefill, members, onClose, onDone }: { prefill: P
   return (
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title="Record payment" description="Payments can’t be edited later. An admin can reverse a mistake."
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || !paise || !to || from === to} onClick={() => void submit()}>Record {paise ? formatRupees(paise) : ''}</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="form-row">
           <FormField label="From">{(p) => (
@@ -221,7 +221,7 @@ function ReverseDialog({ payment, nameOf, onClose, onDone }: { payment: PaymentD
     <ReusableModal open onOpenChange={(o) => !o && onClose()} title={`Reverse ${formatRupees(payment.amount)}?`}
       description={`${nameOf(payment.fromMemberId)} → ${nameOf(payment.toMemberId)} on ${formatDate(payment.paidOn)}. A reversal entry cancels it; the original stays visible.`}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-danger" disabled={busy || !reason.trim()} onClick={() => void submit()}>Reverse payment</button></>}>
-      <div className="form" style={{ marginTop: 16 }}>
+      <div className="form mt-4">
         <FormField label="Reason">{(p) => <input {...p} className="input" placeholder="e.g. UPI payment failed" value={reason} onChange={(e) => setReason(e.target.value)} />}</FormField>
       </div>
     </ReusableModal>

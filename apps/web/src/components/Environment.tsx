@@ -6,7 +6,7 @@ const PARTICLES = 60;
 const MAX_SPEED = 0.25;
 
 /**
- * Doomsday environment: a sparse field of dust lit by the volumetric light at the top.
+ * Doomsday environment: sparse embers rising slowly through the torchlit hall.
  * Decorative only. Off for other looks, for reduced motion, and while the tab is hidden.
  */
 export function Environment() {
@@ -41,7 +41,7 @@ export function Environment() {
       vy: -Math.random() * MAX_SPEED,
       a: 0.15 + Math.random() * 0.45,
     }));
-    const tint = resolved === 'dark' ? '140, 200, 255' : '29, 78, 216';
+    const tint = resolved === 'dark' ? '232, 176, 74' : '138, 100, 18';
 
     let frame = 0;
     const draw = () => {
@@ -52,8 +52,8 @@ export function Environment() {
         if (d.y < -4) { d.y = h + 4; d.x = Math.random() * w; }
         if (d.x < -4) d.x = w + 4;
         if (d.x > w + 4) d.x = -4;
-        // Brighter near the top, where the light comes from.
-        const lit = 1 - d.y / h;
+        // Embers cool as they rise: brightest low, fading toward the top.
+        const lit = d.y / h;
         ctx.globalAlpha = d.a * (0.35 + 0.65 * lit) * (resolved === 'dark' ? 1 : 0.5);
         ctx.fillStyle = `rgb(${tint})`;
         ctx.beginPath();

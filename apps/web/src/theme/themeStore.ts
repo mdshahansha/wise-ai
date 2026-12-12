@@ -36,7 +36,7 @@ export function readSkin(): Skin {
 const BAR_COLOURS: Record<Skin, Record<ResolvedTheme, string>> = {
   grandline: { light: '#FBF6EA', dark: '#07131F' },
   supernova: { light: '#F7F8FC', dark: '#090B14' },
-  doomsday: { light: '#EEF1F5', dark: '#05070B' },
+  doomsday: { light: '#EEEFEA', dark: '#050806' },
 };
 
 function apply(resolved: ResolvedTheme, skin: Skin = readSkin()) {

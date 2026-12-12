@@ -46,52 +46,62 @@ There are three looks (Grand Line, Supernova, Doomsday), each with light and dar
 
 That makes the 3D object *the data itself*, not a decoration. It earns its place.
 
-**Mood.** A command deck in the minutes before a decision. The rooms are dark, lit from below and from the edges, with metal catching cold light. Mood references are dramatic low-key film-poster lighting, AAA game menus and mission-control screens. These references are for lighting and composition only. Nothing from any film, game or brand (characters, logos, names, artwork) is used.
+**Mood: "Throne and Lightning."** The scene is a dark stone hall lit only by two torches. A deep emerald cloak catches the firelight, and cold electric light cuts across it. That gives three kinds of light, each with one job:
+
+- **Torch gold** is warm light: atmosphere, edges and highlights.
+- **Emerald metal** is the identity: primary actions and the current selection.
+- **Electric blue** is energy: focus, links and anything that moves money.
+
+Type is condensed, heavy and uppercase, like a film title, and sits over machined metal surfaces.
+
+This mood was taken from the lighting and composition of the Avengers: Doomsday film page (marvel.com, added 2026-12-12) and an earlier Pinterest poster reference. Only principles are borrowed. No logos, title lettering, characters, artwork or names from Marvel or any film are used, and the app's own brand stays FlatMate.
 
 **Principles.**
 
 1. **Stillness by default, motion on purpose.** Nothing loops forever except a slow ambient drift under 0.3 px/frame. Motion explains a change: money moved, a screen opened, an item saved.
-2. **Light means attention.** Cyan marks interactive things, electric blue marks the current selection, amber marks "due soon" and red marks "overdue". Nothing glows without a reason.
+2. **Light means attention.** Emerald marks the current selection and primary action, electric blue marks focus and money in motion, gold is ambient light only, orange marks "due soon" and red marks "overdue". Nothing glows without a reason.
 3. **Depth with only three layers:** environment (background), instrument panels (cards) and the active control. Never more.
 4. **Numbers are instruments.** Use tabular, monospaced digits, large and aligned, like gauges.
 
 ## 3. Design system
 
-**Colour.** This replaces the current emerald Doomsday look and keeps the name "Doomsday". The other looks stay selectable.
+**Colour.** This replaces the current Doomsday colours and keeps the name "Doomsday". The other looks stay selectable. Updated on 2026-12-12 for "Throne and Lightning".
 
-| Token | Dark | Light (for daylight use) | Use |
+| Token | Dark | Light | Use |
 |---|---|---|---|
-| bg / obsidian | `#05070B` | `#EEF1F5` | Environment |
-| surface / graphite | `#0E131B` | `#FFFFFF` | Panels |
-| surface-2 / midnight | `#121B2A` | `#E4E9F0` | Raised panels, inputs |
-| border / steel | `#223047` | `#C9D2DE` | Hairlines |
-| text / silver | `#E6ECF3` | `#0B1220` | Body |
-| muted | `#8A98AB` | `#4F5B6B` | Secondary |
-| primary / electric blue | `#3B82F6` | `#1D4ED8` | Selection, primary action |
-| accent / cyan | `#22D3EE` | `#0E7490` | Interactive light, focus |
-| warning / amber | `#F59E0B` | `#B45309` | Due soon |
+| bg / obsidian | `#050806` | `#EEEFEA` | Environment |
+| surface / graphite | `#0C110F` | `#FFFFFF` | Panels |
+| surface-2 / stone | `#121A16` | `#E4E7E0` | Raised panels, inputs |
+| border / iron | `#1E2A24` | `#CDD3CB` | Hairlines |
+| text / silver | `#E9EEEA` | `#0D1410` | Body |
+| muted | `#93A199` | `#4F5C55` | Secondary |
+| primary / emerald metal | `#2FB672` | `#146C43` | Primary action, selection |
+| accent / torch gold | `#E0A93F` | `#8A6412` | Warm light, trims, highlights |
+| info / electric blue | `#4DA8FF` | `#1D5FD1` | Focus, links, money in motion |
+| warning / ember orange | `#F97316` | `#C2410C` | Due soon |
 | error / signal red | `#EF4444` | `#B91C1C` | Overdue, destructive |
-| success | `#34D399` | `#047857` | Paid, verified |
+| success | `#4ADE80` | `#15803D` | Paid, verified |
 
 All text pairs must reach WCAG AA contrast (4.5:1). This gets checked in QA.
 
 **Typography.** Fonts are self-hosted via `@fontsource`, so they work offline.
 
-- **Display: Space Grotesk 600/700.** Geometric with a technical edge. Used uppercase with +0.08em letter-spacing for page titles and the sign-in title.
+- **Display: Barlow Condensed 600/700.** Condensed and heavy, like a film title. Used uppercase with +0.04em letter-spacing, in a brushed-metal gradient (silver to emerald), for page titles and the sign-in title.
 - **Interface: Inter 400/500/600.** Already in the app, and the most readable choice for forms.
 - **Numbers and micro-labels: JetBrains Mono 500.** Tabular digits for every amount. Micro-labels are 11 px uppercase with +0.12em spacing, like "BALANCE · DEC 2026".
 
 **Surfaces.**
 
 - Panels are graphite at 80% with a 12 px blur, a 1 px steel hairline and a 1 px top highlight (a light edge, as if lit from above).
-- Corners are 6 px: sharp enough to feel machined.
-- Instead of drop shadows, panels get a faint cyan inner edge on hover or focus.
+- Corners are 6 px: sharp enough to feel machined. Primary buttons have one clipped corner, like a cut metal plate.
+- Instead of drop shadows, panels get a faint gold inner edge on hover and an electric-blue ring on focus.
 
 **Environment layer.** One full-screen background holds three things:
 
 - a dark radial "volumetric" light from the top centre;
 - a very faint 2 px scan-line texture at 3% opacity, CSS only;
-- a slow dust-particle field, drawn on canvas, about 60 particles, paused when the tab is hidden.
+- two warm torch glows at the upper corners;
+- slow embers rising from below, drawn on canvas, about 60 particles, paused when the tab is hidden.
 
 **Motion vocabulary.** These rules are shared by web and mobile.
 
@@ -129,7 +139,7 @@ With `prefers-reduced-motion` (or the OS setting on mobile), every transition be
 | **Home** | The core as the header (Skia, 2.5D). Drag to rotate; tap a member to see their balance in a bottom sheet. Instrument cards below. |
 | Expenses, Payments, Reports, Rentomojo | Instrument rows and cards, with Reanimated entry and press feedback. |
 | Add expense | Full-height sheet with large amount entry. Saving plays the commit lock-in plus a success haptic. |
-| Tab bar | Glass bar with a cyan indicator that slides between tabs. Light haptic on tab change. |
+| Tab bar | Glass bar with an emerald indicator that slides between tabs. Light haptic on tab change. |
 
 Mobile uses **2.5D (Skia) instead of full WebGL**. On mid-range Android, a real 3D engine in React Native costs battery and startup time for little gain at phone size. Skia draws the same core shape with lighting gradients at 60 fps.
 
@@ -141,7 +151,7 @@ Mobile uses **2.5D (Skia) instead of full WebGL**. On mid-range Android, a real 
 |---|---|---|---|
 | Web | `three`, `@react-three/fiber`, `@react-three/drei` | The Ledger Core. Loaded lazily only on Sign-in and Dashboard (one chunk of about 180 KB gzip). | GSAP, Lenis: the app is a dashboard, not a scrolling story; smooth-scroll hijack hurts forms. Lottie: nothing needs it. |
 | Web | `motion` (Framer Motion) | Route transitions, staggered reveals, layout animation | — |
-| Web | `@fontsource/space-grotesk`, `@fontsource/jetbrains-mono` | Offline fonts | — |
+| Web | `@fontsource/barlow-condensed`, `@fontsource/jetbrains-mono` | Offline fonts | — |
 | Mobile | `react-native-reanimated`, `react-native-gesture-handler` | Transitions, sheets, drag to rotate | — |
 | Mobile | `@shopify/react-native-skia` | 2.5D core, splash, glow | Three.js in React Native: too heavy for the gain. |
 | Mobile | `react-native-haptic-feedback` | Haptics | — |
@@ -152,7 +162,7 @@ Mobile uses **2.5D (Skia) instead of full WebGL**. On mid-range Android, a real 
 - **Adaptive quality:** device pixel ratio is capped at 1.5, and drei `PerformanceMonitor` lowers particles and turns off bloom if the frame rate stays under 50.
 - **The 3D render loop runs only when needed:** it renders on demand and stops while the tab is hidden or the core is off-screen.
 - **Cleanup:** the core's 3D resources are released when the page closes, and the 3D canvas never stays loaded on other screens.
-- **Accessibility:** the core is decorative for screen readers. All the same data is in text panels next to it. Every hotspot is also a keyboard-focusable button, and the focus ring is cyan with 3:1 contrast.
+- **Accessibility:** the core is decorative for screen readers. All the same data is in text panels next to it. Every hotspot is also a keyboard-focusable button, and the focus ring is electric blue with 3:1 contrast.
 
 ### Build phases
 

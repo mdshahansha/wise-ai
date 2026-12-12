@@ -553,3 +553,31 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 /* Core chips on narrow screens: amounts never wrap; names give way first. */
 .core-chip .num { white-space: nowrap; flex: none; }
 .core-chip-name { min-width: 0; flex: 1 1 auto; }
+
+/* ---------- Phase 8: Champions arena ---------- */
+.champ-arena { overflow: hidden; }
+.champ-stage { position: relative; height: clamp(320px, 52vh, 520px); background: radial-gradient(ellipse at 50% 70%, #10241a 0%, #050806 70%); }
+.champ-stage canvas { display: block; }
+.champ-loading { display: grid; place-items: center; height: 100%; color: #93a199; font-family: var(--font-display, inherit); letter-spacing: .08em; text-transform: uppercase; }
+.champ-still { display: flex; justify-content: center; align-items: flex-end; gap: 6%; height: 100%; padding: 8% 4%; }
+.champ-emblem { width: 16%; max-width: 110px; }
+.champ-emblem.is-defeated { opacity: .55; }
+.champ-hint { position: absolute; right: 12px; bottom: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #93a199; pointer-events: none; }
+.champ-focus { position: absolute; left: 14px; top: 14px; max-width: 240px; padding: 10px 12px; border: 1px solid rgba(224, 169, 63, .35); border-radius: 6px; background: rgba(5, 8, 6, .72); backdrop-filter: blur(6px); color: #e9eeea; }
+.champ-focus strong { display: block; font-family: var(--font-display, inherit); font-size: 20px; letter-spacing: .04em; text-transform: uppercase; }
+.champ-sub { font-size: var(--fs-sm); color: #93a199; }
+.champ-roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); padding: var(--sp-4); margin: 0; list-style: none; }
+.champ-roster li { display: grid; gap: 6px; }
+.champ-card { display: grid; gap: 4px; width: 100%; padding: 10px; text-align: left; border: 1px solid var(--c-border); border-left: 3px solid var(--champ); border-radius: 6px; background: var(--c-surface-2); color: var(--c-text); cursor: pointer; }
+.champ-card[aria-pressed='true'] { border-color: var(--c-accent); box-shadow: 0 0 0 1px var(--c-accent); }
+.champ-kind { font-family: var(--font-display, inherit); font-size: 18px; letter-spacing: .06em; text-transform: uppercase; color: var(--champ); }
+.champ-name { font-size: var(--fs-sm); }
+.champ-bar { display: block; height: 4px; border-radius: 2px; background: var(--c-border); overflow: hidden; }
+.champ-bar i { display: block; height: 100%; background: var(--c-primary); transition: width .6s var(--ease-reveal, ease); }
+.champ-bar.is-energy i { background: var(--c-energy, #4da8ff); }
+.champ-state { font-size: 12px; color: var(--c-muted); }
+.champ-card.is-critical .champ-state { color: var(--c-warning); }
+.champ-card.is-defeated .champ-state { color: var(--c-error); font-weight: 600; }
+.champ-pay { justify-self: start; }
+.champ-reset { margin: 0 var(--sp-5) var(--sp-4); }
+@media (prefers-reduced-motion: reduce) { .champ-bar i { transition: none; } }

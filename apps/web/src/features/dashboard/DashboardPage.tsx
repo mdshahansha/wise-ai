@@ -3,6 +3,7 @@ import type { BalancesDto, ExpenseDto, MonthlyReportDto, TrendReportDto } from '
 import { BedDouble, CalendarDays, ChartNoAxesCombined, CircleAlert, Plus, Receipt, Users, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { CoreHero } from './CoreHero';
+import { ChampionArena } from '../../components/champions/ChampionArena';
 import { useThemeStore } from '../../theme/themeStore';
 import { Link } from 'react-router-dom';
 import { ExpenseCategoryIcon } from '../../components/ExpenseCategoryIcon';
@@ -81,6 +82,14 @@ export default function DashboardPage() {
           </div>
           {skin === 'doomsday' && balances.data && members.data && <CoreHero balances={balances.data} members={members.data} meId={meId} />}
         </section>
+      )}
+
+      {skin === 'doomsday' && balances.data && members.data && (
+        <ChampionArena live={balances.data.members.map((b) => ({
+          id: b.memberId,
+          name: (members.data!.find((m) => m.id === b.memberId)?.displayName ?? 'Former member').split(' ')[0]!,
+          owes: b.net < 0 ? -b.net : 0,
+        }))} />
       )}
 
       {report.error && !r ? <div className="card"><ErrorState description={report.error} onRetry={report.reload} /></div>

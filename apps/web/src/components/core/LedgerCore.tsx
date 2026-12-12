@@ -8,7 +8,7 @@ const Scene = lazy(() => import('./LedgerCoreScene'));
  * Whether this device should get the live 3D core. Everyone else gets the still SVG core,
  * which shows the same members and flows.
  */
-function canRender3d(): boolean {
+export function canRender3d(): boolean {
   if (typeof window === 'undefined') return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
@@ -23,7 +23,7 @@ function canRender3d(): boolean {
 }
 
 /** Renders the scene only while it is on screen and the tab is visible. */
-function useActive(ref: React.RefObject<HTMLElement>) {
+export function useActive(ref: React.RefObject<HTMLElement>) {
   const [onScreen, setOnScreen] = useState(true);
   const [visible, setVisible] = useState(!document.hidden);
   useEffect(() => {

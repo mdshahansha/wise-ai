@@ -235,5 +235,16 @@
     "isOwed": "Is owed {{amount}}",
     "owes": "Owes {{amount}}",
     "open": "Open settlements: {{count}}"
+  },
+  "champions": {
+    "title": "Champions arena",
+    "demo": "Demo team",
+    "live": "Our flat",
+    "pay": "Pay up (demo)",
+    "reset": "Reset demo",
+    "ready": "Full power",
+    "damaged": "Armour damaged",
+    "critical": "Critical",
+    "defeated": "Defeated"
   }
 }

@@ -48,3 +48,4 @@ jest.mock('@notifee/react-native', () => ({
   AndroidImportance: { DEFAULT: 3 },
   AuthorizationStatus: { DENIED: 0, AUTHORIZED: 1, PROVISIONAL: 2 },
 }));
+jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() } }));

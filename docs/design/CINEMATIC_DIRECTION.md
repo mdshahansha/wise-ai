@@ -152,9 +152,17 @@ Mobile uses **2.5D (Skia) instead of full WebGL**. On mid-range Android, a real 
 | Web | `three`, `@react-three/fiber`, `@react-three/drei` | The Ledger Core. Loaded lazily only on Sign-in and Dashboard (one chunk of about 180 KB gzip). | GSAP, Lenis: the app is a dashboard, not a scrolling story; smooth-scroll hijack hurts forms. Lottie: nothing needs it. |
 | Web | `motion` (Framer Motion) | Route transitions, staggered reveals, layout animation | — |
 | Web | `@fontsource/barlow-condensed`, `@fontsource/jetbrains-mono` | Offline fonts | — |
-| Mobile | `react-native-reanimated`, `react-native-gesture-handler` | Transitions, sheets, drag to rotate | — |
-| Mobile | `@shopify/react-native-skia` | 2.5D core, splash, glow | Three.js in React Native: too heavy for the gain. |
+| Mobile | React Native's built-in `Animated` (native driver) and `PanResponder` | Transitions, sheets, drag to rotate | Reanimated and Gesture Handler: changed in phase 5 (see below). |
+| Mobile | `react-native-svg` | 2.5D core, splash, glow | Skia: changed in phase 5 (see below). Three.js in React Native: too heavy for the gain. |
 | Mobile | `react-native-haptic-feedback` | Haptics | — |
+
+**Phase 5 change (2026-12-13).** Mobile uses React Native's built-in `Animated` API with the native driver, plus `PanResponder`, instead of Reanimated and Gesture Handler. The 2.5D core is drawn with `react-native-svg` instead of Skia.
+
+- **Why:** this Mac cannot build or run the native app yet, because the Android SDK is missing and iOS `pod install` fails.
+  - Reanimated 4 needs a worklets build and a Babel plugin.
+  - Skia needs a large native library, and a WebAssembly download in the browser preview.
+  - Neither could be checked on a device here.
+- **Trade-off:** the native-driver animations used here (opacity, translate, scale) run on the UI thread, so they still target 60 fps. `react-native-svg` is widely used and also runs in the browser preview. Moving to Reanimated or Skia later only touches `src/theme/motion.ts` and the core component.
 
 ### Performance rules
 

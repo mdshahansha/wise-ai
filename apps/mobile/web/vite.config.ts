@@ -34,6 +34,7 @@ export default defineConfig({
       { find: 'react-native-keychain', replacement: shim('keychain.ts') },
       { find: 'react-native-restart', replacement: shim('restart.ts') },
       { find: '@notifee/react-native', replacement: shim('notifee.ts') },
+      { find: 'react-native-haptic-feedback', replacement: shim('haptics.ts') },
     ],
   },
   optimizeDeps: { esbuildOptions: { resolveExtensions: ['.web.js', '.js', '.ts', '.tsx'], loader: { '.js': 'jsx' } } },

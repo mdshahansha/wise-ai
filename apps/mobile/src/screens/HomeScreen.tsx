@@ -13,7 +13,9 @@ import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, spacing } from '../theme/tokens';
-import type { MonthlyReportDto } from '../types/api';
+import type { BalancesDto, MonthlyReportDto } from '../types/api';
+import { CoreHero } from '../components/CoreHero';
+import { Reveal } from '../components/Reveal';
 import { currentYearMonth, formatMonth } from '../utils/date';
 import { formatRupees } from '../utils/money';
 
@@ -21,30 +23,45 @@ const pct = (part: number, whole: number) => (whole === 0 ? 0 : Math.round((part
 
 export function HomeScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, skin } = useTheme();
   const me = useAppSelector((s) => s.auth.me)!;
   const thisMonth = currentYearMonth();
   const [month, setMonth] = useState(thisMonth);
   const report = useApi<MonthlyReportDto>(`/reports/monthly?month=${month}`);
   const members = useMembers();
+  const balances = useApi<BalancesDto>(`/balances?month=${month}`);
   const r = report.data;
   const mine = r?.members.find((m) => m.memberId === me.member.id) ?? { share: 0, paid: 0, rent: 0 };
 
   return (
     <SafeAreaView testID="screen-home" edges={['top']} style={[styles.root, { backgroundColor: colors.bg }]}>
       <ScrollView contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={report.loading && !!r} onRefresh={() => { report.reload(); members.reload(); }} tintColor={colors.primary} />}>
+        refreshControl={<RefreshControl refreshing={report.loading && !!r} onRefresh={() => { report.reload(); members.reload(); balances.reload(); }} tintColor={colors.primary} />}>
         <AppText variant="title">{t('home.greeting', { name: me.member.displayName.split(' ')[0] })}</AppText>
         <MonthSelector value={month} onChange={setMonth} max={thisMonth} />
         <SyncBanner />
 
         {report.error && !r ? <ErrorState message={report.error} onRetry={report.reload} /> : !r ? <Loading /> : (
           <>
-            <View testID="home-hero" style={[styles.hero, { backgroundColor: colors.primary }]}>
-              <AppText variant="label" tone="onPrimary">{t('home.household', { month: formatMonth(month) })}</AppText>
-              <AppText variant="display" tone="onPrimary" amount>{formatRupees(r.total)}</AppText>
-              <AppText variant="caption" tone="onPrimary">{t('home.expenseCount', { count: r.expenseCount })} · {t('home.collected', { pct: pct(r.collected, r.total) })}</AppText>
-            </View>
+            <Reveal index={0}>
+              {skin === 'doomsday' ? (
+                <View testID="home-hero" style={[styles.hero, styles.heroDoom, { backgroundColor: colors.bgSecondary, borderColor: colors.divider }]}>
+                  <AppText variant="label" tone="secondary" style={styles.micro}>{t('home.household', { month: formatMonth(month) })}</AppText>
+                  <AppText variant="display" amount>{formatRupees(r.total)}</AppText>
+                  <AppText variant="caption" tone="secondary">{t('home.expenseCount', { count: r.expenseCount })} · {t('home.collected', { pct: pct(r.collected, r.total) })}</AppText>
+                </View>
+              ) : (
+                <View testID="home-hero" style={[styles.hero, { backgroundColor: colors.primary }]}>
+                  <AppText variant="label" tone="onPrimary">{t('home.household', { month: formatMonth(month) })}</AppText>
+                  <AppText variant="display" tone="onPrimary" amount>{formatRupees(r.total)}</AppText>
+                  <AppText variant="caption" tone="onPrimary">{t('home.expenseCount', { count: r.expenseCount })} · {t('home.collected', { pct: pct(r.collected, r.total) })}</AppText>
+                </View>
+              )}
+            </Reveal>
+
+            {skin === 'doomsday' && balances.data && (
+              <Reveal index={1}><CoreHero balances={balances.data} nameOf={members.nameOf} meId={me.member.id} /></Reveal>
+            )}
 
             <Card>
               <AppText variant="heading">{t('home.mine')}</AppText>
@@ -81,4 +98,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.lg },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs },
+  heroDoom: { borderWidth: 1, borderRadius: radius.md, borderTopColor: '#E0A93F55' },
+  micro: { textTransform: 'uppercase', letterSpacing: 1.4, fontSize: 11 },
 });

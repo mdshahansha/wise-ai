@@ -12,6 +12,7 @@ import { ErrorState, Loading } from '../components/States';
 import { TextField } from '../components/TextField';
 import { errorKey } from '../hooks/useApi';
 import { submitOrQueue } from '../offline/syncEngine';
+import { haptics } from '../feedback/haptics';
 import { useCategories, useMembers } from '../hooks/useReference';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
@@ -79,6 +80,7 @@ export function AddExpenseScreen() {
     };
     try {
       const r = await submitOrQueue<ExpenseDto>('/expenses', body, `${t('tabs.expenses')}: ${body.title}`);
+      haptics.success();
       if (r.queued) {
         // Saved on this phone only; it is sent when the host is reachable again.
         setSaved(t('add.queued', { title: body.title, amount: formatRupees(body.total) }));
@@ -89,6 +91,7 @@ export function AddExpenseScreen() {
         nav.navigate('Expenses' as never);
       }
     } catch (e) {
+      haptics.error();
       setError(errorKey(e));
     } finally {
       setBusy(false);

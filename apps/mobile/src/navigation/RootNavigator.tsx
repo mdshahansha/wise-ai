@@ -1,4 +1,4 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import React from 'react';
@@ -16,6 +16,7 @@ import { RentomojoScreen } from '../screens/RentomojoScreen';
 import { ReportsScreen } from '../screens/ReportsScreen';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
+import { CommandTabBar } from '../components/CommandTabBar';
 
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -35,11 +36,13 @@ function SignedIn() {
   );
 }
 
+const renderTabBar = (props: BottomTabBarProps) => <CommandTabBar {...props} />;
+
 function Tabs() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   return (
-    <Tab.Navigator screenOptions={{ tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textSecondary, headerShown: false }}>
+    <Tab.Navigator tabBar={renderTabBar} screenOptions={{ tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.textSecondary, headerShown: false }}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: t('tabs.home'), tabBarButtonTestID: 'tab-home' }} />
       <Tab.Screen name="Expenses" component={ExpensesScreen} options={{ title: t('tabs.expenses'), tabBarButtonTestID: 'tab-expenses' }} />
       <Tab.Screen name="Add" component={AddExpenseScreen} options={{ title: t('tabs.add'), tabBarButtonTestID: 'tab-add' }} />

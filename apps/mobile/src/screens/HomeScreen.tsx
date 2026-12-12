@@ -15,6 +15,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { radius, spacing } from '../theme/tokens';
 import type { BalancesDto, MonthlyReportDto } from '../types/api';
 import { CoreHero } from '../components/CoreHero';
+import { ChampionArena } from '../components/ChampionArena';
 import { Reveal } from '../components/Reveal';
 import { currentYearMonth, formatMonth } from '../utils/date';
 import { formatRupees } from '../utils/money';
@@ -61,6 +62,11 @@ export function HomeScreen() {
 
             {skin === 'doomsday' && balances.data && (
               <Reveal index={1}><CoreHero balances={balances.data} nameOf={members.nameOf} meId={me.member.id} /></Reveal>
+            )}
+            {skin === 'doomsday' && balances.data && (
+              <Reveal index={2}>
+                <ChampionArena live={balances.data.members.map((b) => ({ id: b.memberId, name: members.nameOf(b.memberId).split(' ')[0]!, owes: b.net < 0 ? -b.net : 0 }))} />
+              </Reveal>
             )}
 
             <Card>

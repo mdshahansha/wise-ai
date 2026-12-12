@@ -431,9 +431,33 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 [data-skin='doomsday'] .bar { background: linear-gradient(180deg, var(--c-primary-hover), var(--c-primary)); border-radius: 2px 2px 0 0; }
 [data-skin='doomsday'] .brand-mark { background: #050806; box-shadow: inset 0 0 0 1px #2f3d35; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-skin='doomsday'] .content > * { animation: rise var(--dur-reveal) var(--ease-reveal) both; }
-  [data-skin='doomsday'] .content > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-  [data-skin='doomsday'] .content > *:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-  [data-skin='doomsday'] .content > *:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-  [data-skin='doomsday'] .content > *:nth-child(n+5) { animation-delay: calc(var(--stagger) * 4); }
+  /* Staggered reveal of a screen's blocks, after the route transition brings the screen in. */
+  [data-skin='doomsday'] .route > .stack > *, [data-skin='doomsday'] .route > * > .stack > * { animation: rise var(--dur-reveal) var(--ease-reveal) both; }
+  [data-skin='doomsday'] .route .stack > *:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+  [data-skin='doomsday'] .route .stack > *:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  [data-skin='doomsday'] .route .stack > *:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+  [data-skin='doomsday'] .route .stack > *:nth-child(n+5) { animation-delay: calc(var(--stagger) * 4); }
 }
+
+/* Shell: header as a lit lintel, sidebar as an iron wall. */
+[data-skin='doomsday'] .header { background: linear-gradient(180deg, color-mix(in srgb, var(--c-bg) 92%, transparent), color-mix(in srgb, var(--c-bg) 70%, transparent)); backdrop-filter: blur(12px) saturate(140%); border-bottom: 1px solid var(--c-border); box-shadow: 0 1px 0 color-mix(in srgb, var(--c-accent) 14%, transparent); }
+[data-skin='doomsday'] .header-title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: var(--fs-lg); }
+[data-skin='doomsday'] .brand-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; font-size: var(--fs-xl); background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-skin='doomsday'] .brand-tag { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .1em; font-size: 10px; color: var(--c-subtle); }
+[data-skin='doomsday'] .sidebar { box-shadow: inset -1px 0 0 color-mix(in srgb, var(--c-accent) 8%, transparent); }
+[data-skin='doomsday'] .nav-link { position: relative; transition: background var(--dur-shift) var(--ease-reveal), color var(--dur-shift) var(--ease-reveal), padding var(--dur-shift) var(--ease-reveal); }
+[data-skin='doomsday'] .nav-link:hover { background: color-mix(in srgb, var(--c-surface-2) 80%, transparent); padding-left: calc(var(--sp-3) + 3px); }
+
+/* States: dormant core for empty, scanning beam for loading, ember hairline for errors. */
+[data-skin='doomsday'] .state h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: var(--fs-xl); }
+[data-skin='doomsday'] .state-icon { position: relative; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c-primary) 18%, transparent) 0 30%, transparent 62%); color: var(--c-primary); }
+[data-skin='doomsday'] .state-icon::before, [data-skin='doomsday'] .state-icon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c-accent) 35%, transparent); }
+[data-skin='doomsday'] .state-icon::after { inset: -8px; border-style: dashed; border-color: color-mix(in srgb, var(--c-border-strong) 90%, transparent); transform: rotateX(68deg); }
+[data-skin='doomsday'] .state-error { border-top: 1px solid var(--c-warning); }
+[data-skin='doomsday'] .state-error .state-icon { background: radial-gradient(circle, color-mix(in srgb, var(--c-warning) 18%, transparent) 0 30%, transparent 62%); color: var(--c-warning); }
+[data-skin='doomsday'] .state-error .state-icon::before { border-color: color-mix(in srgb, var(--c-warning) 45%, transparent); }
+[data-skin='doomsday'] .skeleton { position: relative; overflow: hidden; background: var(--c-surface-2); animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin='doomsday'] .skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-energy) 22%, transparent) 50%, transparent); transform: translateX(-100%); animation: scan 1.6s var(--ease-reveal) infinite; }
+}
+@keyframes scan { to { transform: translateX(100%); } }

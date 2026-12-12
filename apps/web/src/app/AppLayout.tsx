@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
 import { AppSidebar } from '../components/AppSidebar';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { MobileNavigation } from '../components/MobileNavigation';
 import { LoadingSkeleton } from '../components/States';
+import { RouteTransition } from '../components/RouteTransition';
 
 export function AppLayout() {
   return (
@@ -15,7 +15,7 @@ export function AppLayout() {
         <main className="content" id="main">
           <OfflineBanner />
           <Suspense fallback={<LoadingSkeleton rows={4} height={20} />}>
-            <Outlet />
+            <RouteTransition />
           </Suspense>
         </main>
       </div>

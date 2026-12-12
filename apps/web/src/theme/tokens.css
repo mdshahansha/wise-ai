@@ -90,10 +90,10 @@
   --chart-1: #a78bfa; --chart-2: #67e8f9; --chart-3: #f0abfc; --chart-4: #fbbf24; --chart-5: #34d399; --chart-6: #fb7185;
 }
 
-/* ---------- Doomsday look: command deck. Obsidian and graphite, lit by electric blue and cyan.
-   Amber and red are kept for due-soon and overdue only. See docs/design/CINEMATIC_DIRECTION.md. ---------- */
+/* ---------- Doomsday look: "Throne and Lightning". Obsidian stone lit by torch gold,
+   emerald metal for identity, electric blue for energy. See docs/design/CINEMATIC_DIRECTION.md. ---------- */
 [data-skin='doomsday'] {
-  --font-display: 'Space Grotesk Variable', var(--font-sans);
+  --font-display: 'Barlow Condensed', 'Arial Narrow', var(--font-sans);
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --r-sm: 4px; --r-md: 6px; --r-lg: 8px;
   /* Motion vocabulary, shared with mobile. */
@@ -101,40 +101,44 @@
   --dur-reveal: 420ms; --dur-shift: 220ms; --stagger: 40ms;
 }
 [data-skin='doomsday'][data-theme='light'] {
-  --c-primary: #1d4ed8; --c-primary-hover: #1e40af; --c-primary-soft: #e3ebfd; --c-on-primary: #fff;
-  --c-accent: #0e7490; --c-accent-soft: #e0f4f8; --c-sea: #0e7490; --c-highlight: #0e7490;
-  --c-bg: #eef1f5; --c-surface: #ffffff; --c-surface-2: #e4e9f0; --c-border: #d6dde7; --c-border-strong: #c9d2de;
-  --c-text: #0b1220; --c-muted: #4f5b6b; --c-subtle: #6b7789;
-  --c-success: #047857; --c-success-soft: #e3f7ef;
-  --c-warning: #b45309; --c-warning-soft: #fdf1df;
+  --c-primary: #146c43; --c-primary-hover: #0f5132; --c-primary-soft: #e2f1e8; --c-on-primary: #fff;
+  --c-accent: #8a6412; --c-accent-soft: #f6eedb; --c-sea: #1d5fd1; --c-highlight: #8a6412;
+  --c-energy: #1d5fd1;
+  --c-bg: #eeefea; --c-surface: #ffffff; --c-surface-2: #e4e7e0; --c-border: #d9ddd5; --c-border-strong: #cdd3cb;
+  --c-text: #0d1410; --c-muted: #4f5c55; --c-subtle: #66736b;
+  --c-success: #15803d; --c-success-soft: #e8f7ee;
+  --c-warning: #c2410c; --c-warning-soft: #fdeee3;
   --c-error: #b91c1c; --c-error-soft: #fdecec;
-  --c-info: #1d4ed8; --c-info-soft: #e3ebfd;
-  --shadow-1: 0 1px 2px rgb(11 18 32 / .06);
-  --shadow-2: 0 14px 34px rgb(11 18 32 / .14), 0 1px 2px rgb(11 18 32 / .08);
-  --c-overlay: rgb(5 7 11 / .45);
-  --wallpaper: radial-gradient(1100px 520px at 50% -12%, rgb(29 78 216 / .10), transparent 70%);
+  --c-info: #1d5fd1; --c-info-soft: #e5edfb;
+  --shadow-1: 0 1px 2px rgb(13 20 16 / .06);
+  --shadow-2: 0 14px 34px rgb(13 20 16 / .14), 0 1px 2px rgb(13 20 16 / .08);
+  --c-overlay: rgb(5 8 6 / .45);
+  --wallpaper: radial-gradient(520px 420px at 6% -6%, rgb(224 169 63 / .16), transparent 70%), radial-gradient(520px 420px at 94% -6%, rgb(224 169 63 / .16), transparent 70%), radial-gradient(900px 500px at 50% -20%, rgb(20 108 67 / .08), transparent 70%);
   --glass: color-mix(in srgb, var(--c-surface) 86%, transparent);
   --edge-light: rgb(255 255 255 / .9);
-  --hero: linear-gradient(160deg, #05070b 0%, #0e1a33 55%, #123a6b 120%);
-  --on-hero: #e6ecf3; --on-hero-muted: rgb(230 236 243 / .72);
-  --chart-1: #1d4ed8; --chart-2: #0e7490; --chart-3: #b45309; --chart-4: #047857; --chart-5: #6d28d9; --chart-6: #b91c1c;
+  --metal: linear-gradient(180deg, #2b3a32 0%, #146c43 70%, #0f5132 100%);
+  --hero: linear-gradient(160deg, #050806 0%, #10281c 55%, #3a2c10 125%);
+  --on-hero: #e9eeea; --on-hero-muted: rgb(233 238 234 / .72);
+  --chart-1: #146c43; --chart-2: #1d5fd1; --chart-3: #8a6412; --chart-4: #0e7490; --chart-5: #c2410c; --chart-6: #6d28d9;
 }
 [data-skin='doomsday'][data-theme='dark'] {
-  --c-primary: #3b82f6; --c-primary-hover: #60a5fa; --c-primary-soft: #0f1d3a; --c-on-primary: #fff;
-  --c-accent: #22d3ee; --c-accent-soft: #0a2530; --c-sea: #22d3ee; --c-highlight: #22d3ee;
-  --c-bg: #05070b; --c-surface: #0e131b; --c-surface-2: #121b2a; --c-border: #1a2536; --c-border-strong: #223047;
-  --c-text: #e6ecf3; --c-muted: #8a98ab; --c-subtle: #6c7a8e;
-  --c-success: #34d399; --c-success-soft: #0b2a22;
-  --c-warning: #f59e0b; --c-warning-soft: #2e2108;
+  --c-primary: #2fb672; --c-primary-hover: #45cc88; --c-primary-soft: #0f2a1c; --c-on-primary: #03130a;
+  --c-accent: #e0a93f; --c-accent-soft: #2e230c; --c-sea: #4da8ff; --c-highlight: #e0a93f;
+  --c-energy: #4da8ff;
+  --c-bg: #050806; --c-surface: #0c110f; --c-surface-2: #121a16; --c-border: #18221d; --c-border-strong: #1e2a24;
+  --c-text: #e9eeea; --c-muted: #93a199; --c-subtle: #76847c;
+  --c-success: #4ade80; --c-success-soft: #0d2a1c;
+  --c-warning: #f97316; --c-warning-soft: #2f1709;
   --c-error: #ef4444; --c-error-soft: #321214;
-  --c-info: #22d3ee; --c-info-soft: #0a2530;
+  --c-info: #4da8ff; --c-info-soft: #0c1f33;
   --shadow-1: none;
-  --shadow-2: 0 20px 48px rgb(0 0 0 / .65);
-  --c-overlay: rgb(2 3 6 / .72);
-  --wallpaper: radial-gradient(1100px 560px at 50% -14%, rgb(59 130 246 / .16), transparent 70%), radial-gradient(800px 420px at 50% 120%, rgb(34 211 238 / .05), transparent 70%);
+  --shadow-2: 0 20px 48px rgb(0 0 0 / .7);
+  --c-overlay: rgb(2 3 2 / .74);
+  --wallpaper: radial-gradient(560px 460px at 4% -8%, rgb(224 169 63 / .14), transparent 70%), radial-gradient(560px 460px at 96% -8%, rgb(224 169 63 / .14), transparent 70%), radial-gradient(1000px 560px at 50% -22%, rgb(47 182 114 / .10), transparent 70%), radial-gradient(900px 400px at 50% 120%, rgb(77 168 255 / .05), transparent 70%);
   --glass: color-mix(in srgb, var(--c-surface) 80%, transparent);
-  --edge-light: rgb(230 236 243 / .07);
-  --hero: linear-gradient(160deg, #05070b 0%, #0b1530 55%, #0f2c55 120%);
-  --on-hero: #e6ecf3; --on-hero-muted: rgb(230 236 243 / .68);
-  --chart-1: #3b82f6; --chart-2: #22d3ee; --chart-3: #f59e0b; --chart-4: #34d399; --chart-5: #a78bfa; --chart-6: #ef4444;
+  --edge-light: rgb(233 200 140 / .08);
+  --metal: linear-gradient(180deg, #f2f5f2 0%, #b9c6bd 45%, #4fd08f 100%);
+  --hero: linear-gradient(160deg, #050806 0%, #0d2217 55%, #2a1f0a 125%);
+  --on-hero: #e9eeea; --on-hero-muted: rgb(233 238 234 / .68);
+  --chart-1: #2fb672; --chart-2: #4da8ff; --chart-3: #e0a93f; --chart-4: #67e8f9; --chart-5: #f97316; --chart-6: #a78bfa;
 }

@@ -20,21 +20,21 @@ const supernova = {
 } as const;
 
 /**
- * Doomsday look: command deck. Obsidian and graphite, lit by electric blue and cyan.
+ * Doomsday look: "Throne and Lightning". Obsidian stone lit by torch gold, emerald metal, electric blue.
  * Same values as the web tokens (apps/web/src/theme/tokens.css). See docs/design/CINEMATIC_DIRECTION.md.
  */
 const doomsday = {
   dark: {
-    bg: '#05070B', bgSecondary: '#0E131B', surface: '#121B2A',
-    primary: '#3B82F6', accent: '#22D3EE', highlight: '#60A5FA', onPrimary: '#FFFFFF',
-    text: '#E6ECF3', textSecondary: '#8A98AB', textMuted: '#6C7A8E',
-    success: '#34D399', warning: '#F59E0B', error: '#EF4444', divider: '#223047',
+    bg: '#050806', bgSecondary: '#0C110F', surface: '#121A16',
+    primary: '#2FB672', accent: '#E0A93F', highlight: '#4DA8FF', onPrimary: '#03130A',
+    text: '#E9EEEA', textSecondary: '#93A199', textMuted: '#76847C',
+    success: '#4ADE80', warning: '#F97316', error: '#EF4444', divider: '#1E2A24',
   },
   light: {
-    bg: '#EEF1F5', bgSecondary: '#FFFFFF', surface: '#FFFFFF',
-    primary: '#1D4ED8', accent: '#0E7490', highlight: '#1E40AF', onPrimary: '#FFFFFF',
-    text: '#0B1220', textSecondary: '#4F5B6B', textMuted: '#6B7789',
-    success: '#047857', warning: '#B45309', error: '#B91C1C', divider: '#C9D2DE',
+    bg: '#EEEFEA', bgSecondary: '#FFFFFF', surface: '#FFFFFF',
+    primary: '#146C43', accent: '#8A6412', highlight: '#1D5FD1', onPrimary: '#FFFFFF',
+    text: '#0D1410', textSecondary: '#4F5C55', textMuted: '#66736B',
+    success: '#15803D', warning: '#C2410C', error: '#B91C1C', divider: '#CDD3CB',
   },
 } as const;
 

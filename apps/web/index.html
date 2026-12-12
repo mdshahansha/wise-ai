@@ -15,7 +15,8 @@
           var pref = localStorage.getItem('flatmate.theme') || 'system';
           var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-          document.documentElement.dataset.skin = localStorage.getItem('flatmate.skin') === 'supernova' ? 'supernova' : 'grandline';
+          var skin = localStorage.getItem('flatmate.skin');
+          document.documentElement.dataset.skin = skin === 'supernova' || skin === 'doomsday' ? skin : 'grandline';
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
           document.documentElement.dataset.skin = 'grandline';

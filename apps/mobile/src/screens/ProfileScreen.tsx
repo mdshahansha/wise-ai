@@ -14,14 +14,14 @@ import { languageChanged } from '../store/settingsSlice';
 import { requestReminderPermission } from '../notifications/notifier';
 import { prefs } from '../storage/prefs';
 import type { StackParamList } from '../navigation/RootNavigator';
-import { useTheme, type ThemePreference } from '../theme/ThemeProvider';
+import { useTheme, type SkinPreference, type ThemePreference } from '../theme/ThemeProvider';
 
 export function ProfileScreen() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const me = useAppSelector((s) => s.auth.me);
   const { language, restartPending } = useAppSelector((s) => s.settings);
-  const { preference, setPreference } = useTheme();
+  const { preference, setPreference, skin, setSkin } = useTheme();
   const [busy, setBusy] = useState(false);
   const nav = useNavigation<NavigationProp<StackParamList>>();
   const [reminders, setReminders] = useState(prefs.reminders() ? 'on' : 'off');
@@ -49,6 +49,9 @@ export function ProfileScreen() {
         <AppText variant="heading">{t('settings.theme')}</AppText>
         <Segmented<ThemePreference> testID="theme" label={t('settings.theme')} value={preference} onChange={setPreference}
           options={[{ value: 'light', label: t('settings.light') }, { value: 'dark', label: t('settings.dark') }, { value: 'system', label: t('settings.system') }]} />
+        <AppText variant="heading">{t('settings.look')}</AppText>
+        <Segmented<SkinPreference> testID="skin" label={t('settings.look')} value={skin} onChange={setSkin}
+          options={[{ value: 'supernova', label: t('settings.supernova') }, { value: 'doomsday', label: t('settings.doomsday') }]} />
       </Card>
 
       <Card>

@@ -89,3 +89,41 @@
   --on-hero: #f8fafc; --on-hero-muted: rgb(248 250 252 / .7);
   --chart-1: #a78bfa; --chart-2: #67e8f9; --chart-3: #f0abfc; --chart-4: #fbbf24; --chart-5: #34d399; --chart-6: #fb7185;
 }
+
+/* ---------- Doomsday look: emerald cloak, gunmetal iron and gold trim. ---------- */
+[data-skin='doomsday'][data-theme='light'] {
+  --c-primary: #146c43; --c-primary-hover: #0f5132; --c-primary-soft: #e3f2ea; --c-on-primary: #fff;
+  --c-accent: #8a6a12; --c-accent-soft: #f7efd9; --c-sea: #4b5563; --c-highlight: #b8892b;
+  --c-bg: #f3f5f3; --c-surface: #ffffff; --c-surface-2: #eceff0; --c-border: #dde2df; --c-border-strong: #b9c1bc;
+  --c-text: #121815; --c-muted: #56605a; --c-subtle: #7d8781;
+  --c-success: #15803d; --c-success-soft: #e8f7ee;
+  --c-warning: #a35d06; --c-warning-soft: #fdf3dc;
+  --c-error: #b91c1c; --c-error-soft: #fdecec;
+  --c-info: #4b5563; --c-info-soft: #eef0f2;
+  --shadow-1: 0 1px 2px rgb(10 20 15 / .06);
+  --shadow-2: 0 12px 30px rgb(10 20 15 / .14), 0 1px 2px rgb(10 20 15 / .08);
+  --c-overlay: rgb(8 12 10 / .42);
+  --wallpaper: radial-gradient(900px 420px at 85% -10%, rgb(20 108 67 / .10), transparent 70%), linear-gradient(180deg, #f3f5f3, #e9ecea);
+  --glass: color-mix(in srgb, var(--c-surface) 88%, transparent);
+  --hero: linear-gradient(135deg, #0b2a1c 0%, #146c43 55%, #6b7470 120%, #b8892b 150%);
+  --on-hero: #f6f8f6; --on-hero-muted: rgb(246 248 246 / .75);
+  --chart-1: #146c43; --chart-2: #4b5563; --chart-3: #b8892b; --chart-4: #0e7490; --chart-5: #7c2d12; --chart-6: #6b21a8;
+}
+[data-skin='doomsday'][data-theme='dark'] {
+  --c-primary: #2fbf71; --c-primary-hover: #4fd68b; --c-primary-soft: #0f2a1d; --c-on-primary: #04140b;
+  --c-accent: #d4af37; --c-accent-soft: #2d250c; --c-sea: #a8b3ad; --c-highlight: #d4af37;
+  --c-bg: #080c0a; --c-surface: #111814; --c-surface-2: #18221c; --c-border: #25332b; --c-border-strong: #3a4a41;
+  --c-text: #e8ede9; --c-muted: #9aa69f; --c-subtle: #77837c;
+  --c-success: #4ade80; --c-success-soft: #0d2a1c;
+  --c-warning: #d4af37; --c-warning-soft: #2d250c;
+  --c-error: #f87171; --c-error-soft: #321416;
+  --c-info: #a8b3ad; --c-info-soft: #1a221e;
+  --shadow-1: none;
+  --shadow-2: 0 16px 40px rgb(0 0 0 / .6);
+  --c-overlay: rgb(2 4 3 / .68);
+  --wallpaper: radial-gradient(900px 460px at 85% -10%, rgb(47 191 113 / .12), transparent 70%), radial-gradient(700px 380px at -10% 0%, rgb(212 175 55 / .06), transparent 70%);
+  --glass: color-mix(in srgb, var(--c-surface) 84%, transparent);
+  --hero: linear-gradient(135deg, #06140d 0%, #0f5132 55%, #2b332f 120%);
+  --on-hero: #e8ede9; --on-hero-muted: rgb(232 237 233 / .72);
+  --chart-1: #2fbf71; --chart-2: #a8b3ad; --chart-3: #d4af37; --chart-4: #67e8f9; --chart-5: #f87171; --chart-6: #c084fc;
+}

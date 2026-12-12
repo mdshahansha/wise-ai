@@ -21,12 +21,13 @@ export function resolveTheme(pref: ThemePreference): ResolvedTheme {
 }
 
 /** Visual look ("skin"). Each look has its own light and dark palette. */
-export type Skin = 'grandline' | 'supernova';
+export type Skin = 'grandline' | 'supernova' | 'doomsday';
 const SKIN_KEY = 'flatmate.skin';
 
 export function readSkin(): Skin {
   try {
-    return localStorage.getItem(SKIN_KEY) === 'supernova' ? 'supernova' : 'grandline';
+    const v = localStorage.getItem(SKIN_KEY);
+    return v === 'supernova' || v === 'doomsday' ? v : 'grandline';
   } catch {
     return 'grandline';
   }
@@ -35,6 +36,7 @@ export function readSkin(): Skin {
 const BAR_COLOURS: Record<Skin, Record<ResolvedTheme, string>> = {
   grandline: { light: '#FBF6EA', dark: '#07131F' },
   supernova: { light: '#F7F8FC', dark: '#090B14' },
+  doomsday: { light: '#F3F5F3', dark: '#080C0A' },
 };
 
 function apply(resolved: ResolvedTheme, skin: Skin = readSkin()) {

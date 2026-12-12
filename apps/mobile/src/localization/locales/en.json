@@ -17,7 +17,10 @@
     "dark": "Dark",
     "system": "System",
     "restartNeeded": "Restart the app to switch layout direction.",
-    "restartNow": "Restart now"
+    "restartNow": "Restart now",
+    "look": "Look",
+    "supernova": "Supernova",
+    "doomsday": "Doomsday"
   },
   "host": {
     "intro": "Enter the address of your flat's FlatMate host.",

@@ -19,19 +19,22 @@ const supernova = {
   },
 } as const;
 
-/** Doomsday look: emerald cloak, gunmetal iron and gold trim. */
+/**
+ * Doomsday look: command deck. Obsidian and graphite, lit by electric blue and cyan.
+ * Same values as the web tokens (apps/web/src/theme/tokens.css). See docs/design/CINEMATIC_DIRECTION.md.
+ */
 const doomsday = {
   dark: {
-    bg: '#080C0A', bgSecondary: '#111814', surface: '#18221C',
-    primary: '#2FBF71', accent: '#D4AF37', highlight: '#4FD68B', onPrimary: '#04140B',
-    text: '#E8EDE9', textSecondary: '#9AA69F', textMuted: '#77837C',
-    success: '#4ADE80', warning: '#D4AF37', error: '#F87171', divider: '#25332B',
+    bg: '#05070B', bgSecondary: '#0E131B', surface: '#121B2A',
+    primary: '#3B82F6', accent: '#22D3EE', highlight: '#60A5FA', onPrimary: '#FFFFFF',
+    text: '#E6ECF3', textSecondary: '#8A98AB', textMuted: '#6C7A8E',
+    success: '#34D399', warning: '#F59E0B', error: '#EF4444', divider: '#223047',
   },
   light: {
-    bg: '#F3F5F3', bgSecondary: '#FFFFFF', surface: '#FFFFFF',
-    primary: '#146C43', accent: '#8A6A12', highlight: '#B8892B', onPrimary: '#FFFFFF',
-    text: '#121815', textSecondary: '#56605A', textMuted: '#7D8781',
-    success: '#15803D', warning: '#A35D06', error: '#B91C1C', divider: '#DDE2DF',
+    bg: '#EEF1F5', bgSecondary: '#FFFFFF', surface: '#FFFFFF',
+    primary: '#1D4ED8', accent: '#0E7490', highlight: '#1E40AF', onPrimary: '#FFFFFF',
+    text: '#0B1220', textSecondary: '#4F5B6B', textMuted: '#6B7789',
+    success: '#047857', warning: '#B45309', error: '#B91C1C', divider: '#C9D2DE',
   },
 } as const;
 
@@ -56,4 +59,14 @@ export const typography = {
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' as const },
   /** Money: fixed-width digits so columns line up. */
   amount: { fontVariant: ['tabular-nums'] as ('tabular-nums')[] },
+} as const;
+
+/** Motion vocabulary, shared with web (docs/design/CINEMATIC_DIRECTION.md). Durations in ms. */
+export const motion = {
+  reveal: { duration: 420, easing: [0.16, 1, 0.3, 1] as const },
+  shift: { duration: 220, easing: [0.16, 1, 0.3, 1] as const },
+  stagger: 40,
+  commit: { stiffness: 180, damping: 22 },
+  /** Used instead of every transition when the OS asks for reduced motion. */
+  reducedFade: 120,
 } as const;

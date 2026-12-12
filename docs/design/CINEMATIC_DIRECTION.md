@@ -76,11 +76,11 @@ This mood was taken from the lighting and composition of the Avengers: Doomsday 
 | text / silver | `#E9EEEA` | `#0D1410` | Body |
 | muted | `#93A199` | `#4F5C55` | Secondary |
 | primary / emerald metal | `#2FB672` | `#146C43` | Primary action, selection |
-| accent / torch gold | `#E0A93F` | `#8A6412` | Warm light, trims, highlights |
+| accent / torch gold | `#E0A93F` | `#765610` | Warm light, trims, highlights |
 | info / electric blue | `#4DA8FF` | `#1D5FD1` | Focus, links, money in motion |
-| warning / ember orange | `#F97316` | `#C2410C` | Due soon |
+| warning / ember orange | `#F97316` | `#A8380B` | Due soon |
 | error / signal red | `#EF4444` | `#B91C1C` | Overdue, destructive |
-| success | `#4ADE80` | `#15803D` | Paid, verified |
+| success | `#4ADE80` | `#136B34` | Paid, verified |
 
 All text pairs must reach WCAG AA contrast (4.5:1). This gets checked in QA.
 

@@ -24,6 +24,7 @@ describe('Arabic and right-to-left', () => {
     await tap('language-en');
     await tap('btn-restart');
     await el('screen-home').waitForDisplayed({ timeout: 30_000 });
-    expect(await el('tab-home').getText()).toContain('Home');
+    // The tab bar shows labels in capitals, so compare without case.
+    expect((await el('tab-home').getText()).toLowerCase()).toContain('home');
   });
 });

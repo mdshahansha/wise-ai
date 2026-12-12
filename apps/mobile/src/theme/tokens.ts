@@ -1,7 +1,9 @@
 /** Supernova design tokens. Every colour, size and radius in the app comes from here. */
 export type ThemeMode = 'light' | 'dark';
 
-export const palette = {
+export type Skin = 'supernova' | 'doomsday';
+
+const supernova = {
   dark: {
     bg: '#090B14', bgSecondary: '#111525', surface: '#191F32',
     primary: '#A78BFA', accent: '#67E8F9', highlight: '#C4B5FD', onPrimary: '#120D2A',
@@ -17,7 +19,27 @@ export const palette = {
   },
 } as const;
 
-export type Colors = { [K in keyof (typeof palette)['dark']]: string };
+/** Doomsday look: emerald cloak, gunmetal iron and gold trim. */
+const doomsday = {
+  dark: {
+    bg: '#080C0A', bgSecondary: '#111814', surface: '#18221C',
+    primary: '#2FBF71', accent: '#D4AF37', highlight: '#4FD68B', onPrimary: '#04140B',
+    text: '#E8EDE9', textSecondary: '#9AA69F', textMuted: '#77837C',
+    success: '#4ADE80', warning: '#D4AF37', error: '#F87171', divider: '#25332B',
+  },
+  light: {
+    bg: '#F3F5F3', bgSecondary: '#FFFFFF', surface: '#FFFFFF',
+    primary: '#146C43', accent: '#8A6A12', highlight: '#B8892B', onPrimary: '#FFFFFF',
+    text: '#121815', textSecondary: '#56605A', textMuted: '#7D8781',
+    success: '#15803D', warning: '#A35D06', error: '#B91C1C', divider: '#DDE2DF',
+  },
+} as const;
+
+export const palettes = { supernova, doomsday } as const;
+/** Default look, kept for code that does not care about skins. */
+export const palette = supernova;
+
+export type Colors = { [K in keyof (typeof supernova)['dark']]: string };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, full: 999 } as const;

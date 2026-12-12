@@ -319,11 +319,12 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .hero-grid .hero-value { font-size: var(--fs-xl); font-weight: var(--fw-semibold); letter-spacing: -.02em; }
 @media (max-width: 520px) { .hero { padding: var(--sp-4); } .hero-value { font-size: var(--fs-3xl); } .hero-grid { gap: var(--sp-3); } .hero-grid .hero-value { font-size: var(--fs-lg); } }
 
-.skin-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.skin-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
 .skin-option { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); text-align: left; cursor: pointer; min-height: var(--tap); }
 .skin-option[aria-checked='true'] { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-soft); }
 .skin-swatch { flex: none; width: 34px; height: 34px; border-radius: 10px; }
 .skin-swatch-grandline { background: linear-gradient(135deg, #c8102e 50%, #f2c14e 50%); }
+.skin-swatch-doomsday { background: linear-gradient(135deg, #0f5132 0%, #2fbf71 45%, #6b7470 70%, #d4af37 100%); }
 .skin-swatch-supernova { background: radial-gradient(circle at 30% 30%, #c4b5fd, #6d4fe0 55%, #0b3b4a); }
 .skin-name { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
 .skin-hint { display: block; font-size: var(--fs-xs); color: var(--c-muted); }
@@ -394,3 +395,14 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 /* Who paid an expense, shown on each expense row. */
 .paid-by { font-size: var(--fs-sm); color: var(--c-text); margin-top: 2px; }
 .paid-by strong { font-weight: var(--fw-semibold); color: var(--c-primary); }
+
+/* ---------- Doomsday look: iron plates, emerald glow, gold trim. ---------- */
+[data-skin='doomsday'] .card { border-radius: var(--r-sm); border-top: 2px solid var(--c-border-strong); }
+[data-skin='doomsday'] .page-title { text-transform: uppercase; letter-spacing: .06em; font-weight: var(--fw-bold); }
+[data-skin='doomsday'] .nav-section { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; color: var(--c-highlight); }
+[data-skin='doomsday'] .btn { border-radius: 4px; }
+[data-skin='doomsday'] .btn-primary { box-shadow: 0 0 0 1px var(--c-highlight) inset; }
+[data-skin='doomsday'] .input { border-radius: 4px; }
+[data-skin='doomsday'] .nav-link[aria-current='page'] { background: var(--c-primary-soft); color: var(--c-text); box-shadow: inset 3px 0 0 var(--c-highlight); }
+[data-skin='doomsday'] .nav-link[aria-current='page'] svg { color: var(--c-primary); }
+[data-skin='doomsday'] .bar { background: linear-gradient(180deg, var(--c-primary), var(--c-primary-hover)); }

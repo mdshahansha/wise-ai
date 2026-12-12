@@ -7,6 +7,7 @@ import { createMMKV } from 'react-native-mmkv';
 const store = createMMKV({ id: 'flatmate.prefs' });
 
 export type ThemePreference = 'light' | 'dark' | 'system';
+export type SkinPreference = 'supernova' | 'doomsday';
 export type LanguageCode = 'en' | 'ar' | 'ur';
 
 export const prefs = {
@@ -19,6 +20,8 @@ export const prefs = {
     return v === 'light' || v === 'dark' ? v : 'system';
   },
   setTheme: (v: ThemePreference) => store.set('theme', v),
+  skin: (): SkinPreference => (store.getString('skin') === 'doomsday' ? 'doomsday' : 'supernova'),
+  setSkin: (v: SkinPreference) => store.set('skin', v),
   language: (): LanguageCode => {
     const v = store.getString('language');
     return v === 'ar' || v === 'ur' ? v : 'en';

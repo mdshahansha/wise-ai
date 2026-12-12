@@ -228,5 +228,12 @@
       "title": "دفعة مستحقة قريبًا",
       "body": "{{title}}: {{amount}} مستحق في {{date}}."
     }
+  },
+  "core": {
+    "settled": "تمت التسوية",
+    "even": "متعادل",
+    "isOwed": "له {{amount}}",
+    "owes": "عليه {{amount}}",
+    "open": "تسويات مفتوحة: {{count}}"
   }
 }

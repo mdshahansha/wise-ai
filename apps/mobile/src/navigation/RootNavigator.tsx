@@ -17,6 +17,7 @@ import { ReportsScreen } from '../screens/ReportsScreen';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
 import { CommandTabBar } from '../components/CommandTabBar';
+import { LedgerCore } from '../components/LedgerCore';
 
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -54,11 +55,11 @@ function Tabs() {
 
 /** Auth gate: host setup, then sign-in, then the app tabs. */
 export function RootNavigator() {
-  const { colors, mode } = useTheme();
+  const { colors, mode, skin } = useTheme();
   const status = useAppSelector((s) => s.auth.status);
   const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   const body = status === 'booting'
-    ? <View testID="screen-boot" style={[styles.boot, { backgroundColor: colors.bg }]}><ActivityIndicator color={colors.primary} /></View>
+    ? <View testID="screen-boot" style={[styles.boot, { backgroundColor: colors.bg }]}>{skin === 'doomsday' ? <LedgerCore members={[]} flows={[]} size={240} assemble /> : <ActivityIndicator color={colors.primary} />}</View>
     : status === 'needsHost' ? <HostScreen />
     : status === 'signedOut' ? <LoginScreen />
     : status === 'offline' ? <OfflineScreen />
@@ -70,4 +71,4 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({ boot: { flex: 1, justifyContent: 'center' } });
+const styles = StyleSheet.create({ boot: { flex: 1, justifyContent: 'center', alignItems: 'center' } });

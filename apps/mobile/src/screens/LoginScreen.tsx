@@ -9,6 +9,9 @@ import { useTranslation } from '../localization';
 import { prefs } from '../storage/prefs';
 import { useAppDispatch, useAppSelector } from '../store';
 import { changeHost, login } from '../store/authSlice';
+import { LedgerCore } from '../components/LedgerCore';
+import { useTheme } from '../theme/ThemeProvider';
+import { StyleSheet, View } from 'react-native';
 
 export function LoginScreen() {
   const { t } = useTranslation();
@@ -17,9 +20,11 @@ export function LoginScreen() {
   const [username, setUsername] = useState(prefs.username());
   const [password, setPassword] = useState('');
   const pw = useRef<TextFieldRef>(null);
+  const { skin } = useTheme();
   const submit = () => { if (username.trim() && password) dispatch(login({ username, password })).catch(() => undefined); };
   return (
     <Screen testID="screen-login" center>
+      {skin === 'doomsday' && <View style={styles.core}><LedgerCore members={[]} flows={[]} size={220} assemble /></View>}
       <AppText variant="title">{t('login.title')}</AppText>
       <AppText tone="secondary" numberOfLines={1}>{hostUrl}</AppText>
       <Card>
@@ -35,3 +40,5 @@ export function LoginScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ core: { alignItems: 'center' } });

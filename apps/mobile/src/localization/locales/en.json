@@ -228,5 +228,12 @@
       "title": "Payment due soon",
       "body": "{{title}}: {{amount}} due on {{date}}."
     }
+  },
+  "core": {
+    "settled": "All settled",
+    "even": "Even",
+    "isOwed": "Is owed {{amount}}",
+    "owes": "Owes {{amount}}",
+    "open": "Open settlements: {{count}}"
   }
 }

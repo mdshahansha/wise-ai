@@ -1,7 +1,9 @@
 import { formatRupees } from '@flatmate/financial-engine';
-import type { ExpenseDto, MonthlyReportDto, TrendReportDto } from '@flatmate/shared';
+import type { BalancesDto, ExpenseDto, MonthlyReportDto, TrendReportDto } from '@flatmate/shared';
 import { BedDouble, CalendarDays, ChartNoAxesCombined, CircleAlert, Plus, Receipt, Users, Wallet } from 'lucide-react';
 import { useState } from 'react';
+import { CoreHero } from './CoreHero';
+import { useThemeStore } from '../../theme/themeStore';
 import { Link } from 'react-router-dom';
 import { ExpenseCategoryIcon } from '../../components/ExpenseCategoryIcon';
 import { MemberAvatar } from '../../components/MemberAvatar';
@@ -37,6 +39,8 @@ export default function DashboardPage() {
   const members = useMembers();
   const categories = useCategories();
   const roomOf = useRoomsByMember(today);
+  const skin = useThemeStore((s) => s.skin);
+  const balances = useApi<BalancesDto>(`/balances?month=${month}`);
 
   const r = report.data;
   const mine = r?.members.find((m) => m.memberId === meId) ?? { share: 0, paid: 0, rent: 0 };
@@ -64,7 +68,8 @@ export default function DashboardPage() {
       </div>
 
       {r && (
-        <section className="hero" aria-label="This month at a glance">
+        <section className={`hero${skin === 'doomsday' ? ' hero-core' : ''}`} aria-label="This month at a glance">
+          <div className="hero-main">
           <div className="hero-label">Household spending · {formatMonth(month)}</div>
           <div className="hero-value">{formatRupees(r.total)}</div>
           <div className="hero-sub">{r.expenseCount} confirmed expense{r.expenseCount === 1 ? '' : 's'} · {pct(r.collected, r.total)}% collected</div>
@@ -73,6 +78,8 @@ export default function DashboardPage() {
             <div><div className="hero-label">Paid</div><div className="hero-value">{formatRupees(mine.paid)}</div></div>
             <div><div className="hero-label">Outstanding</div><div className="hero-value">{formatRupees(mine.share - mine.paid)}</div></div>
           </div>
+          </div>
+          {skin === 'doomsday' && balances.data && members.data && <CoreHero balances={balances.data} members={members.data} meId={meId} />}
         </section>
       )}
 

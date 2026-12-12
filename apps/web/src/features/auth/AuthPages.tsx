@@ -5,10 +5,14 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { FormField } from '../../components/Inputs';
 import { api, errorMessage } from '../../services/api';
 import { deviceName, storedDeviceId, useAuth } from '../../store/authStore';
+import { LedgerCore } from '../../components/core/LedgerCore';
+import { useThemeStore } from '../../theme/themeStore';
 
 function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const skin = useThemeStore((s) => s.skin);
   return (
     <div className="auth-wrap">
+      {skin === 'doomsday' && <LedgerCore members={[]} flows={[]} className="auth-core" />}
       <div className="card auth-card">
         <div className="brand">
           <BrandMark />

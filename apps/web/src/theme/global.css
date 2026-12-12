@@ -494,3 +494,59 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .auth-core > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .auth-wrap .auth-card { position: relative; z-index: 1; }
 [data-skin='doomsday'] .auth-card { background: color-mix(in srgb, var(--c-surface) 72%, transparent); backdrop-filter: blur(16px) saturate(140%); }
+
+/* ---------- Phase 4: screens ---------- */
+.flow-line { flex: none; color: var(--c-muted); }
+.flow-line line { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.flow-line path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-skin='doomsday'] .flow-line { color: var(--c-energy); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-energy) 60%, transparent)); }
+@media (prefers-reduced-motion: no-preference) { [data-skin='doomsday'] .flow-line line { animation: flow 900ms linear infinite; } }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+
+/* Lists as instrument rows: hairlines, a gold edge on hover, amounts in mono. */
+[data-skin='doomsday'] .list-row { border-bottom-color: var(--c-border); transition: background var(--dur-shift) var(--ease-reveal), box-shadow var(--dur-shift) var(--ease-reveal); }
+[data-skin='doomsday'] .list-row:hover, [data-skin='doomsday'] li:hover > .list-row { background: color-mix(in srgb, var(--c-surface-2) 70%, transparent); box-shadow: inset 2px 0 0 var(--c-accent); }
+[data-skin='doomsday'] .row-title { font-weight: 600; letter-spacing: .005em; }
+[data-skin='doomsday'] .fw-500.num, [data-skin='doomsday'] .fw-600.num, [data-skin='doomsday'] .row-end .num { font-family: var(--font-mono); }
+[data-skin='doomsday'] .badge { border-radius: 3px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: 10px; padding: 2px 6px; }
+[data-skin='doomsday'] .card-head { border-bottom-color: var(--c-border); }
+[data-skin='doomsday'] .segmented { border-radius: var(--r-sm); }
+[data-skin='doomsday'] .segmented button[aria-checked='true'] { background: var(--c-primary-soft); color: var(--c-text); box-shadow: inset 0 -2px 0 var(--c-primary); }
+
+/* Tables and reports: steel gridlines, mono figures, a crosshair row highlight. */
+[data-skin='doomsday'] .data-table th { font-family: var(--font-mono); letter-spacing: .1em; font-size: 10px; color: var(--c-subtle); }
+[data-skin='doomsday'] .data-table tbody tr { transition: background var(--dur-shift) var(--ease-reveal); }
+[data-skin='doomsday'] .data-table tbody tr:hover { background: color-mix(in srgb, var(--c-energy) 7%, transparent); }
+[data-skin='doomsday'] .data-table tfoot td { font-family: var(--font-mono); color: var(--c-accent); border-top: 1px solid var(--c-border-strong); }
+[data-skin='doomsday'] .bar { box-shadow: inset 0 2px 0 color-mix(in srgb, #fff 35%, transparent); }
+[data-skin='doomsday'] .bar-stack { border-radius: 2px 2px 0 0; overflow: hidden; }
+
+/* Dialogs: a glass chamber; on phones, a bottom sheet. Saving plays a short lock-in on the toast. */
+[data-skin='doomsday'] .overlay { background: var(--c-overlay); backdrop-filter: blur(4px); }
+[data-skin='doomsday'] .dialog { background: color-mix(in srgb, var(--c-surface) 92%, transparent); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--c-border-strong); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--edge-light), var(--shadow-2); }
+[data-skin='doomsday'] .dialog-title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .06em; font-size: var(--fs-xl); font-weight: 700; }
+[data-skin='doomsday'] .preview { border-color: var(--c-border-strong); }
+[data-skin='doomsday'] .preview-foot { font-family: var(--font-mono); }
+@media (max-width: 640px) {
+  [data-skin='doomsday'] .dialog { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; padding-top: calc(var(--sp-5) + 8px); }
+  [data-skin='doomsday'] .dialog::before { content: ''; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--c-border-strong); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin='doomsday'] .dialog { animation: chamber var(--dur-reveal) var(--ease-reveal) both; }
+  [data-skin='doomsday'] .toast-success { animation: lock-in 600ms cubic-bezier(.34,1.56,.64,1) both; }
+}
+@keyframes chamber { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } }
+@media (max-width: 640px) { @keyframes chamber { from { opacity: 0; transform: translateY(24px); } } }
+@keyframes lock-in { 0% { opacity: 0; transform: scale(.92); box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-success) 60%, transparent); } 60% { opacity: 1; transform: scale(1.02); } 100% { transform: scale(1); box-shadow: 0 0 0 8px transparent, var(--shadow-2); } }
+[data-skin='doomsday'] .toast { border-radius: var(--r-sm); border-color: var(--c-border-strong); background: color-mix(in srgb, var(--c-surface) 94%, transparent); backdrop-filter: blur(12px); }
+[data-skin='doomsday'] .toast-success { box-shadow: inset 2px 0 0 var(--c-success), var(--shadow-2); }
+[data-skin='doomsday'] .toast-error { box-shadow: inset 2px 0 0 var(--c-error), var(--shadow-2); }
+
+/* Settings: bigger look swatches that preview each look. */
+.skin-option { position: relative; overflow: hidden; }
+[data-skin='doomsday'] .skin-option[aria-checked='true'] { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-soft), inset 0 1px 0 var(--edge-light); }
+[data-skin='doomsday'] .skin-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .06em; font-size: var(--fs-md); }
+/* Settle-up rows: names shrink with an ellipsis instead of running under the amount. */
+.list-row.wrap > .row { min-width: 0; }
+.list-row.wrap > .row .row-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-row.wrap > .num { flex: none; white-space: nowrap; }

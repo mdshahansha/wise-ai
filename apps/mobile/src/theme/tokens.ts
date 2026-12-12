@@ -32,9 +32,9 @@ const doomsday = {
   },
   light: {
     bg: '#EEEFEA', bgSecondary: '#FFFFFF', surface: '#FFFFFF',
-    primary: '#146C43', accent: '#8A6412', highlight: '#1D5FD1', onPrimary: '#FFFFFF',
-    text: '#0D1410', textSecondary: '#4F5C55', textMuted: '#66736B',
-    success: '#15803D', warning: '#C2410C', error: '#B91C1C', divider: '#CDD3CB',
+    primary: '#146C43', accent: '#765610', highlight: '#1D5FD1', onPrimary: '#FFFFFF',
+    text: '#0D1410', textSecondary: '#4F5C55', textMuted: '#5A665F',
+    success: '#136B34', warning: '#A8380B', error: '#B91C1C', divider: '#CDD3CB',
   },
 } as const;
 

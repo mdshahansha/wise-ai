@@ -25,7 +25,7 @@ export function ThemeSwitcher() {
 const SKINS: { value: Skin; label: string; hint: string }[] = [
   { value: 'grandline', label: 'Grand Line', hint: 'Straw-hat red and sun gold' },
   { value: 'supernova', label: 'Supernova', hint: 'Violet and cyan on deep space' },
-  { value: 'doomsday', label: 'Doomsday', hint: 'Emerald cloak, iron and gold' },
+  { value: 'doomsday', label: 'Doomsday', hint: 'Command deck: obsidian, electric blue, cyan' },
 ];
 
 /** Pick the app's look. Light/dark/system still applies inside each look. */

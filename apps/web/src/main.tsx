@@ -4,13 +4,18 @@ import { RouterProvider } from 'react-router-dom';
 import { router } from './app/router';
 import { startSyncEngine } from './services/syncEngine';
 import { watchSystemTheme } from './theme/themeStore';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
 import './theme/global.css';
+import { Environment } from './components/Environment';
 
 watchSystemTheme();
 startSyncEngine();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <Environment />
     <RouterProvider router={router} />
   </StrictMode>,
 );

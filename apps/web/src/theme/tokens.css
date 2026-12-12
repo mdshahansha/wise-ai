@@ -1,6 +1,6 @@
 /* FlatMate design tokens. All colours flow from here; components never hardcode colours. */
 :root {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 24px; --fs-3xl: 30px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
   --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-full: 999px;
@@ -90,40 +90,51 @@
   --chart-1: #a78bfa; --chart-2: #67e8f9; --chart-3: #f0abfc; --chart-4: #fbbf24; --chart-5: #34d399; --chart-6: #fb7185;
 }
 
-/* ---------- Doomsday look: emerald cloak, gunmetal iron and gold trim. ---------- */
+/* ---------- Doomsday look: command deck. Obsidian and graphite, lit by electric blue and cyan.
+   Amber and red are kept for due-soon and overdue only. See docs/design/CINEMATIC_DIRECTION.md. ---------- */
+[data-skin='doomsday'] {
+  --font-display: 'Space Grotesk Variable', var(--font-sans);
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px;
+  /* Motion vocabulary, shared with mobile. */
+  --ease-reveal: cubic-bezier(.16,1,.3,1);
+  --dur-reveal: 420ms; --dur-shift: 220ms; --stagger: 40ms;
+}
 [data-skin='doomsday'][data-theme='light'] {
-  --c-primary: #146c43; --c-primary-hover: #0f5132; --c-primary-soft: #e3f2ea; --c-on-primary: #fff;
-  --c-accent: #8a6a12; --c-accent-soft: #f7efd9; --c-sea: #4b5563; --c-highlight: #b8892b;
-  --c-bg: #f3f5f3; --c-surface: #ffffff; --c-surface-2: #eceff0; --c-border: #dde2df; --c-border-strong: #b9c1bc;
-  --c-text: #121815; --c-muted: #56605a; --c-subtle: #7d8781;
-  --c-success: #15803d; --c-success-soft: #e8f7ee;
-  --c-warning: #a35d06; --c-warning-soft: #fdf3dc;
+  --c-primary: #1d4ed8; --c-primary-hover: #1e40af; --c-primary-soft: #e3ebfd; --c-on-primary: #fff;
+  --c-accent: #0e7490; --c-accent-soft: #e0f4f8; --c-sea: #0e7490; --c-highlight: #0e7490;
+  --c-bg: #eef1f5; --c-surface: #ffffff; --c-surface-2: #e4e9f0; --c-border: #d6dde7; --c-border-strong: #c9d2de;
+  --c-text: #0b1220; --c-muted: #4f5b6b; --c-subtle: #6b7789;
+  --c-success: #047857; --c-success-soft: #e3f7ef;
+  --c-warning: #b45309; --c-warning-soft: #fdf1df;
   --c-error: #b91c1c; --c-error-soft: #fdecec;
-  --c-info: #4b5563; --c-info-soft: #eef0f2;
-  --shadow-1: 0 1px 2px rgb(10 20 15 / .06);
-  --shadow-2: 0 12px 30px rgb(10 20 15 / .14), 0 1px 2px rgb(10 20 15 / .08);
-  --c-overlay: rgb(8 12 10 / .42);
-  --wallpaper: radial-gradient(900px 420px at 85% -10%, rgb(20 108 67 / .10), transparent 70%), linear-gradient(180deg, #f3f5f3, #e9ecea);
-  --glass: color-mix(in srgb, var(--c-surface) 88%, transparent);
-  --hero: linear-gradient(135deg, #0b2a1c 0%, #146c43 55%, #6b7470 120%, #b8892b 150%);
-  --on-hero: #f6f8f6; --on-hero-muted: rgb(246 248 246 / .75);
-  --chart-1: #146c43; --chart-2: #4b5563; --chart-3: #b8892b; --chart-4: #0e7490; --chart-5: #7c2d12; --chart-6: #6b21a8;
+  --c-info: #1d4ed8; --c-info-soft: #e3ebfd;
+  --shadow-1: 0 1px 2px rgb(11 18 32 / .06);
+  --shadow-2: 0 14px 34px rgb(11 18 32 / .14), 0 1px 2px rgb(11 18 32 / .08);
+  --c-overlay: rgb(5 7 11 / .45);
+  --wallpaper: radial-gradient(1100px 520px at 50% -12%, rgb(29 78 216 / .10), transparent 70%);
+  --glass: color-mix(in srgb, var(--c-surface) 86%, transparent);
+  --edge-light: rgb(255 255 255 / .9);
+  --hero: linear-gradient(160deg, #05070b 0%, #0e1a33 55%, #123a6b 120%);
+  --on-hero: #e6ecf3; --on-hero-muted: rgb(230 236 243 / .72);
+  --chart-1: #1d4ed8; --chart-2: #0e7490; --chart-3: #b45309; --chart-4: #047857; --chart-5: #6d28d9; --chart-6: #b91c1c;
 }
 [data-skin='doomsday'][data-theme='dark'] {
-  --c-primary: #2fbf71; --c-primary-hover: #4fd68b; --c-primary-soft: #0f2a1d; --c-on-primary: #04140b;
-  --c-accent: #d4af37; --c-accent-soft: #2d250c; --c-sea: #a8b3ad; --c-highlight: #d4af37;
-  --c-bg: #080c0a; --c-surface: #111814; --c-surface-2: #18221c; --c-border: #25332b; --c-border-strong: #3a4a41;
-  --c-text: #e8ede9; --c-muted: #9aa69f; --c-subtle: #77837c;
-  --c-success: #4ade80; --c-success-soft: #0d2a1c;
-  --c-warning: #d4af37; --c-warning-soft: #2d250c;
-  --c-error: #f87171; --c-error-soft: #321416;
-  --c-info: #a8b3ad; --c-info-soft: #1a221e;
+  --c-primary: #3b82f6; --c-primary-hover: #60a5fa; --c-primary-soft: #0f1d3a; --c-on-primary: #fff;
+  --c-accent: #22d3ee; --c-accent-soft: #0a2530; --c-sea: #22d3ee; --c-highlight: #22d3ee;
+  --c-bg: #05070b; --c-surface: #0e131b; --c-surface-2: #121b2a; --c-border: #1a2536; --c-border-strong: #223047;
+  --c-text: #e6ecf3; --c-muted: #8a98ab; --c-subtle: #6c7a8e;
+  --c-success: #34d399; --c-success-soft: #0b2a22;
+  --c-warning: #f59e0b; --c-warning-soft: #2e2108;
+  --c-error: #ef4444; --c-error-soft: #321214;
+  --c-info: #22d3ee; --c-info-soft: #0a2530;
   --shadow-1: none;
-  --shadow-2: 0 16px 40px rgb(0 0 0 / .6);
-  --c-overlay: rgb(2 4 3 / .68);
-  --wallpaper: radial-gradient(900px 460px at 85% -10%, rgb(47 191 113 / .12), transparent 70%), radial-gradient(700px 380px at -10% 0%, rgb(212 175 55 / .06), transparent 70%);
-  --glass: color-mix(in srgb, var(--c-surface) 84%, transparent);
-  --hero: linear-gradient(135deg, #06140d 0%, #0f5132 55%, #2b332f 120%);
-  --on-hero: #e8ede9; --on-hero-muted: rgb(232 237 233 / .72);
-  --chart-1: #2fbf71; --chart-2: #a8b3ad; --chart-3: #d4af37; --chart-4: #67e8f9; --chart-5: #f87171; --chart-6: #c084fc;
+  --shadow-2: 0 20px 48px rgb(0 0 0 / .65);
+  --c-overlay: rgb(2 3 6 / .72);
+  --wallpaper: radial-gradient(1100px 560px at 50% -14%, rgb(59 130 246 / .16), transparent 70%), radial-gradient(800px 420px at 50% 120%, rgb(34 211 238 / .05), transparent 70%);
+  --glass: color-mix(in srgb, var(--c-surface) 80%, transparent);
+  --edge-light: rgb(230 236 243 / .07);
+  --hero: linear-gradient(160deg, #05070b 0%, #0b1530 55%, #0f2c55 120%);
+  --on-hero: #e6ecf3; --on-hero-muted: rgb(230 236 243 / .68);
+  --chart-1: #3b82f6; --chart-2: #22d3ee; --chart-3: #f59e0b; --chart-4: #34d399; --chart-5: #a78bfa; --chart-6: #ef4444;
 }

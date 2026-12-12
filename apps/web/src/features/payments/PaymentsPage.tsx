@@ -1,6 +1,6 @@
 import { formatRupees } from '@flatmate/financial-engine';
 import { PAYMENT_METHODS, type BalancesDto, type MemberDto, type PaymentDto, type PaymentMethod } from '@flatmate/shared';
-import { ArrowRight, Check, CreditCard, HandCoins, Plus, Undo2, X } from 'lucide-react';
+import { Check, CreditCard, HandCoins, Plus, Undo2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ReusableModal } from '../../components/Dialogs';
 import { FormField } from '../../components/Inputs';
@@ -8,6 +8,7 @@ import { MemberAvatar } from '../../components/MemberAvatar';
 import { MoneyInput, toPaise } from '../../components/MoneyInput';
 import { MonthlySelector } from '../../components/MonthlySelector';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
+import { FlowLine } from '../../components/FlowLine';
 import { useApi } from '../../hooks/useApi';
 import { useMembers } from '../../hooks/useReference';
 import { api, errorMessage } from '../../services/api';
@@ -93,7 +94,7 @@ export default function PaymentsPage() {
                   return (
                     <li className="list-row wrap" key={`${s.fromMemberId}-${s.toMemberId}`}>
                       <span className="row" style={{ flex: 1, minWidth: 0 }}>
-                        <MemberAvatar name={nameOf(s.fromMemberId)} size={26} /><ArrowRight size={14} className="muted" /><MemberAvatar name={nameOf(s.toMemberId)} size={26} />
+                        <MemberAvatar name={nameOf(s.fromMemberId)} size={26} /><FlowLine /><MemberAvatar name={nameOf(s.toMemberId)} size={26} />
                         <span className="row-sub" style={{ marginLeft: 4 }}>{nameOf(s.fromMemberId).split(' ')[0]} → {nameOf(s.toMemberId).split(' ')[0]}</span>
                       </span>
                       <span className="num fw-600">{formatRupees(s.amount)}</span>

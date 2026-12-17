@@ -581,3 +581,27 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .champ-pay { justify-self: start; }
 .champ-reset { margin: 0 var(--sp-5) var(--sp-4); }
 @media (prefers-reduced-motion: reduce) { .champ-bar i { transition: none; } }
+
+/* ---------- Responsiveness pass: every width from 320 px up ---------- */
+/* Grid and flex children may shrink below their content, so long text never widens a page. */
+.grid > *, .stack > *, .row > * { min-width: 0; }
+.row-title-wrap { white-space: normal; overflow-wrap: anywhere; }
+.page-title, .card-title { overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .hero-core { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 380px) {
+  .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid > :last-child { grid-column: 1 / -1; }
+  .hero-value { font-size: var(--fs-2xl); overflow-wrap: anywhere; }
+  .champ-roster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--sp-3); }
+  .champ-focus { max-width: calc(100% - 28px); }
+}
+/* Page actions (month picker + main button) wrap onto two lines on very narrow phones. */
+@media (max-width: 400px) { .page-head > .row, .page-head .row.wrap { flex-wrap: wrap; } }
+/* Phones held sideways: short screens get a slimmer header and tab bar, side-by-side tab icons and a shorter 3D stage. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --mobile-nav-h: 48px; --header-h: 48px; }
+  .mobile-nav a, .mobile-nav button { flex-direction: row; gap: 6px; min-height: 40px; }
+  .mobile-nav .fab span { width: 34px; height: 34px; }
+  .champ-stage { height: max(220px, 72vh); }
+  .ledger-core.core-stage { max-height: 72vh; }
+}

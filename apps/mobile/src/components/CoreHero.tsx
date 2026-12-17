@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from '../localization';
 import { useTheme } from '../theme/ThemeProvider';
 import { radius, spacing, touchTarget } from '../theme/tokens';
@@ -17,6 +17,8 @@ export function CoreHero({ balances, nameOf, meId }: { balances: BalancesDto; na
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [selected, setSelected] = useState<string | null>(null);
+  // Fit the core on the narrowest phones (screen padding + panel padding on each side).
+  const coreSize = Math.min(300, useWindowDimensions().width - 72);
   const members = useMemo(() => balances.members.map((b) => ({ id: b.memberId, name: nameOf(b.memberId), net: b.net })), [balances, nameOf]);
   const flows = useMemo(() => balances.settlements.map((s) => ({ from: s.fromMemberId, to: s.toMemberId, amount: s.amount })), [balances]);
   const pick = members.find((m) => m.id === selected);
@@ -29,7 +31,7 @@ export function CoreHero({ balances, nameOf, meId }: { balances: BalancesDto; na
         {flows.length === 0 ? t('core.settled') : t('core.open', { count: flows.length })}
       </AppText>
       <View style={styles.center}>
-        <LedgerCore members={members} flows={flows} selected={selected} onSelect={setSelected} size={300} assemble />
+        <LedgerCore members={members} flows={flows} selected={selected} onSelect={setSelected} size={coreSize} assemble />
       </View>
       <View style={styles.chips}>
         {members.map((m) => (

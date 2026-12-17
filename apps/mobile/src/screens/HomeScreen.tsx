@@ -12,7 +12,7 @@ import { useMembers } from '../hooks/useReference';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
-import { radius, spacing } from '../theme/tokens';
+import { layout, radius, spacing } from '../theme/tokens';
 import type { BalancesDto, MonthlyReportDto } from '../types/api';
 import { CoreHero } from '../components/CoreHero';
 import { ChampionArena } from '../components/ChampionArena';
@@ -102,7 +102,7 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.lg },
+  content: { padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs },
   heroDoom: { borderWidth: 1, borderRadius: radius.md, borderTopColor: '#E0A93F55' },
   micro: { textTransform: 'uppercase', letterSpacing: 1.4, fontSize: 11 },

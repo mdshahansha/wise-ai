@@ -70,3 +70,6 @@ export const motion = {
   /** Used instead of every transition when the OS asks for reduced motion. */
   reducedFade: 120,
 } as const;
+
+/** Readable column on tablets and large phones: content stays centred and never wider than this. */
+export const layout = { maxContentWidth: 720, compactWidth: 360 } as const;

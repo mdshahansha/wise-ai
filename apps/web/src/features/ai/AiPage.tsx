@@ -189,7 +189,7 @@ function Insights({ data }: { data: InsightsDto }) {
         {data.insights.length === 0 ? <p className="card-pad muted pad-list">Nothing unusual. Insights appear once a few months of bills are recorded.</p> : (
           <ul className="list">
             {data.insights.map((i, n) => (
-              <li className="list-row" key={n}><span className="summary-icon">{icon(i.kind)}</span><div className="row-main"><div className="row-title fw-400">{i.message}</div></div></li>
+              <li className="list-row" key={n}><span className="summary-icon">{icon(i.kind)}</span><div className="row-main"><div className="row-title row-title-wrap fw-400">{i.message}</div></div></li>
             ))}
           </ul>
         )}

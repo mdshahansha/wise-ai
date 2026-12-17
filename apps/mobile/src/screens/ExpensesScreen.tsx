@@ -13,7 +13,7 @@ import { useCategories, useMembers } from '../hooks/useReference';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
 import { useTheme } from '../theme/ThemeProvider';
-import { spacing } from '../theme/tokens';
+import { spacing, layout } from '../theme/tokens';
 import type { ExpenseDto, ExpenseSource } from '../types/api';
 import { currentYearMonth } from '../utils/date';
 import { formatRupees } from '../utils/money';
@@ -73,5 +73,5 @@ export function ExpensesScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   head: { padding: spacing.lg, gap: spacing.md },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
 });

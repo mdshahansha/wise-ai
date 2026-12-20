@@ -62,6 +62,12 @@ export function splitRoomRent(rent: Paise, daysInPeriod: number, occupants: read
   return { shares, unallocated: paise(rent - billable) };
 }
 
+/** The month after YYYY-MM. Rent and Rentomojo are paid in advance, so a month's bill covers the next month. */
+export function nextMonth(ym: string): string {
+  const [y, m] = ym.split('-').map(Number) as [number, number];
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+}
+
 /** Days in YYYY-MM. */
 export function daysInMonth(ym: string): number {
   const [y, m] = ym.split('-').map(Number) as [number, number];

@@ -140,6 +140,7 @@
   "rm": {
     "title": "Rentomojo",
     "monthBill": "Monthly bill",
+    "covers": "Paid in advance: covers {{month}}.",
     "days": "{{days}} days",
     "noBill": "No bill for this month yet.",
     "generate": "Build draft bill",

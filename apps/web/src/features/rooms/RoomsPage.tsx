@@ -14,7 +14,7 @@ import { api, errorMessage } from '../../services/api';
 import { useIsAdmin } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { formatDate, todayIso } from '../../utils/date';
-import { currentYearMonth } from '../../utils/month';
+import { currentYearMonth, formatMonth, shiftMonth } from '../../utils/month';
 
 const isCurrent = (a: AssignmentDto, today: string) => a.startDate <= today && (a.endDate === null || a.endDate >= today);
 
@@ -207,13 +207,15 @@ function AssignDialog({ room, members, onClose, onDone }: { room: RoomDto; membe
 
 function MonthlyRentPanel({ members, isAdmin }: { members: MemberDto[]; isAdmin: boolean }) {
   const [ym, setYm] = useState(currentYearMonth());
+  // Rent is paid in advance: this month's bill covers the next month.
+  const coversName = formatMonth(shiftMonth(ym, 1));
   const rent = useApi<{ memberId: string; roomName: string; amount: number; days: number }[]>(`/periods/${ym}/rent`);
   const [busy, setBusy] = useState(false);
   const generate = async () => {
     setBusy(true);
     try {
       const r = await api.post<RentGenerationDto>(`/periods/${ym}/generate-rent`);
-      if (r.created) toast.success(`Rent for ${ym} generated: ${formatRupees(r.expense?.total ?? 0)}`);
+      if (r.created) toast.success(`Rent for ${coversName} generated: ${formatRupees(r.expense?.total ?? 0)}`);
       else toast.success('Rent for this month was already generated');
       for (const w of r.warnings) toast.error(w);
       rent.reload();
@@ -224,15 +226,15 @@ function MonthlyRentPanel({ members, isAdmin }: { members: MemberDto[]; isAdmin:
   return (
     <section className="card">
       <div className="card-head wrap">
-        <h3 className="card-title">Monthly rent</h3>
+        <div><h3 className="card-title">Monthly rent</h3><p className="row-sub">Paid in advance: {formatMonth(ym)} includes rent for {coversName}.</p></div>
         <div className="row"><MonthlySelector value={ym} onChange={setYm} /></div>
       </div>
       {rent.loading && !rent.data ? <div className="card-pad"><LoadingSkeleton rows={3} /></div>
         : rent.error ? <ErrorState description={rent.error} onRetry={rent.reload} />
         : !rent.data?.length ? (
-          <EmptyState icon={CalendarClock} title="Rent not generated for this month"
-            description="Generating locks each member’s rent for the month, so later room or price changes never alter it."
-            action={isAdmin ? <button className="btn btn-primary" disabled={busy} onClick={() => void generate()}><Sparkles size={16} />Generate rent</button> : undefined} />
+          <EmptyState icon={CalendarClock} title={`Rent for ${coversName} not generated yet`}
+            description="Uses that month’s rooms and prices, then locks them, so later changes never alter it."
+            action={isAdmin ? <button className="btn btn-primary" disabled={busy} onClick={() => void generate()}><Sparkles size={16} />Generate {coversName} rent</button> : undefined} />
         ) : (
           <table className="table">
             <thead><tr><th>Member</th><th>Room</th><th className="right">Days</th><th className="right">Rent</th></tr></thead>

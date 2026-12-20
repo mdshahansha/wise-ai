@@ -51,20 +51,33 @@ describe('Rentomojo inventory', () => {
 
   it('[rule 2][rule 3] returned items stay in history; price changes never alter confirmed months', async () => {
     const { admin, sofa } = await ctx();
-    const nov = (await admin.send('POST', '/api/v1/rentomojo/months/2026-11/generate')).json();
-    await admin.send('POST', '/api/v1/rentomojo/months/2026-11/confirm', { version: nov.expense.version, payerMemberId: admin.memberId });
+    const nov = (await admin.send('POST', '/api/v1/rentomojo/months/2026-10/generate')).json();
+    await admin.send('POST', '/api/v1/rentomojo/months/2026-10/confirm', { version: nov.expense.version, payerMemberId: admin.memberId });
     expect((await admin.send('POST', `/api/v1/rentomojo/items/${sofa.id}/price`, { monthlyRent: 99900, effectiveFrom: '2026-11-15' })).statusCode).toBe(409);
     expect((await admin.send('POST', `/api/v1/rentomojo/items/${sofa.id}/price`, { monthlyRent: 55000, effectiveFrom: '2026-12-01' })).statusCode).toBe(201);
     const ret = await admin.send('POST', `/api/v1/rentomojo/items/${sofa.id}/return`, { version: 1, endDate: '2026-11-30' });
     expect(ret.json().endDate).toBe('2026-11-30');
-    const novAfter = (await admin.get('/api/v1/rentomojo/months/2026-11')).json();
+    const novAfter = (await admin.get('/api/v1/rentomojo/months/2026-10')).json();
     expect(novAfter.expense.total).toBe(250000);
     expect(novAfter.lines.find((l: { itemName: string }) => l.itemName === 'Sofa').amount).toBe(50000);
-    const dec = (await admin.send('POST', '/api/v1/rentomojo/months/2026-12/generate')).json();
+    const dec = (await admin.send('POST', '/api/v1/rentomojo/months/2026-11/generate')).json();
     expect(dec.lines.find((l: { itemName: string }) => l.itemName === 'Sofa')).toBeUndefined();
     expect(dec.expense.total).toBe(200000);
     const items = (await admin.get('/api/v1/rentomojo/items')).json();
     expect(items.find((i: { id: string }) => i.id === sofa.id).priceHistory).toHaveLength(2);
+  });
+
+  it('[advance] December holds the January bill, due in January unless another date is given', async () => {
+    const { admin, add, sofa } = await ctx();
+    await add('Chair', 10000, '2027-01-10');
+    await admin.send('POST', `/api/v1/rentomojo/items/${sofa.id}/price`, { monthlyRent: 55000, effectiveFrom: '2027-01-01' });
+    const d = (await admin.send('POST', '/api/v1/rentomojo/months/2026-12/generate')).json();
+    expect(d.expense).toMatchObject({ title: 'Rentomojo for January 2027', periodYm: '2026-12', expenseDate: '2026-12-01', billingFrom: '2027-01-01', billingTo: '2027-01-31', dueDate: '2027-01-05', total: 265000 });
+    const c = (await admin.send('POST', '/api/v1/rentomojo/months/2026-12/confirm', { version: d.expense.version, payerMemberId: admin.memberId })).json();
+    expect(c.expense.dueDate).toBe('2027-01-05');
+    const price = (effectiveFrom: string) => admin.send('POST', `/api/v1/rentomojo/items/${sofa.id}/price`, { monthlyRent: 60000, effectiveFrom });
+    expect((await price('2027-01-15')).statusCode).toBe(409);
+    expect((await price('2027-02-01')).statusCode).toBe(201);
   });
 
   it('item with responsible members charges only them', async () => {

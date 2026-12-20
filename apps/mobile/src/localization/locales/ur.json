@@ -140,6 +140,7 @@
   "rm": {
     "title": "Rentomojo",
     "monthBill": "ماہانہ بل",
+    "covers": "پیشگی ادائیگی: {{month}} کے لیے۔",
     "days": "{{days}} دن",
     "noBill": "اس مہینے کا بل ابھی نہیں بنا۔",
     "generate": "مسودہ بل بنائیں",

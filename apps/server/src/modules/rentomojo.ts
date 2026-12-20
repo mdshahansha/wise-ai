@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { allocateEqually, daysInMonth, overlapDays, paise, sum } from '@flatmate/financial-engine';
+import { allocateEqually, daysInMonth, nextMonth, overlapDays, paise, sum } from '@flatmate/financial-engine';
 import {
   confirmRentomojoRequest, createRentomojoItemRequest, rentomojoPriceRequest, returnRentomojoItemRequest, updateRentomojoItemRequest, yearMonth,
   type RentomojoItemDto, type RentomojoMonthDto,
@@ -9,7 +9,8 @@ import { all, get, run, tx, type DB } from '../database/db';
 import { AppError } from '../errors';
 import { audit, notFound, recordChange, requireActor, requireAdmin, versionConflict, type Actor } from '../core/context';
 import { allocateOutstanding } from '../core/ledger';
-import { openPeriodId } from '../core/periods';
+import { formatMonthName } from '../ai/months';
+import { advanceDueDate, openPeriodId } from '../core/periods';
 import { newId, nowIso } from '../utils';
 import { activeMemberIds } from './members';
 import { expenseDto, writeAllocation } from './expenses';
@@ -79,6 +80,7 @@ function monthDto(db: DB, flatId: string, ym: string): RentomojoMonthDto {
 
 /**
  * Build or rebuild the DRAFT Rentomojo expense for a month from active items.
+ * Paid in advance like rent: the bill sits in month `ym` but covers the next month.
  * Price is the one effective on the later of the month start and the item start; frozen into charge lines.
  * A CONFIRMED month is never regenerated (idempotent).
  */
@@ -88,9 +90,10 @@ export function generateRentomojo(db: DB, actor: Actor, ym: string): RentomojoMo
     const existing = get<{ id: string; status: string }>(db, 'SELECT id, status FROM expenses WHERE generation_key = ?', key);
     if (existing?.status === 'CONFIRMED') return monthDto(db, actor.flatId, ym);
     const periodId = openPeriodId(db, actor.flatId, ym);
-    const days = daysInMonth(ym);
-    const first = `${ym}-01`;
-    const last = `${ym}-${String(days).padStart(2, '0')}`;
+    const covers = nextMonth(ym);
+    const days = daysInMonth(covers);
+    const first = `${covers}-01`;
+    const last = `${covers}-${String(days).padStart(2, '0')}`;
     const mode = billingMode(db);
     const everyone = activeMemberIds(db, actor.flatId);
     const items = all<ItemRow>(db, `SELECT * FROM rentomojo_items WHERE flat_id = ? AND start_date <= ? AND (end_date IS NULL OR end_date >= ?) ORDER BY name, id`,
@@ -102,7 +105,7 @@ export function generateRentomojo(db: DB, actor: Actor, ym: string): RentomojoMo
       const price = get<{ monthly_rent_paise: number }>(db, `SELECT monthly_rent_paise FROM rentomojo_price_history WHERE item_id = ? AND effective_from <= ?
           ORDER BY effective_from DESC LIMIT 1`, item.id, priceDate);
       if (!price) continue;
-      const d = overlapDays(ym, item.start_date, item.end_date);
+      const d = overlapDays(covers, item.start_date, item.end_date);
       const amount = mode === 'FULL_MONTH' || d === days ? price.monthly_rent_paise
         : Number((BigInt(price.monthly_rent_paise) * BigInt(d)) / BigInt(days));
       if (amount === 0) continue;
@@ -111,7 +114,7 @@ export function generateRentomojo(db: DB, actor: Actor, ym: string): RentomojoMo
       const who = responsible.length > 0 ? responsible : everyone;
       for (const [m, v] of allocateEqually(paise(amount), who)) perMember.set(m, (perMember.get(m) ?? 0) + v);
     }
-    if (lines.length === 0) throw new AppError('VALIDATION', `No active Rentomojo items with a price in ${ym}`, 400);
+    if (lines.length === 0) throw new AppError('VALIDATION', `No active Rentomojo items with a price in ${covers}`, 400);
     const total = sum(lines.map((l) => l.amount));
     const cat = get<{ id: string }>(db, "SELECT id FROM expense_categories WHERE flat_id = ? AND kind = 'RENTOMOJO' ORDER BY rowid LIMIT 1", actor.flatId);
     if (!cat) throw new AppError('VALIDATION', 'Rentomojo category is missing', 400);
@@ -124,13 +127,13 @@ export function generateRentomojo(db: DB, actor: Actor, ym: string): RentomojoMo
       id = newId();
       run(db, `INSERT INTO expenses (id, period_id, category_id, source, title, total_paise, expense_date, billing_from, billing_to, due_date,
                  allocation_method, allocation_input, status, generation_key, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        id, periodId, cat.id, 'RENTOMOJO', `Rentomojo — ${ym}`, total, first, first, last, null, 'WEIGHTED', JSON.stringify({ lines, mode }), 'DRAFT', key, actor.memberId, now, now);
+        id, periodId, cat.id, 'RENTOMOJO', `Rentomojo for ${formatMonthName(covers)}`, total, `${ym}-01`, first, last, advanceDueDate(db, covers), 'WEIGHTED', JSON.stringify({ lines, mode }), 'DRAFT', key, actor.memberId, now, now);
     }
     // Draft payer defaults to the admin; the real payer is chosen at confirmation.
     const shares = [...perMember].map(([memberId, amount]) => ({ memberId, amount: paise(amount) }));
     writeAllocation(db, id, total, shares, [{ memberId: actor.memberId, amount: total }]);
     for (const l of lines) run(db, 'INSERT INTO rentomojo_charge_lines (id, expense_id, item_id, days_charged, amount_paise) VALUES (?,?,?,?,?)', newId(), id, l.itemId, l.days, l.amount);
-    audit(db, actor, existing ? 'regenerate_rentomojo' : 'generate_rentomojo', 'expense', id, undefined, { ym, total, lines });
+    audit(db, actor, existing ? 'regenerate_rentomojo' : 'generate_rentomojo', 'expense', id, undefined, { ym, covers, total, lines });
     recordChange(db, 'expense', id, expenseDto(db, id).version);
     return monthDto(db, actor.flatId, ym);
   });
@@ -188,8 +191,8 @@ export function registerRentomojoRoutes(app: FastifyInstance, db: DB) {
       if (get(db, 'SELECT 1 AS x FROM rentomojo_price_history WHERE item_id = ? AND effective_from = ?', id, b.effectiveFrom)) {
         throw new AppError('DUPLICATE', 'A price change already exists for that date', 409);
       }
-      if (get(db, `SELECT 1 AS x FROM rentomojo_charge_lines l JOIN expenses e ON e.id = l.expense_id JOIN accounting_periods p ON p.id = e.period_id
-                    WHERE l.item_id = ? AND e.status = 'CONFIRMED' AND p.year_month >= ? LIMIT 1`, id, b.effectiveFrom.slice(0, 7))) {
+      if (get(db, `SELECT 1 AS x FROM rentomojo_charge_lines l JOIN expenses e ON e.id = l.expense_id
+                    WHERE l.item_id = ? AND e.status = 'CONFIRMED' AND substr(e.billing_from, 1, 7) >= ? LIMIT 1`, id, b.effectiveFrom.slice(0, 7))) {
         throw new AppError('CONFLICT', 'A confirmed Rentomojo month already used the old price. Choose a later date.', 409);
       }
       run(db, 'INSERT INTO rentomojo_price_history (id, item_id, monthly_rent_paise, effective_from, created_by, created_at) VALUES (?,?,?,?,?,?)', newId(), id, b.monthlyRent, b.effectiveFrom, actor.memberId, nowIso());
@@ -231,7 +234,7 @@ export function registerRentomojoRoutes(app: FastifyInstance, db: DB) {
     const { ym } = z.object({ ym: yearMonth }).parse(req.params);
     const b = confirmRentomojoRequest.parse(req.body);
     tx(db, () => {
-      const e = get<{ id: string; status: string; version: number; total_paise: number }>(db, 'SELECT id, status, version, total_paise FROM expenses WHERE generation_key = ?', keyFor(actor.flatId, ym));
+      const e = get<{ id: string; status: string; version: number; total_paise: number; due_date: string | null }>(db, 'SELECT id, status, version, total_paise, due_date FROM expenses WHERE generation_key = ?', keyFor(actor.flatId, ym));
       if (!e) throw new AppError('NOT_FOUND', 'Generate the month first', 404);
       if (e.status === 'CONFIRMED') throw new AppError('CONFLICT', 'This month is already confirmed', 409);
       if (e.version !== b.version) throw versionConflict('Rentomojo draft', e.version);
@@ -239,7 +242,7 @@ export function registerRentomojoRoutes(app: FastifyInstance, db: DB) {
       if (!payer || payer.flat_id !== actor.flatId) throw new AppError('VALIDATION', 'Unknown member', 400);
       run(db, 'DELETE FROM expense_payers WHERE expense_id = ?', e.id);
       run(db, 'INSERT INTO expense_payers (expense_id, member_id, paid_paise) VALUES (?,?,?)', e.id, b.payerMemberId, e.total_paise);
-      run(db, "UPDATE expenses SET status = 'CONFIRMED', due_date = ?, version = version + 1, updated_at = ? WHERE id = ?", b.dueDate ?? null, nowIso(), e.id);
+      run(db, "UPDATE expenses SET status = 'CONFIRMED', due_date = ?, version = version + 1, updated_at = ? WHERE id = ?", b.dueDate ?? e.due_date, nowIso(), e.id);
       for (const s of all<{ member_id: string }>(db, 'SELECT member_id FROM expense_shares WHERE expense_id = ?', e.id)) allocateOutstanding(db, s.member_id);
       audit(db, actor, 'confirm_rentomojo', 'expense', e.id, undefined, { ym, payer: b.payerMemberId });
       recordChange(db, 'expense', e.id, e.version + 1);

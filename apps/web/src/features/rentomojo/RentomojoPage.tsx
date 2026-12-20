@@ -16,7 +16,7 @@ import { api, errorMessage } from '../../services/api';
 import { useAuth, useIsAdmin } from '../../store/authStore';
 import { toast } from '../../store/toastStore';
 import { formatDate, todayIso } from '../../utils/date';
-import { currentYearMonth } from '../../utils/month';
+import { currentYearMonth, formatMonth, shiftMonth } from '../../utils/month';
 
 const ITEM_ICONS: CategoryIcon[] = ['sofa', 'armchair', 'bed-double', 'utensils', 'zap', 'wifi', 'house', 'receipt'];
 const CAT_LABEL: Record<(typeof RENTOMOJO_CATEGORIES)[number], string> = { FURNITURE: 'Furniture', APPLIANCE: 'Appliance', ELECTRONICS: 'Electronics', OTHER: 'Other' };
@@ -101,6 +101,8 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
   const me = useAuth((s) => s.me)!;
   const isAdmin = me.member.role === 'ADMIN';
   const [ym, setYm] = useState(currentYearMonth());
+  // Paid in advance: this month's bill covers the next month.
+  const coversName = formatMonth(shiftMonth(ym, 1));
   const month = useApi<RentomojoMonthDto>(`/rentomojo/months/${ym}`);
   const [payer, setPayer] = useState(me.member.id);
   const [due, setDue] = useState('');
@@ -121,14 +123,14 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
   return (
     <section className="card">
       <div className="card-head wrap">
-        <div className="row"><h3 className="card-title">Monthly bill</h3>{e && <span className={`badge ${e.status === 'CONFIRMED' ? 'badge-success' : 'badge-warning'}`}>{e.status === 'CONFIRMED' ? 'Confirmed' : 'Draft — review'}</span>}</div>
+        <div><div className="row"><h3 className="card-title">Monthly bill</h3>{e && <span className={`badge ${e.status === 'CONFIRMED' ? 'badge-success' : 'badge-warning'}`}>{e.status === 'CONFIRMED' ? 'Confirmed' : 'Draft — review'}</span>}</div><p className="row-sub">Paid in advance: {formatMonth(ym)} includes the bill for {coversName}.</p></div>
         <MonthlySelector value={ym} onChange={setYm} />
       </div>
       {month.loading && !month.data ? <div className="card-pad"><LoadingSkeleton rows={3} /></div>
         : month.error ? <ErrorState description={month.error} onRetry={month.reload} />
         : !e ? (
-          <EmptyState icon={Sparkles} title="No bill for this month yet" description="Build a draft from the active items, check it against your Rentomojo invoice, then confirm."
-            action={isAdmin ? <button className="btn btn-primary" disabled={busy} onClick={() => void generate()}><Sparkles size={16} />Build draft bill</button> : undefined} />
+          <EmptyState icon={Sparkles} title={`No bill for ${coversName} yet`} description="Build a draft from the items active that month, check it against your Rentomojo invoice, then confirm."
+            action={isAdmin ? <button className="btn btn-primary" disabled={busy} onClick={() => void generate()}><Sparkles size={16} />Build {coversName} bill</button> : undefined} />
         ) : (
           <>
             <table className="table">
@@ -147,7 +149,7 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
                 : isAdmin && (
                   <div className="form-row" style={{ alignItems: 'end' }}>
                     <FormField label="Who paid Rentomojo?">{(p) => <select {...p} className="input" value={payer} onChange={(ev) => setPayer(ev.target.value)}>{members.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}</select>}</FormField>
-                    <FormField label="Due date (optional)">{(p) => <input {...p} className="input" type="date" value={due} onChange={(ev) => setDue(ev.target.value)} />}</FormField>
+                    <FormField label="Due date (optional)" hint={e.dueDate ? `Leave empty for ${formatDate(e.dueDate)}` : undefined}>{(p) => <input {...p} className="input" type="date" value={due} onChange={(ev) => setDue(ev.target.value)} />}</FormField>
                     <button className="btn" disabled={busy} onClick={() => void generate()}><RefreshCw size={15} />Rebuild</button>
                     <button className="btn btn-primary" disabled={busy} onClick={() => void confirm()}><Check size={15} />Confirm bill</button>
                   </div>

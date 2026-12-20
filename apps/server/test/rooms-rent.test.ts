@@ -58,8 +58,8 @@ describe('rooms and rent', () => {
 
   it('[S4] historical rent unchanged after reassignment and rent change', async () => {
     const { admin, kabir, riya, master, shared, study, neha } = await flatWithRooms();
-    const nov = (await admin.send('POST', '/api/v1/periods/2026-11/generate-rent')).json();
-    const novBefore = JSON.stringify((await admin.get('/api/v1/periods/2026-11/rent')).json());
+    const nov = (await admin.send('POST', '/api/v1/periods/2026-10/generate-rent')).json();
+    const novBefore = JSON.stringify((await admin.get('/api/v1/periods/2026-10/rent')).json());
 
     // Kabir moves from Shared to Study on 1 Dec; Master rent rises from 1 Dec.
     const kabirAssign = (await admin.get('/api/v1/rooms')).json().find((r: { id: string }) => r.id === shared.id)
@@ -69,12 +69,12 @@ describe('rooms and rent', () => {
     expect((await admin.send('POST', `/api/v1/rooms/${master.id}/rent-schedules`, { monthlyRent: 650000, effectiveFrom: '2026-12-01' })).statusCode).toBe(201);
 
     // November is unchanged.
-    expect(JSON.stringify((await admin.get('/api/v1/periods/2026-11/rent')).json())).toBe(novBefore);
+    expect(JSON.stringify((await admin.get('/api/v1/periods/2026-10/rent')).json())).toBe(novBefore);
     const novExpense = (await admin.get(`/api/v1/expenses/${nov.expense.id}`)).json();
     expect(novExpense.shares).toEqual(nov.expense.shares);
 
     // Riya's fixed 3,000 no longer covers the 8,000 room alone: generation must refuse rather than guess.
-    const refused = await admin.send('POST', '/api/v1/periods/2026-12/generate-rent');
+    const refused = await admin.send('POST', '/api/v1/periods/2026-11/generate-rent');
     expect(refused.statusCode).toBe(400);
     expect(refused.json().error.message).toMatch(/Fixed shares total/);
     const riyaAssign = (await admin.get('/api/v1/rooms')).json().find((r: { id: string }) => r.id === shared.id)
@@ -83,7 +83,7 @@ describe('rooms and rent', () => {
     expect((await admin.send('POST', `/api/v1/rooms/${shared.id}/assignments`, { memberId: riya.memberId, startDate: '2026-12-01' })).statusCode).toBe(201);
 
     // December reflects the changes.
-    const dec = (await admin.send('POST', '/api/v1/periods/2026-12/generate-rent')).json();
+    const dec = (await admin.send('POST', '/api/v1/periods/2026-11/generate-rent')).json();
     const d = byMember(dec.expense.shares);
     expect(d[admin.memberId]).toBe(650000);
     expect(d[kabir.memberId]).toBe(200000); // shares Study (4,000) equally with Neha
@@ -94,7 +94,7 @@ describe('rooms and rent', () => {
 
   it('rent changes and assignments cannot be back-dated into generated months', async () => {
     const { admin, master, riya } = await flatWithRooms();
-    await admin.send('POST', '/api/v1/periods/2026-11/generate-rent');
+    await admin.send('POST', '/api/v1/periods/2026-10/generate-rent');
     expect((await admin.send('POST', `/api/v1/rooms/${master.id}/rent-schedules`, { monthlyRent: 1, effectiveFrom: '2026-11-15' })).statusCode).toBe(409);
     expect((await admin.send('POST', `/api/v1/rooms/${master.id}/assignments`, { memberId: riya.memberId, startDate: '2026-11-01' })).statusCode).toBe(409);
   });
@@ -131,5 +131,24 @@ describe('rooms and rent', () => {
     const { admin } = await flatWithRooms();
     await admin.send('POST', '/api/v1/periods/2026-10/close');
     expect((await admin.send('POST', '/api/v1/periods/2026-10/generate-rent')).statusCode).toBe(409);
+  });
+
+  it('[advance] December holds January rent, with January prices, people, days and due date', async () => {
+    const { admin, neha, master, study } = await flatWithRooms();
+    await admin.send('POST', `/api/v1/rooms/${master.id}/rent-schedules`, { monthlyRent: 700000, effectiveFrom: '2027-01-01' });
+    // Neha leaves Study on 10 January: charged 10 of 31 days.
+    const a = (await admin.get('/api/v1/rooms')).json().find((r: { id: string }) => r.id === study.id).assignments[0];
+    await admin.send('POST', `/api/v1/assignments/${a.id}/end`, { version: a.version, endDate: '2027-01-10' });
+    const { expense } = (await admin.send('POST', '/api/v1/periods/2026-12/generate-rent')).json();
+    expect(expense).toMatchObject({ title: 'Room rent for January 2027', periodYm: '2026-12', expenseDate: '2026-12-01', billingFrom: '2027-01-01', billingTo: '2027-01-31', dueDate: '2027-01-05' });
+    const m = byMember(expense.shares);
+    expect(m[admin.memberId]).toBe(700000);
+    expect(m[neha.memberId]).toBe(129032);
+    const rent = (await admin.get('/api/v1/periods/2026-12/rent')).json();
+    expect(rent.find((r: { memberId: string }) => r.memberId === neha.memberId).days).toBe(10);
+    // January is billed and locked; February is open.
+    const change = (effectiveFrom: string) => admin.send('POST', `/api/v1/rooms/${master.id}/rent-schedules`, { monthlyRent: 710000, effectiveFrom });
+    expect((await change('2027-01-15')).statusCode).toBe(409);
+    expect((await change('2027-02-01')).statusCode).toBe(201);
   });
 });

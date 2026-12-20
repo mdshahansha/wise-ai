@@ -1,9 +1,17 @@
+import { daysInMonth } from '@flatmate/financial-engine';
 import { get, run, type DB } from '../database/db';
 import { AppError } from '../errors';
 import { newId } from '../utils';
 
 export function yearMonthOf(date: string): string {
   return date.slice(0, 7);
+}
+
+/** Due date of an advance bill: the rent due day (default 5th) of the month it covers. */
+export function advanceDueDate(db: DB, covers: string): string {
+  const s = get<{ value: string }>(db, "SELECT value FROM app_settings WHERE key = 'rent_due_day'");
+  const day = Math.min(s ? Number(JSON.parse(s.value)) : 5, daysInMonth(covers));
+  return `${covers}-${String(day).padStart(2, '0')}`;
 }
 
 /** Get or create the accounting period for a month. Throws if it is closed. */

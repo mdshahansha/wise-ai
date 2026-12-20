@@ -103,8 +103,8 @@ export function registerRoomRoutes(app: FastifyInstance, db: DB) {
         throw new AppError('DUPLICATE', 'A rent change already exists for that date', 409);
       }
       const ym = body.effectiveFrom.slice(0, 7);
-      if (get(db, `SELECT 1 AS x FROM member_period_rent mpr JOIN accounting_periods p ON p.id = mpr.period_id
-                    WHERE mpr.room_id = ? AND p.year_month >= ? LIMIT 1`, id, ym)) {
+      if (get(db, `SELECT 1 AS x FROM member_period_rent mpr JOIN expenses e ON e.id = mpr.expense_id
+                    WHERE mpr.room_id = ? AND substr(e.billing_from, 1, 7) >= ? LIMIT 1`, id, ym)) {
         throw new AppError('CONFLICT', `Rent for ${ym} or later has already been generated. Choose a later effective date.`, 409);
       }
       run(db, 'INSERT INTO rent_schedules (id, room_id, monthly_rent_paise, effective_from, created_by, created_at) VALUES (?,?,?,?,?,?)',
@@ -129,8 +129,8 @@ export function registerRoomRoutes(app: FastifyInstance, db: DB) {
            AND start_date <= COALESCE(?, '9999-12-31') AND COALESCE(end_date, '9999-12-31') >= ?`,
         body.memberId, body.endDate, body.startDate);
       if (overlap) throw new AppError('CONFLICT', 'This member already has a room for part of that period. End the current assignment first.', 409);
-      if (get(db, `SELECT 1 AS x FROM member_period_rent mpr JOIN accounting_periods p ON p.id = mpr.period_id
-                    WHERE mpr.room_id = ? AND p.year_month >= ? LIMIT 1`, id, body.startDate.slice(0, 7))) {
+      if (get(db, `SELECT 1 AS x FROM member_period_rent mpr JOIN expenses e ON e.id = mpr.expense_id
+                    WHERE mpr.room_id = ? AND substr(e.billing_from, 1, 7) >= ? LIMIT 1`, id, body.startDate.slice(0, 7))) {
         throw new AppError('CONFLICT', 'Rent has already been generated for that month. Start the assignment in a later month.', 409);
       }
       const aid = newId();
@@ -155,9 +155,9 @@ export function registerRoomRoutes(app: FastifyInstance, db: DB) {
       if (a.version !== body.version) throw versionConflict('assignment', a.version);
       if (body.endDate < a.start_date) throw new AppError('VALIDATION', 'End date is before the start date', 400);
       // Ending must not shorten any month whose rent was already generated with this assignment.
-      const generated = all<{ year_month: string }>(db, `SELECT p.year_month FROM member_period_rent mpr
-                    JOIN accounting_periods p ON p.id = mpr.period_id WHERE mpr.source_assignment_id = ?`, id);
-      if (generated.some((g) => body.endDate < `${g.year_month}-${String(daysInMonth(g.year_month)).padStart(2, '0')}`)) {
+      const generated = all<{ covers: string }>(db, `SELECT substr(e.billing_from, 1, 7) AS covers FROM member_period_rent mpr
+                    JOIN expenses e ON e.id = mpr.expense_id WHERE mpr.source_assignment_id = ?`, id);
+      if (generated.some((g) => body.endDate < `${g.covers}-${String(daysInMonth(g.covers)).padStart(2, '0')}`)) {
         throw new AppError('CONFLICT', 'Rent was already generated for that month with this assignment. End it on or after the last day of that month.', 409);
       }
       run(db, 'UPDATE room_assignments SET end_date = ?, version = version + 1, updated_at = ? WHERE id = ?', body.endDate, nowIso(), id);

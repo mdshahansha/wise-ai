@@ -15,7 +15,7 @@ import { useMembers } from '../hooks/useReference';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
 import { RENTOMOJO_CATEGORIES, type RentomojoCategory, type RentomojoItemDto, type RentomojoMonthDto } from '../types/api';
-import { currentYearMonth, isIsoDate, todayIso } from '../utils/date';
+import { currentYearMonth, formatMonth, isIsoDate, shiftMonth, todayIso } from '../utils/date';
 import { formatRupees, parseRupees } from '../utils/money';
 
 /** Icon stored with each item; the host requires one from its fixed list. */
@@ -76,6 +76,7 @@ export function RentomojoScreen() {
       <Card>
         <AppText variant="heading">{t('rm.monthBill')}</AppText>
         <MonthSelector value={ym} onChange={setYm} max={thisMonth} />
+        <AppText tone="secondary">{t('rm.covers', { month: formatMonth(shiftMonth(ym, 1)) })}</AppText>
         {month.error && !month.data ? <ErrorState message={month.error} onRetry={month.reload} />
           : !month.data ? <Loading />
           : (

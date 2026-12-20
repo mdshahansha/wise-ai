@@ -89,7 +89,7 @@ export function expensesCsv(expenses: readonly ExpenseDto[], categories: readonl
     const share = new Map(e.shares.map((s) => [s.memberId, s]));
     return [
       e.expenseDate, e.periodYm, e.title, cat.get(e.categoryId) ?? 'Other', e.source, e.status, rupees(e.total),
-      e.payers.map((p) => `${nameOf.get(p.memberId) ?? 'Former member'} ${formatRupees(p.amount)}`).join('; '),
+      e.payers.map((p) => `${nameOf.get(p.memberId) ?? 'Former member'} ${formatRupees(p.amount)}`).join('; ') || 'Not paid yet',
       ...members.flatMap((m) => { const s = share.get(m.id); return s ? [rupees(s.amount), rupees(Math.min(s.paid, s.amount))] : ['', '']; }),
     ];
   });

@@ -60,7 +60,7 @@ export function ExpensesScreen() {
                 : t('expenses.yourShare', { amount: formatRupees(share.amount - share.paid) });
               return (
                 <Row testID={`expense-${e.id}`} title={e.title}
-                  subtitle={`${catName(e.categoryId)} · ${e.expenseDate} · ${t('expenses.paidBy', { names: payers })}${e.status === 'DRAFT' ? ` · ${t('expenses.draft')}` : ''}`}
+                  subtitle={`${catName(e.categoryId)} · ${e.expenseDate} · ${payers ? t('expenses.paidBy', { names: payers }) : t('expenses.notPaid')}${e.status === 'DRAFT' ? ` · ${t('expenses.draft')}` : ''}`}
                   value={formatRupees(e.total)} note={shareNote} />
               );
             }}

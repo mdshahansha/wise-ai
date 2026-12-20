@@ -80,7 +80,8 @@
     "settled": "مسدد",
     "yourShare": "عليك {{amount}}",
     "paidBy": "دفعها {{names}}",
-    "draft": "مسودة"
+    "draft": "مسودة",
+    "notPaid": "لم تُدفع بعد"
   },
   "add": {
     "title": "إضافة مصروف",
@@ -182,7 +183,8 @@
       "APPLIANCE": "جهاز منزلي",
       "ELECTRONICS": "إلكترونيات",
       "OTHER": "أخرى"
-    }
+    },
+    "adjustment": "عدّلها مشرف"
   },
   "sync": {
     "title": "المزامنة",

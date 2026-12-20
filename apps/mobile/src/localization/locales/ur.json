@@ -80,7 +80,8 @@
     "settled": "ادا شدہ",
     "yourShare": "آپ پر {{amount}}",
     "paidBy": "ادا کیا {{names}} نے",
-    "draft": "مسودہ"
+    "draft": "مسودہ",
+    "notPaid": "ابھی ادا نہیں ہوا"
   },
   "add": {
     "title": "خرچ شامل کریں",
@@ -182,7 +183,8 @@
       "APPLIANCE": "گھریلو آلہ",
       "ELECTRONICS": "الیکٹرانکس",
       "OTHER": "دیگر"
-    }
+    },
+    "adjustment": "ایڈمن نے تبدیل کیا"
   },
   "sync": {
     "title": "ہم آہنگی",

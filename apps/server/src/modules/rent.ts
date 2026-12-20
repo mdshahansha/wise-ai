@@ -56,8 +56,6 @@ export function generateRent(db: DB, actor: Actor, ym: string): RentGenerationDt
 
     const cat = get<{ id: string }>(db, "SELECT id FROM expense_categories WHERE flat_id = ? AND kind = 'RENT' ORDER BY rowid LIMIT 1", actor.flatId);
     if (!cat) throw new AppError('VALIDATION', 'Room Rent category is missing', 400);
-    const collectorSetting = get<{ value: string }>(db, "SELECT value FROM app_settings WHERE key = 'rent_collector_member_id'");
-    const collector = collectorSetting ? (JSON.parse(collectorSetting.value) as string) : actor.memberId;
     const due = advanceDueDate(db, covers);
 
     const id = newId();
@@ -65,7 +63,8 @@ export function generateRent(db: DB, actor: Actor, ym: string): RentGenerationDt
     run(db, `INSERT INTO expenses (id, period_id, category_id, source, title, total_paise, expense_date, billing_from, billing_to, due_date,
                allocation_method, allocation_input, status, generation_key, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       id, periodId, cat.id, 'RENT', `Room rent for ${formatMonthName(covers)}`, total, `${ym}-01`, first, last, due, 'ROOM', JSON.stringify({ lines }), 'CONFIRMED', key, actor.memberId, now, now);
-    writeAllocation(db, id, total, [...perMember].map(([memberId, amount]) => ({ memberId, amount: paise(amount) })), [{ memberId: collector, amount: total }]);
+    // Nobody has paid yet: an admin records the payer on the due date.
+    writeAllocation(db, id, total, [...perMember].map(([memberId, amount]) => ({ memberId, amount: paise(amount) })), []);
     for (const l of lines) {
       run(db, `INSERT INTO member_period_rent (id, period_id, member_id, room_id, amount_paise, days, source_schedule_id, source_assignment_id, expense_id)
                VALUES (?,?,?,?,?,?,?,?,?)`, newId(), periodId, l.memberId, l.roomId, l.amount, l.days, l.scheduleId, l.assignmentId, id);
@@ -74,6 +73,17 @@ export function generateRent(db: DB, actor: Actor, ym: string): RentGenerationDt
     recordChange(db, 'expense', id, 1);
     return { expense: expenseDto(db, id), created: true, warnings };
   });
+}
+
+interface RentRow { memberId: string; roomId: string | null; roomName: string; amount: number; days: number }
+
+/** Rent as billed: generated rows, except members whose share an admin changed, who get one row with the new amount. */
+function billedRent(rows: RentRow[], shares: readonly { memberId: string; amount: number }[]): RentRow[] {
+  return shares.flatMap(({ memberId, amount }) => {
+    const mine = rows.filter((r) => r.memberId === memberId);
+    if (mine.length && mine.reduce((a, r) => a + r.amount, 0) === amount) return mine;
+    return [{ memberId, roomId: mine[0]?.roomId ?? null, roomName: mine.map((r) => r.roomName).join(', ') || '—', amount, days: mine.reduce((a, r) => a + r.days, 0) }];
+  }).sort((a, b) => a.roomName.localeCompare(b.roomName));
 }
 
 export function registerRentRoutes(app: FastifyInstance, db: DB) {
@@ -86,9 +96,11 @@ export function registerRentRoutes(app: FastifyInstance, db: DB) {
   app.get('/api/v1/periods/:ym/rent', async (req) => {
     const actor = requireActor(req);
     const { ym } = generateRentParams.parse(req.params);
-    return all(db, `SELECT mpr.member_id AS memberId, mpr.room_id AS roomId, r.name AS roomName, mpr.amount_paise AS amount, mpr.days
+    const rows = all<RentRow>(db, `SELECT mpr.member_id AS memberId, mpr.room_id AS roomId, r.name AS roomName, mpr.amount_paise AS amount, mpr.days
                       FROM member_period_rent mpr JOIN accounting_periods p ON p.id = mpr.period_id JOIN rooms r ON r.id = mpr.room_id
                      WHERE p.flat_id = ? AND p.year_month = ? ORDER BY r.name`, actor.flatId, ym);
+    const bill = get<{ id: string }>(db, 'SELECT id FROM expenses WHERE generation_key = ?', `rent:${actor.flatId}:${ym}`);
+    return bill ? billedRent(rows, expenseDto(db, bill.id).shares) : rows;
   });
 
   app.post('/api/v1/periods/:ym/close', async (req) => {

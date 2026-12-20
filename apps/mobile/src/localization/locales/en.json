@@ -80,7 +80,8 @@
     "settled": "Settled",
     "yourShare": "You owe {{amount}}",
     "paidBy": "paid by {{names}}",
-    "draft": "Draft"
+    "draft": "Draft",
+    "notPaid": "Not paid yet"
   },
   "add": {
     "title": "Add expense",
@@ -182,7 +183,8 @@
       "APPLIANCE": "Appliance",
       "ELECTRONICS": "Electronics",
       "OTHER": "Other"
-    }
+    },
+    "adjustment": "Adjusted by an admin"
   },
   "sync": {
     "title": "Sync",

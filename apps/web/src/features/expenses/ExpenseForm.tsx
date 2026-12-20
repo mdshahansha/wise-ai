@@ -54,15 +54,17 @@ function initialInputs(e: ExpenseDto | undefined): Record<string, string> {
 /** Starting values for a new expense, e.g. from a scanned bill. Ignored when editing (`initial`). */
 export type ExpensePrefill = Partial<Pick<ExpenseDto, 'categoryId' | 'title' | 'description' | 'total' | 'expenseDate' | 'dueDate'>>;
 
-export function ExpenseForm({ members, categories, kind, meId, initial, prefill, onSubmit, busy, submitLabel }: {
+export function ExpenseForm({ members, categories, kind, meId, initial, prefill, generated = false, onSubmit, busy, submitLabel }: {
   members: MemberDto[]; categories: CategoryDto[]; kind: 'SHARED' | 'EXTRA'; meId: string; initial?: ExpenseDto; prefill?: ExpensePrefill;
+  /** Rent and Rentomojo: category and month are fixed, and the payer may be left empty. */
+  generated?: boolean;
   onSubmit: (v: ExpenseFormValue) => void; busy: boolean; submitLabel: string;
 }) {
   const active = members.filter((m) => m.active || initial?.shares.some((s) => s.memberId === m.id));
   const cats = categories.filter((c) => !c.archived && (kind === 'EXTRA' ? c.kind === 'EXTRA' : c.kind === 'BILL' || c.kind === 'EXTRA'));
   const start = initial ?? prefill;
   const startCat = start?.categoryId && cats.some((c) => c.id === start.categoryId) ? start.categoryId : undefined;
-  const [categoryId, setCategoryId] = useState(startCat ?? cats[0]?.id ?? '');
+  const [categoryId, setCategoryId] = useState(generated && initial ? initial.categoryId : startCat ?? cats[0]?.id ?? '');
   const [title, setTitle] = useState(start?.title ?? '');
   const [description, setDescription] = useState(start?.description ?? '');
   const [totalText, setTotalText] = useState(start?.total ? fromPaise(start.total) : '');
@@ -75,6 +77,10 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
   const [payerIds, setPayerIds] = useState<string[]>(initial ? initial.payers.map((p) => p.memberId) : [meId]);
   const [payerInputs, setPayerInputs] = useState<Record<string, string>>(initial ? Object.fromEntries(initial.payers.map((p) => [p.memberId, fromPaise(p.amount)])) : {});
 
+  // A generated bill stays in its own month.
+  const monthStart = generated && initial ? `${initial.periodYm}-01` : undefined;
+  const monthEnd = generated && initial ? `${initial.periodYm}-${String(new Date(Number(initial.periodYm.slice(0, 4)), Number(initial.periodYm.slice(5)), 0).getDate()).padStart(2, '0')}` : undefined;
+
   const total = toPaise(totalText);
   const ordered = active.map((m) => m.id).filter((id) => selected.includes(id));
   const result = useMemo(() => buildSplit(method, ordered, inputs, total), [method, ordered.join(), inputs, total]);
@@ -84,7 +90,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
     ? [{ memberId: payerIds[0]!, amount: total }]
     : payerIds.map((id) => ({ memberId: id, amount: toPaise(payerInputs[id] ?? '') ?? -1 }));
   const payerSum = payers.reduce((a, p) => a + Math.max(p.amount, 0), 0);
-  const payerError = payerIds.length === 0 ? 'Select who paid'
+  const payerError = payerIds.length === 0 ? (generated ? null : 'Select who paid')
     : payers.some((p) => p.amount <= 0) ? 'Enter each payer’s amount'
     : total !== null && payerSum !== total ? `Payers add up to ${formatRupees(payerSum)}, expense is ${formatRupees(total)}` : null;
 
@@ -98,7 +104,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
 
   return (
     <div className="form mt-4">
-      <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+      {!generated && <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className="field" style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Category</legend>
         <div className="cat-grid" role="radiogroup" aria-label="Category">
           {cats.map((c) => (
@@ -107,12 +113,12 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
             </button>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
       <FormField label="Title">{(p) => <input {...p} className="input" placeholder={kind === 'EXTRA' ? 'e.g. Riya’s birthday dinner' : 'e.g. Electricity — November'} value={title} onChange={(e) => setTitle(e.target.value)} />}</FormField>
       <div className="form-row">
         <FormField label="Total amount (₹)" error={totalText && total === null ? 'Enter a valid amount' : undefined}>{(p) => <MoneyInput {...p} value={totalText} onChange={setTotalText} />}</FormField>
-        <FormField label="Date">{(p) => <input {...p} className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</FormField>
+        <FormField label="Date">{(p) => <input {...p} className="input" type="date" value={date} min={monthStart} max={monthEnd} onChange={(e) => setDate(e.target.value)} />}</FormField>
       </div>
       {kind === 'SHARED' && <FormField label="Due date (optional)">{(p) => <input {...p} className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} />}</FormField>}
 
@@ -187,6 +193,7 @@ export function ExpenseForm({ members, categories, kind, meId, initial, prefill,
             })}
           </div>
         )}
+        {generated && payerIds.length === 0 && <span className="field-hint">Not paid yet. Pick who paid once the money has gone out.</span>}
         {payerError && <span className="field-error">{payerError}</span>}
       </div>
 

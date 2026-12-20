@@ -31,7 +31,7 @@ describe('rooms and rent', () => {
     expect(m[kabir.memberId]).toBe(500000);
     expect(m[neha.memberId]).toBe(400000);
     expect(gen.expense.total).toBe(1800000);
-    expect(gen.expense.payers).toEqual([{ memberId: admin.memberId, amount: 1800000 }]);
+    expect(gen.expense.payers).toEqual([]);
   });
 
   it('[idempotent] generating the same month twice does not duplicate', async () => {
@@ -150,5 +150,35 @@ describe('rooms and rent', () => {
     const change = (effectiveFrom: string) => admin.send('POST', `/api/v1/rooms/${master.id}/rent-schedules`, { monthlyRent: 710000, effectiveFrom });
     expect((await change('2027-01-15')).statusCode).toBe(409);
     expect((await change('2027-02-01')).statusCode).toBe(201);
+  });
+
+  it('[unpaid] rent has no payer and stays out of balances until an admin records one', async () => {
+    const { admin, riya } = await flatWithRooms();
+    const net = async () => Object.fromEntries((await admin.get('/api/v1/balances?month=2026-12')).json().members.map((m: { memberId: string; net: number }) => [m.memberId, m.net]));
+    const { expense: e } = (await admin.send('POST', '/api/v1/periods/2026-12/generate-rent')).json();
+    expect(Object.values(await net()).every((n) => n === 0)).toBe(true);
+    expect((await admin.get('/api/v1/reports/monthly?month=2026-12')).json()).toMatchObject({ total: 1800000, collected: 0, overdueShares: 0 });
+
+    const same = { categoryId: e.categoryId, title: e.title, total: e.total, expenseDate: e.expenseDate, dueDate: e.dueDate,
+      split: { method: 'CUSTOM', amounts: e.shares.map((s: { memberId: string; amount: number }) => ({ memberId: s.memberId, amount: s.amount })) } };
+    const put = (c: typeof admin, body: object) => c.send('PUT', `/api/v1/expenses/${e.id}`, { ...same, ...body });
+    expect((await put(riya, { version: 1, payers: [] })).statusCode).toBe(403);
+    const paid = (await put(admin, { version: 1, payers: [{ memberId: admin.memberId, amount: 1800000 }] })).json();
+    expect(paid).toMatchObject({ allocationMethod: 'ROOM', billingFrom: '2027-01-01', periodYm: '2026-12' });
+    const n = await net();
+    expect(n[admin.memberId]).toBe(1200000);
+    expect(n[riya.memberId]).toBe(-300000);
+
+    // Admin edit: new total and shares show in the rent table; the month cannot move.
+    const amounts = same.split.amounts.map((a: { memberId: string; amount: number }) => (a.memberId === riya.memberId ? { ...a, amount: 350000 } : a));
+    const edit = { version: 2, total: 1850000, split: { method: 'CUSTOM', amounts }, payers: [{ memberId: admin.memberId, amount: 1850000 }] };
+    expect((await put(admin, { ...edit, expenseDate: '2027-01-02' })).statusCode).toBe(400);
+    expect((await put(admin, edit)).json()).toMatchObject({ total: 1850000, billingFrom: '2027-01-01' });
+    const rows = (await admin.get('/api/v1/periods/2026-12/rent')).json();
+    expect(rows.reduce((a: number, r: { amount: number }) => a + r.amount, 0)).toBe(1850000);
+    expect(rows.find((r: { memberId: string }) => r.memberId === riya.memberId)).toMatchObject({ amount: 350000, roomName: 'Shared' });
+    // Back to unpaid clears it from balances again.
+    expect((await put(admin, { ...edit, version: 3, payers: [] })).statusCode).toBe(200);
+    expect(Object.values(await net()).every((x) => x === 0)).toBe(true);
   });
 });

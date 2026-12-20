@@ -53,6 +53,8 @@ export const createExpenseRequest = z.object({
 });
 export const updateExpenseRequest = createExpenseRequest.omit({ source: true, idempotencyKey: true }).extend({
   version: z.number().int().positive(), reason: z.string().max(300).optional(),
+  /** Empty means "not paid yet"; only allowed for rent and Rentomojo bills. */
+  payers: z.array(payerSchema),
 });
 export const voidExpenseRequest = z.object({ version: z.number().int().positive(), reason: z.string().min(1).max(300) });
 export const generateRentParams = z.object({ ym: yearMonth });
@@ -140,7 +142,7 @@ export const updateRentomojoItemRequest = z.object({
 });
 export const rentomojoPriceRequest = z.object({ monthlyRent: paiseSchema, effectiveFrom: isoDate });
 export const returnRentomojoItemRequest = z.object({ version: z.number().int().positive(), endDate: isoDate });
-export const confirmRentomojoRequest = z.object({ version: z.number().int().positive(), payerMemberId: z.string().uuid(), dueDate: isoDate.optional() });
+export const confirmRentomojoRequest = z.object({ version: z.number().int().positive(), /** Leave out while nobody has paid yet. */ payerMemberId: z.string().uuid().optional(), dueDate: isoDate.optional() });
 
 export interface RentomojoItemDto {
   id: string; name: string; category: (typeof RENTOMOJO_CATEGORIES)[number]; icon: string; description: string | null;

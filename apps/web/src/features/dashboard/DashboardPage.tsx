@@ -174,7 +174,7 @@ export default function DashboardPage() {
                       <ExpenseCategoryIcon icon={(cat?.icon ?? 'receipt') as CategoryIcon} label={cat?.name ?? 'Expense'} />
                       <div className="row-main">
                         <div className="row-title">{e.title}</div>
-                        <div className="row-sub">{payers} paid · {e.shares.length} of {members.data?.filter((m) => m.active).length ?? e.shares.length} members</div>
+                        <div className="row-sub">{payers ? `${payers} paid` : 'Not paid yet'} · {e.shares.length} of {members.data?.filter((m) => m.active).length ?? e.shares.length} members</div>
                       </div>
                       <div className="row-end">
                         <span className="num fw-500">{formatRupees(e.total)}</span>

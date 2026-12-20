@@ -52,7 +52,10 @@ function assertMembersInFlat(db: DB, flatId: string, ids: string[]) {
   }
 }
 
-/** Persist shares + payers. Engine guarantees exact totals; DB re-checks as a second line of defence. */
+/** Rent and Rentomojo bills are generated ahead of payment, so they may have no payer yet. */
+const isGenerated = (source: ExpenseDto['source']) => source === 'RENT' || source === 'RENTOMOJO';
+
+/** Persist shares + payers (none = not paid yet). Engine guarantees exact totals; DB re-checks as a second line of defence. */
 export function writeAllocation(db: DB, expenseId: string, total: number, shares: Share[], payers: Share[]) {
   const affected = releaseAllocations(db, expenseId);
   run(db, 'DELETE FROM expense_shares WHERE expense_id = ?', expenseId);
@@ -62,7 +65,7 @@ export function writeAllocation(db: DB, expenseId: string, total: number, shares
   const chk = get<{ s: number; p: number }>(db,
     `SELECT (SELECT COALESCE(SUM(share_paise),0) FROM expense_shares WHERE expense_id = ?) AS s,
             (SELECT COALESCE(SUM(paid_paise),0) FROM expense_payers WHERE expense_id = ?) AS p`, expenseId, expenseId)!;
-  if (chk.s !== total || chk.p !== total) throw new AppError('INTERNAL', 'Allocation integrity check failed', 500);
+  if (chk.s !== total || chk.p !== (payers.length ? total : 0)) throw new AppError('INTERNAL', 'Allocation integrity check failed', 500);
   for (const m of new Set([...affected, ...shares.map((s) => s.memberId)])) allocateOutstanding(db, m);
 }
 
@@ -173,24 +176,31 @@ export function registerExpenseRoutes(app: FastifyInstance, db: DB) {
     const body = updateExpenseRequest.parse(req.body);
     const total = paise(body.total);
     const shares = computeShares(total, body.split);
-    const payers = validatePayers(total, body.payers);
     tx(db, () => {
       const before = expenseDto(db, id);
       const row = get<{ flat_id: string; period_status: string }>(db, 'SELECT p.flat_id, p.status AS period_status FROM expenses e JOIN accounting_periods p ON p.id = e.period_id WHERE e.id = ?', id)!;
       if (row.flat_id !== actor.flatId) throw notFound('Expense');
       canEdit(actor, before);
-      if (before.source === 'RENT' || before.source === 'RENTOMOJO') throw new AppError('VALIDATION', 'Generated expenses cannot be edited directly', 400);
+      const generated = isGenerated(before.source);
+      const payers = generated && body.payers.length === 0 ? [] : validatePayers(total, body.payers);
       if (before.status === 'VOID') throw new AppError('VALIDATION', 'This expense was voided', 400);
       if (before.version !== body.version) throw versionConflict('expense', before.version);
       if (row.period_status === 'CLOSED') throw new AppError('PERIOD_CLOSED', `${before.periodYm} is closed`, 409);
-      categoryFor(db, actor.flatId, body.categoryId, before.source as 'SHARED' | 'EXTRA');
+      // A generated bill stays in its month and category, and keeps the month it covers.
+      if (generated && yearMonthOf(body.expenseDate) !== before.periodYm) throw new AppError('VALIDATION', `Keep the date in ${before.periodYm}. This bill belongs to that month.`, 400);
+      if (!generated) categoryFor(db, actor.flatId, body.categoryId, before.source as 'SHARED' | 'EXTRA');
       assertMembersInFlat(db, actor.flatId, [...shares, ...payers].map((s) => s.memberId));
       snapshot(db, actor, before, body.reason ?? null);
       const periodId = openPeriodId(db, actor.flatId, yearMonthOf(body.expenseDate));
+      // Recording who paid must not relabel how a generated bill was calculated.
+      const amountOf = new Map(before.shares.map((s) => [s.memberId, s.amount]));
+      const sameSplit = generated && shares.length === before.shares.length && shares.every((s) => amountOf.get(s.memberId) === s.amount);
+      const method = sameSplit ? before.allocationMethod : body.split.method;
+      const input = sameSplit ? get<{ v: string }>(db, 'SELECT allocation_input AS v FROM expenses WHERE id = ?', id)!.v : JSON.stringify(body.split);
       run(db, `UPDATE expenses SET period_id = ?, category_id = ?, title = ?, description = ?, notes = ?, total_paise = ?, expense_date = ?,
                  billing_from = ?, billing_to = ?, due_date = ?, allocation_method = ?, allocation_input = ?, version = version + 1, updated_at = ? WHERE id = ?`,
-        periodId, body.categoryId, body.title, body.description ?? null, body.notes ?? null, total, body.expenseDate, body.billingFrom ?? null,
-        body.billingTo ?? null, body.dueDate ?? null, body.split.method, JSON.stringify(body.split), nowIso(), id);
+        periodId, generated ? before.categoryId : body.categoryId, body.title, body.description ?? null, body.notes ?? null, total, body.expenseDate,
+        generated ? before.billingFrom : body.billingFrom ?? null, generated ? before.billingTo : body.billingTo ?? null, body.dueDate ?? null, method, input, nowIso(), id);
       writeAllocation(db, id, total, shares, payers);
       const after = expenseDto(db, id);
       audit(db, actor, 'update', 'expense', id, before, after);

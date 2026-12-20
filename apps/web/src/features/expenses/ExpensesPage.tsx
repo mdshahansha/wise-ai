@@ -80,7 +80,7 @@ export default function ExpensesPage({ source }: { source: 'SHARED' | 'EXTRA' })
                       <div className="row-main">
                         <div className="row-title">{e.title}</div>
                         <div className="paid-by">
-                          Paid by{' '}
+                          {e.payers.length === 0 ? 'Not paid yet' : 'Paid by '}
                           {e.payers.map((p, i) => (
                             <span key={p.memberId}>
                               {i > 0 && ', '}
@@ -122,9 +122,10 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
   const history = useApi<{ version: number; snapshot: ExpenseDto; changedBy: string; reason: string | null; at: string }[]>(`/expenses/${expense.id}/history`);
   const [mode, setMode] = useState<'view' | 'edit' | 'void'>('view');
   const [reason, setReason] = useState('');
+  const [payer, setPayer] = useState('');
   const [busy, setBusy] = useState(false);
   const generated = expense.source === 'RENT' || expense.source === 'RENTOMOJO';
-  const canChange = !generated && (me.member.role === 'ADMIN' || (expense.source === 'EXTRA' && expense.createdBy === me.member.id));
+  const canChange = expense.status !== 'VOID' && (me.member.role === 'ADMIN' || (expense.source === 'EXTRA' && expense.createdBy === me.member.id));
   const included = new Set(expense.shares.map((s) => s.memberId));
 
   const save = async (v: ExpenseFormValue) => {
@@ -132,6 +133,11 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
     try { await api.put(`/expenses/${expense.id}`, { ...v, version: expense.version, reason: reason || undefined }); toast.success('Expense updated'); onChanged(); }
     catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); }
   };
+  const markPaid = () => save({
+    categoryId: expense.categoryId, title: expense.title, description: expense.description ?? undefined, total: expense.total, expenseDate: expense.expenseDate,
+    dueDate: expense.dueDate ?? undefined, split: { method: 'CUSTOM', amounts: expense.shares.map(({ memberId, amount }) => ({ memberId, amount })) },
+    payers: [{ memberId: payer, amount: expense.total }],
+  });
   const doVoid = async () => {
     setBusy(true);
     try { await api.post(`/expenses/${expense.id}/void`, { version: expense.version, reason }); toast.success('Expense voided. It stays in history.'); onChanged(); }
@@ -144,7 +150,7 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
       {mode === 'edit' && members.data && categories.data ? (
         <>
           <div className="mt-4"><FormField label="Reason for change (optional)">{(p) => <input {...p} className="input" value={reason} onChange={(e) => setReason(e.target.value)} />}</FormField></div>
-          <ExpenseForm members={members.data} categories={categories.data} kind={expense.source === 'EXTRA' ? 'EXTRA' : 'SHARED'} meId={me.member.id} initial={expense} busy={busy} submitLabel="Save changes" onSubmit={(v) => void save(v)} />
+          <ExpenseForm members={members.data} categories={categories.data} kind={expense.source === 'EXTRA' ? 'EXTRA' : 'SHARED'} meId={me.member.id} initial={expense} generated={generated} busy={busy} submitLabel="Save changes" onSubmit={(v) => void save(v)} />
         </>
       ) : (
         <div className="stack mt-4">
@@ -173,6 +179,19 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
               ))}
             </details>
           )}
+          {mode === 'view' && expense.payers.length === 0 && expense.status === 'CONFIRMED' && (
+            <div className="notice"><span>Not paid yet. It joins balances once the payer is recorded.</span></div>
+          )}
+          {mode === 'view' && generated && canChange && expense.payers.length === 0 && expense.status === 'CONFIRMED' && (
+            <div className="form-row" style={{ alignItems: 'end' }}>
+              <FormField label="Who paid it?">{(p) => (
+                <select {...p} className="input" value={payer} onChange={(e) => setPayer(e.target.value)}>
+                  <option value="">Choose a flatmate</option>
+                  {(members.data ?? []).filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
+                </select>)}</FormField>
+              <button className="btn btn-primary" disabled={busy || !payer} onClick={() => void markPaid()}>Mark as paid</button>
+            </div>
+          )}
           {mode === 'void' && (
             <div className="form">
               <FormField label="Why are you voiding this?">{(p) => <input {...p} className="input" value={reason} onChange={(e) => setReason(e.target.value)} />}</FormField>
@@ -184,7 +203,7 @@ function ExpenseDetail({ expense, onClose, onChanged, nameOf }: { expense: Expen
           )}
           {mode === 'view' && (
             <div className="dialog-actions mt-0">
-              {generated && <span className="row-sub mr-auto">Generated automatically — not editable.</span>}
+              {generated && !canChange && <span className="row-sub mr-auto">Only an admin can change this bill.</span>}
               {canChange && <button className="btn" onClick={() => setMode('void')}><Trash2 size={15} />Void</button>}
               {canChange && <button className="btn" onClick={() => setMode('edit')}><Pencil size={15} />Edit</button>}
               <button className="btn btn-primary" onClick={onClose}>Done</button>

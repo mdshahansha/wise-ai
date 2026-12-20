@@ -104,11 +104,12 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
   // Paid in advance: this month's bill covers the next month.
   const coversName = formatMonth(shiftMonth(ym, 1));
   const month = useApi<RentomojoMonthDto>(`/rentomojo/months/${ym}`);
-  const [payer, setPayer] = useState(me.member.id);
+  const [payer, setPayer] = useState('');
   const [due, setDue] = useState('');
   const [busy, setBusy] = useState(false);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName ?? 'Unknown';
   const e = month.data?.expense;
+  const adjustment = e ? e.total - month.data!.lines.reduce((a, l) => a + l.amount, 0) : 0;
   const generate = async () => {
     setBusy(true);
     try { const r = await api.post<RentomojoMonthDto>(`/rentomojo/months/${ym}/generate`); toast.success(`Draft bill: ${formatRupees(r.expense?.total ?? 0)}`); month.reload(); onChanged(); }
@@ -117,7 +118,7 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
   const confirm = async () => {
     if (!e) return;
     setBusy(true);
-    try { await api.post(`/rentomojo/months/${ym}/confirm`, { version: e.version, payerMemberId: payer, dueDate: due || undefined }); toast.success('Rentomojo bill confirmed and split'); month.reload(); }
+    try { await api.post(`/rentomojo/months/${ym}/confirm`, { version: e.version, payerMemberId: payer || undefined, dueDate: due || undefined }); toast.success('Rentomojo bill confirmed and split'); month.reload(); }
     catch (err) { toast.error(errorMessage(err)); } finally { setBusy(false); }
   };
   return (
@@ -137,6 +138,7 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
               <thead><tr><th>Item</th><th className="right">Days</th><th className="right">Charge</th></tr></thead>
               <tbody>
                 {month.data!.lines.map((l) => <tr key={l.itemId}><td data-label="Item">{l.itemName}</td><td data-label="Days" className="right num">{l.days}</td><td data-label="Charge" className="right num">{formatRupees(l.amount)}</td></tr>)}
+                {adjustment !== 0 && <tr><td data-label="Item">Adjusted by an admin</td><td /><td data-label="Charge" className="right num">{adjustment < 0 ? '−' : ''}{formatRupees(Math.abs(adjustment))}</td></tr>}
                 <tr><td className="fw-600">Total</td><td /><td data-label="Total" className="right num fw-600">{formatRupees(e.total)}</td></tr>
               </tbody>
             </table>
@@ -145,10 +147,10 @@ function MonthlyBill({ members, onChanged }: { members: MemberDto[]; onChanged: 
                 {e.shares.map((s) => <span key={s.memberId} className="chip chip-plain" aria-pressed="false"><MemberAvatar name={nameOf(s.memberId)} size={22} />{nameOf(s.memberId).split(' ')[0]} {formatRupees(s.amount)}</span>)}
               </div>
               {e.status === 'CONFIRMED'
-                ? <p className="row-sub">Paid by {nameOf(e.payers[0]?.memberId ?? '')}. Confirmed bills never change, even if prices change later.</p>
+                ? <p className="row-sub">{e.payers.length ? `Paid by ${e.payers.map((p) => nameOf(p.memberId)).join(', ')}.` : 'Not paid yet.'} Later price changes don’t alter this bill. An admin can edit it or record the payer in Expenses.</p>
                 : isAdmin && (
                   <div className="form-row" style={{ alignItems: 'end' }}>
-                    <FormField label="Who paid Rentomojo?">{(p) => <select {...p} className="input" value={payer} onChange={(ev) => setPayer(ev.target.value)}>{members.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}</select>}</FormField>
+                    <FormField label="Who paid Rentomojo?">{(p) => <select {...p} className="input" value={payer} onChange={(ev) => setPayer(ev.target.value)}><option value="">Not paid yet</option>{members.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}</select>}</FormField>
                     <FormField label="Due date (optional)" hint={e.dueDate ? `Leave empty for ${formatDate(e.dueDate)}` : undefined}>{(p) => <input {...p} className="input" type="date" value={due} onChange={(ev) => setDue(ev.target.value)} />}</FormField>
                     <button className="btn" disabled={busy} onClick={() => void generate()}><RefreshCw size={15} />Rebuild</button>
                     <button className="btn btn-primary" disabled={busy} onClick={() => void confirm()}><Check size={15} />Confirm bill</button>

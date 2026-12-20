@@ -56,7 +56,8 @@ export function ledger(db: DB, flatId: string): { expenses: LedgerExpense[]; pay
   const payments = all<{ from_member_id: string; to_member_id: string; amount_paise: number }>(db,
     `SELECT p.from_member_id, p.to_member_id, p.amount_paise FROM payments p WHERE p.flat_id = ? AND ${COUNTING_PAYMENT}`, flatId)
     .map((p): LedgerPayment => ({ fromMemberId: p.from_member_id, toMemberId: p.to_member_id, amount: p.amount_paise, kind: 'PAYMENT' }));
-  return { expenses: [...byExpense.values()], payments };
+  // Until someone has paid a bill, nobody is owed for it: it joins balances when the payer is recorded.
+  return { expenses: [...byExpense.values()].filter((e) => e.payers.length > 0), payments };
 }
 
 export function balances(db: DB, flatId: string, month: string): BalancesDto {

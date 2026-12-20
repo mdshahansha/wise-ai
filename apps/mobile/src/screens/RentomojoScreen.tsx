@@ -50,7 +50,7 @@ export function RentomojoScreen() {
   const [date, setDate] = useState(todayIso());
   const [orderRef, setOrderRef] = useState('');
   // Month confirm fields
-  const [payer, setPayer] = useState(me.id);
+  const [payer, setPayer] = useState('');
   const [due, setDue] = useState('');
 
   const fail = (e: unknown) => setMsg({ tone: 'error', text: t(errorKey(e), { defaultValue: errorKey(e) }) });
@@ -67,6 +67,7 @@ export function RentomojoScreen() {
   const depositPaise = deposit ? parseRupees(deposit) : 0;
   const list = (items.data ?? []).filter((i) => i.status === tab);
   const e = month.data?.expense ?? null;
+  const adjustment = e ? e.total - month.data!.lines.reduce((a, l) => a + l.amount, 0) : 0;
 
   return (
     <Screen testID="screen-rentomojo">
@@ -84,6 +85,7 @@ export function RentomojoScreen() {
               {month.data.lines.map((l) => (
                 <Row key={l.itemId} title={l.itemName} subtitle={t('rm.days', { days: l.days })} value={formatRupees(l.amount)} />
               ))}
+              {e && adjustment !== 0 ? <Row title={t('rm.adjustment')} value={formatRupees(adjustment)} /> : null}
               {!e ? (
                 <>
                   <AppText tone="secondary">{t('rm.noBill')}</AppText>
@@ -96,11 +98,11 @@ export function RentomojoScreen() {
                   {e.status === 'DRAFT' && isAdmin ? (
                     <>
                       <AppText variant="label" tone="secondary">{t('add.paidBy')}</AppText>
-                      <Chips testID="rm-payer" label={t('add.paidBy')} options={members.active.map((m) => ({ value: m.id, label: m.displayName }))} selected={[payer]} onToggle={setPayer} />
+                      <Chips testID="rm-payer" label={t('add.paidBy')} options={[{ value: '', label: t('expenses.notPaid') }, ...members.active.map((m) => ({ value: m.id, label: m.displayName }))]} selected={[payer]} onToggle={setPayer} />
                       <TextField testID="input-rm-due" label={t('add.dueDate')} value={due} onChangeText={setDue} placeholder="YYYY-MM-DD" autoCapitalize="none"
                         error={due && !isIsoDate(due) ? t('add.badDate') : null} />
                       <Button testID="btn-rm-confirm" title={t('rm.confirm')} loading={busy} disabled={!!due && !isIsoDate(due)}
-                        onPress={() => { run(() => api.post(`/rentomojo/months/${ym}/confirm`, { version: e.version, payerMemberId: payer, ...(due ? { dueDate: due } : {}) }), t('rm.confirmedMsg')).catch(() => undefined); }} />
+                        onPress={() => { run(() => api.post(`/rentomojo/months/${ym}/confirm`, { version: e.version, ...(payer ? { payerMemberId: payer } : {}), ...(due ? { dueDate: due } : {}) }), t('rm.confirmedMsg')).catch(() => undefined); }} />
                     </>
                   ) : null}
                 </>

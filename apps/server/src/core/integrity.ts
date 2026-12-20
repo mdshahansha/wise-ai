@@ -8,13 +8,15 @@ export function checkLedger(db: DB): string[] {
   const problems: string[] = [];
   const q = <T>(sql: string) => all<T>(db, sql);
 
-  for (const r of q<{ id: string; title: string; total: number; shares: number | null; payers: number | null }>(`
-      SELECT e.id, e.title, e.total_paise AS total,
+  for (const r of q<{ id: string; title: string; source: string; total: number; shares: number | null; payers: number | null }>(`
+      SELECT e.id, e.title, e.source, e.total_paise AS total,
              (SELECT SUM(share_paise) FROM expense_shares s WHERE s.expense_id = e.id) AS shares,
              (SELECT SUM(paid_paise) FROM expense_payers p WHERE p.expense_id = e.id) AS payers
         FROM expenses e WHERE e.status != 'VOID'`)) {
     if (r.shares !== r.total) problems.push(`Expense “${r.title}” (${r.id}): shares ${r.shares ?? 0} ≠ total ${r.total}`);
-    if (r.payers !== r.total) problems.push(`Expense “${r.title}” (${r.id}): payers ${r.payers ?? 0} ≠ total ${r.total}`);
+    // Rent and Rentomojo may wait for a payer; every other expense needs one.
+    const unpaid = r.payers === null && (r.source === 'RENT' || r.source === 'RENTOMOJO');
+    if (r.payers !== r.total && !unpaid) problems.push(`Expense “${r.title}” (${r.id}): payers ${r.payers ?? 0} ≠ total ${r.total}`);
   }
   for (const r of q<{ id: string; amount: number; allocated: number }>(`
       SELECT p.id, p.amount_paise AS amount, SUM(a.amount_paise) AS allocated

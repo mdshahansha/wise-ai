@@ -129,9 +129,9 @@ export function generateRentomojo(db: DB, actor: Actor, ym: string): RentomojoMo
                  allocation_method, allocation_input, status, generation_key, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         id, periodId, cat.id, 'RENTOMOJO', `Rentomojo for ${formatMonthName(covers)}`, total, `${ym}-01`, first, last, advanceDueDate(db, covers), 'WEIGHTED', JSON.stringify({ lines, mode }), 'DRAFT', key, actor.memberId, now, now);
     }
-    // Draft payer defaults to the admin; the real payer is chosen at confirmation.
+    // No payer until someone has paid: chosen at confirmation or recorded later.
     const shares = [...perMember].map(([memberId, amount]) => ({ memberId, amount: paise(amount) }));
-    writeAllocation(db, id, total, shares, [{ memberId: actor.memberId, amount: total }]);
+    writeAllocation(db, id, total, shares, []);
     for (const l of lines) run(db, 'INSERT INTO rentomojo_charge_lines (id, expense_id, item_id, days_charged, amount_paise) VALUES (?,?,?,?,?)', newId(), id, l.itemId, l.days, l.amount);
     audit(db, actor, existing ? 'regenerate_rentomojo' : 'generate_rentomojo', 'expense', id, undefined, { ym, covers, total, lines });
     recordChange(db, 'expense', id, expenseDto(db, id).version);
@@ -238,13 +238,15 @@ export function registerRentomojoRoutes(app: FastifyInstance, db: DB) {
       if (!e) throw new AppError('NOT_FOUND', 'Generate the month first', 404);
       if (e.status === 'CONFIRMED') throw new AppError('CONFLICT', 'This month is already confirmed', 409);
       if (e.version !== b.version) throw versionConflict('Rentomojo draft', e.version);
-      const payer = get<{ flat_id: string }>(db, 'SELECT flat_id FROM members WHERE id = ?', b.payerMemberId);
-      if (!payer || payer.flat_id !== actor.flatId) throw new AppError('VALIDATION', 'Unknown member', 400);
-      run(db, 'DELETE FROM expense_payers WHERE expense_id = ?', e.id);
-      run(db, 'INSERT INTO expense_payers (expense_id, member_id, paid_paise) VALUES (?,?,?)', e.id, b.payerMemberId, e.total_paise);
+      if (b.payerMemberId) {
+        const payer = get<{ flat_id: string }>(db, 'SELECT flat_id FROM members WHERE id = ?', b.payerMemberId);
+        if (!payer || payer.flat_id !== actor.flatId) throw new AppError('VALIDATION', 'Unknown member', 400);
+        run(db, 'DELETE FROM expense_payers WHERE expense_id = ?', e.id);
+        run(db, 'INSERT INTO expense_payers (expense_id, member_id, paid_paise) VALUES (?,?,?)', e.id, b.payerMemberId, e.total_paise);
+      }
       run(db, "UPDATE expenses SET status = 'CONFIRMED', due_date = ?, version = version + 1, updated_at = ? WHERE id = ?", b.dueDate ?? e.due_date, nowIso(), e.id);
       for (const s of all<{ member_id: string }>(db, 'SELECT member_id FROM expense_shares WHERE expense_id = ?', e.id)) allocateOutstanding(db, s.member_id);
-      audit(db, actor, 'confirm_rentomojo', 'expense', e.id, undefined, { ym, payer: b.payerMemberId });
+      audit(db, actor, 'confirm_rentomojo', 'expense', e.id, undefined, { ym, payer: b.payerMemberId ?? null });
       recordChange(db, 'expense', e.id, e.version + 1);
     });
     return monthDto(db, actor.flatId, ym);

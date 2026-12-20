@@ -67,6 +67,20 @@ describe('Rentomojo inventory', () => {
     expect(items.find((i: { id: string }) => i.id === sofa.id).priceHistory).toHaveLength(2);
   });
 
+  it('[unpaid] a bill can be confirmed before anyone has paid; members cannot edit it', async () => {
+    const { admin, riya } = await ctx();
+    const d = (await admin.send('POST', '/api/v1/rentomojo/months/2026-12/generate')).json();
+    expect(d.expense.payers).toEqual([]);
+    const c = (await admin.send('POST', '/api/v1/rentomojo/months/2026-12/confirm', { version: d.expense.version })).json().expense;
+    expect(c).toMatchObject({ status: 'CONFIRMED', payers: [] });
+    const bal = (await admin.get('/api/v1/balances?month=2026-12')).json();
+    expect(bal.members.every((m: { net: number }) => m.net === 0)).toBe(true);
+    const body = { version: c.version, categoryId: c.categoryId, title: c.title, total: c.total, expenseDate: c.expenseDate,
+      split: { method: 'EQUAL', participants: c.shares.map((s: { memberId: string }) => s.memberId) }, payers: [{ memberId: riya.memberId, amount: c.total }] };
+    expect((await riya.send('PUT', `/api/v1/expenses/${c.id}`, body)).statusCode).toBe(403);
+    expect((await admin.send('PUT', `/api/v1/expenses/${c.id}`, body)).json().payers).toEqual([{ memberId: riya.memberId, amount: 250000 }]);
+  });
+
   it('[advance] December holds the January bill, due in January unless another date is given', async () => {
     const { admin, add, sofa } = await ctx();
     await add('Chair', 10000, '2027-01-10');

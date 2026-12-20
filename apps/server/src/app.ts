@@ -11,6 +11,7 @@ import { registerMemberRoutes } from './modules/members';
 import { registerRentRoutes } from './modules/rent';
 import { registerRoomRoutes } from './modules/rooms';
 import { registerPaymentRoutes } from './modules/payments';
+import { registerNotificationRoutes } from './modules/notifications';
 import { registerRentomojoRoutes } from './modules/rentomojo';
 import { registerSyncRoutes } from './modules/sync';
 import { registerBackupRoutes } from './modules/backups';
@@ -111,6 +112,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
   registerExpenseRoutes(app, db);
   registerRentRoutes(app, db);
   registerPaymentRoutes(app, db);
+  registerNotificationRoutes(app, db);
   registerRentomojoRoutes(app, db);
   registerSyncRoutes(app, db);
   registerBackupRoutes(app, db, opts.dataDir);

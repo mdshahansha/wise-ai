@@ -103,6 +103,8 @@ export interface PaymentDto {
   reference: string | null; notes: string | null; kind: 'PAYMENT' | 'REVERSAL'; reversesPaymentId: string | null;
   reversedBy: string | null; status: 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED'; createdBy: string; createdAt: string;
   verifiedBy: string | null; verifiedAt: string | null; allocated: number; possibleDuplicateOf?: string | null;
+  /** Withdrawn by whoever recorded or made it, before the receiver answered. */
+  cancelled: boolean;
 }
 
 export interface MemberBalanceDto {
@@ -113,7 +115,15 @@ export interface MemberBalanceDto {
   monthPaidForHousehold: number;
   pendingVerification: number;
 }
-export interface BalancesDto { month: string; members: MemberBalanceDto[] }
+/** A payment the receiver has not answered yet. It changes no balance. */
+export interface WaitingPaymentDto { id: string; fromMemberId: string; toMemberId: string; createdBy: string; amount: number; paidOn: string }
+export interface BalancesDto { month: string; members: MemberBalanceDto[]; waiting: WaitingPaymentDto[] }
+
+export interface NotificationDto {
+  id: string; kind: 'PAYMENT_REQUEST' | 'PAYMENT_APPROVED' | 'PAYMENT_REJECTED'; createdAt: string; readAt: string | null;
+  payment: WaitingPaymentDto & { status: PaymentDto['status']; cancelled: boolean };
+}
+export interface NotificationsDto { unread: number; items: NotificationDto[] }
 
 export const RENTOMOJO_CATEGORIES = ['FURNITURE', 'APPLIANCE', 'ELECTRONICS', 'OTHER'] as const;
 export const createRentomojoItemRequest = z.object({

@@ -28,13 +28,19 @@ export interface PaymentDto {
   id: string; fromMemberId: string; toMemberId: string; amount: number; paidOn: string; method: PaymentMethod;
   reference: string | null; notes: string | null; kind: 'PAYMENT' | 'REVERSAL'; reversesPaymentId: string | null;
   reversedBy: string | null; status: 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED'; createdBy: string; createdAt: string;
-  verifiedBy: string | null; verifiedAt: string | null; allocated: number; possibleDuplicateOf?: string | null;
+  verifiedBy: string | null; verifiedAt: string | null; allocated: number; cancelled?: boolean; possibleDuplicateOf?: string | null;
 }
 export interface CreatePaymentRequest {
   idempotencyKey: string; fromMemberId: string; toMemberId: string; amount: number; paidOn: string; method: PaymentMethod; reference?: string; notes?: string;
 }
 export interface MemberBalanceDto { memberId: string; net: number; monthResponsibility: number; monthPaidForHousehold: number; pendingVerification: number }
-export interface BalancesDto { month: string; members: MemberBalanceDto[] }
+export interface WaitingPaymentDto { id: string; fromMemberId: string; toMemberId: string; createdBy: string; amount: number; paidOn: string }
+export interface BalancesDto { month: string; members: MemberBalanceDto[]; waiting?: WaitingPaymentDto[] }
+export interface NotificationDto {
+  id: string; kind: 'PAYMENT_REQUEST' | 'PAYMENT_APPROVED' | 'PAYMENT_REJECTED'; createdAt: string; readAt: string | null;
+  payment: WaitingPaymentDto & { status: PaymentDto['status']; cancelled: boolean };
+}
+export interface NotificationsDto { unread: number; items: NotificationDto[] }
 
 export interface MonthlyReportDto {
   month: string; expenseCount: number; total: number; collected: number; outstanding: number; overdueShares: number;

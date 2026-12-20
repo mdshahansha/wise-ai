@@ -10,6 +10,7 @@ import { OfflineScreen } from '../screens/OfflineScreen';
 import { AddExpenseScreen } from '../screens/AddExpenseScreen';
 import { ExpensesScreen } from '../screens/ExpensesScreen';
 import { HomeScreen } from '../screens/HomeScreen';
+import { NotificationsScreen } from '../screens/NotificationsScreen';
 import { PaymentsScreen } from '../screens/PaymentsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { RentomojoScreen } from '../screens/RentomojoScreen';
@@ -22,7 +23,7 @@ import { LedgerCore } from '../components/LedgerCore';
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
 
-export type StackParamList = { Main: undefined; Rentomojo: undefined; Reports: undefined };
+export type StackParamList = { Main: undefined; Rentomojo: undefined; Reports: undefined; Notifications: undefined };
 const Stack = createNativeStackNavigator<StackParamList>();
 
 /** Tabs plus screens opened from them (Rentomojo from Profile). */
@@ -32,6 +33,7 @@ function SignedIn() {
     <Stack.Navigator>
       <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
       <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: t('reports.title'), headerBackButtonDisplayMode: 'minimal' }} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: t('inbox.title'), headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="Rentomojo" component={RentomojoScreen} options={{ title: t('rm.title'), headerBackButtonDisplayMode: 'minimal' }} />
     </Stack.Navigator>
   );

@@ -9,6 +9,7 @@ import { all, get, run, tx, type DB } from '../database/db';
 import { AppError } from '../errors';
 import { audit, notFound, recordChange, requireActor, requireAdmin, type Actor } from '../core/context';
 import { allocateOutstanding, COUNTING_PAYMENT } from '../core/ledger';
+import { notify } from '../core/notify';
 import { newId, nowIso } from '../utils';
 import { activeMemberIds } from './members';
 
@@ -17,6 +18,9 @@ interface PaymentRow {
   reference: string | null; notes: string | null; kind: 'PAYMENT' | 'REVERSAL'; reverses_payment_id: string | null;
   status: PaymentDto['status']; created_by: string; created_at: string; verified_by: string | null; verified_at: string | null;
 }
+
+/** Only the receiver can reject, so a rejection by anyone else is the recorder or payer withdrawing it. */
+export const isCancelled = (p: { status: string; to_member_id: string; verified_by: string | null }) => p.status === 'REJECTED' && p.verified_by !== p.to_member_id;
 
 export function paymentDto(db: DB, id: string): PaymentDto {
   const r = get<PaymentRow>(db, 'SELECT * FROM payments WHERE id = ?', id);
@@ -32,7 +36,7 @@ function toDto(db: DB, r: PaymentRow): PaymentDto {
     id: r.id, fromMemberId: r.from_member_id, toMemberId: r.to_member_id, amount: r.amount_paise, paidOn: r.paid_on, method: r.method,
     reference: r.reference, notes: r.notes, kind: r.kind, reversesPaymentId: r.reverses_payment_id, reversedBy: reversal?.id ?? null,
     status: r.status, createdBy: r.created_by, createdAt: r.created_at, verifiedBy: r.verified_by, verifiedAt: r.verified_at,
-    allocated: reversal ? 0 : alloc.s,
+    allocated: reversal ? 0 : alloc.s, cancelled: isCancelled(r),
   };
 }
 
@@ -77,7 +81,15 @@ export function balances(db: DB, flatId: string, month: string): BalancesDto {
       memberId: id, net: net.get(id) ?? 0, monthResponsibility: resp.get(id) ?? 0,
       monthPaidForHousehold: paidFor.get(id) ?? 0, pendingVerification: pending.get(id) ?? 0,
     })),
+    waiting: all<PaymentRow>(db, "SELECT * FROM payments WHERE flat_id = ? AND status = 'PENDING_VERIFICATION' ORDER BY created_at", flatId)
+      .map((p) => ({ id: p.id, fromMemberId: p.from_member_id, toMemberId: p.to_member_id, createdBy: p.created_by, amount: p.amount_paise, paidOn: p.paid_on })),
   };
+}
+
+/** An answered or withdrawn request no longer needs the receiver's attention. */
+function closeRequest(db: DB, p: PaymentRow) {
+  const r = run(db, "UPDATE notifications SET read_at = ? WHERE payment_id = ? AND kind = 'PAYMENT_REQUEST' AND read_at IS NULL", nowIso(), p.id);
+  if (r.changes) recordChange(db, 'notification', p.id, 2, 'UPSERT', p.to_member_id);
 }
 
 export function registerPaymentRoutes(app: FastifyInstance, db: DB) {
@@ -100,15 +112,19 @@ export function registerPaymentRoutes(app: FastifyInstance, db: DB) {
       if (existing.created_by !== actor.memberId) throw new AppError('CONFLICT', 'Idempotency key already used', 409);
       return reply.status(200).send({ ...paymentDto(db, existing.id), duplicateRequest: true });
     }
-    if (actor.role !== 'ADMIN' && body.fromMemberId !== actor.memberId) {
-      throw new AppError('FORBIDDEN', 'You can only record payments you made', 403);
+    if (actor.role !== 'ADMIN' && body.fromMemberId !== actor.memberId && body.toMemberId !== actor.memberId) {
+      throw new AppError('FORBIDDEN', 'You can only record payments you made or received', 403);
     }
     const id = newId();
     const dto = tx(db, () => {
       assertMember(db, actor, body.fromMemberId);
       assertMember(db, actor, body.toMemberId);
-      // Admin-recorded payments and payments recorded by the receiver are verified at once.
-      const verified = actor.role === 'ADMIN' || actor.memberId === body.toMemberId;
+      // Only the receiver can say the money arrived, so everyone else's entry waits for them. Admins too.
+      const verified = actor.memberId === body.toMemberId;
+      const receiver = get<{ active: number; display_name: string }>(db, 'SELECT active, display_name FROM members WHERE id = ?', body.toMemberId)!;
+      if (!verified && !receiver.active) {
+        throw new AppError('VALIDATION', `${receiver.display_name} has left the flat and cannot approve this. An admin can make them active again first.`, 400);
+      }
       const now = nowIso();
       run(db, `INSERT INTO payments (id, flat_id, from_member_id, to_member_id, amount_paise, paid_on, method, reference, notes, kind, status,
                  idempotency_key, created_by, created_at, verified_by, verified_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -116,6 +132,7 @@ export function registerPaymentRoutes(app: FastifyInstance, db: DB) {
         'PAYMENT', verified ? 'VERIFIED' : 'PENDING_VERIFICATION', body.idempotencyKey, actor.memberId, now,
         verified ? actor.memberId : null, verified ? now : null);
       if (verified) allocateOutstanding(db, body.fromMemberId);
+      else notify(db, body.toMemberId, 'PAYMENT_REQUEST', id);
       const dup = get<{ id: string }>(db, `SELECT id FROM payments WHERE id != ? AND flat_id = ? AND kind = 'PAYMENT' AND status != 'REJECTED'
           AND from_member_id = ? AND to_member_id = ? AND amount_paise = ? AND paid_on = ? AND COALESCE(reference,'') = COALESCE(?, '')`,
         id, actor.flatId, body.fromMemberId, body.toMemberId, body.amount, body.paidOn, body.reference ?? null);
@@ -134,12 +151,36 @@ export function registerPaymentRoutes(app: FastifyInstance, db: DB) {
     tx(db, () => {
       const p = get<PaymentRow>(db, 'SELECT * FROM payments WHERE id = ?', id);
       if (!p || p.flat_id !== actor.flatId) throw notFound('Payment');
-      if (actor.role !== 'ADMIN' && actor.memberId !== p.to_member_id) throw new AppError('FORBIDDEN', 'Only the receiver or an admin can verify', 403);
+      if (actor.memberId !== p.to_member_id) throw new AppError('FORBIDDEN', 'Only the person who received the money can approve this', 403);
+      // A repeated tap with the same answer changes nothing and counts once.
+      if (p.status === decision && !isCancelled(p)) return;
       if (p.status !== 'PENDING_VERIFICATION') throw new AppError('CONFLICT', 'This payment was already reviewed', 409);
       run(db, 'UPDATE payments SET status = ?, verified_by = ?, verified_at = ? WHERE id = ?', decision, actor.memberId, nowIso(), id);
       if (decision === 'VERIFIED') allocateOutstanding(db, p.from_member_id);
       audit(db, actor, decision === 'VERIFIED' ? 'verify' : 'reject', 'payment', id, { status: p.status }, { status: decision });
       recordChange(db, 'payment', id, 2);
+      closeRequest(db, p);
+      for (const m of new Set([p.from_member_id, p.created_by])) if (m !== actor.memberId) notify(db, m, decision === 'VERIFIED' ? 'PAYMENT_APPROVED' : 'PAYMENT_REJECTED', id);
+    });
+    return paymentDto(db, id);
+  });
+
+  // Whoever recorded or made a payment can withdraw it until the receiver answers, so it never waits forever.
+  app.post('/api/v1/payments/:id/cancel', async (req) => {
+    const actor = requireActor(req);
+    const { id } = req.params as { id: string };
+    tx(db, () => {
+      const p = get<PaymentRow>(db, 'SELECT * FROM payments WHERE id = ?', id);
+      if (!p || p.flat_id !== actor.flatId) throw notFound('Payment');
+      if (actor.memberId === p.to_member_id || (actor.memberId !== p.created_by && actor.memberId !== p.from_member_id)) {
+        throw new AppError('FORBIDDEN', 'Only the person who recorded or made this payment can cancel it', 403);
+      }
+      if (isCancelled(p)) return;
+      if (p.status !== 'PENDING_VERIFICATION') throw new AppError('CONFLICT', 'This payment was already reviewed', 409);
+      run(db, "UPDATE payments SET status = 'REJECTED', verified_by = ?, verified_at = ? WHERE id = ?", actor.memberId, nowIso(), id);
+      audit(db, actor, 'cancel', 'payment', id, { status: p.status }, { status: 'REJECTED', cancelled: true });
+      recordChange(db, 'payment', id, 2);
+      closeRequest(db, p);
     });
     return paymentDto(db, id);
   });

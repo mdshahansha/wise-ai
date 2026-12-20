@@ -16,8 +16,9 @@ import { useMembers } from '../hooks/useReference';
 import { submitOrQueue } from '../offline/syncEngine';
 import { useTranslation } from '../localization';
 import { useAppSelector } from '../store';
-import { PAYMENT_METHODS, type CreatePaymentRequest, type PaymentDto, type PaymentMethod } from '../types/api';
+import { PAYMENT_METHODS, type BalancesDto, type CreatePaymentRequest, type PaymentDto, type PaymentMethod } from '../types/api';
 import { currentYearMonth, isIsoDate, todayIso } from '../utils/date';
+import { WaitingPayments } from '../components/WaitingPayments';
 import { uuidv4 } from '../utils/id';
 import { formatRupees, parseRupees } from '../utils/money';
 
@@ -29,9 +30,11 @@ export function PaymentsScreen() {
   const thisMonth = currentYearMonth();
   const [month, setMonth] = useState(thisMonth);
   const payments = useApi<PaymentDto[]>(`/payments?month=${month}`);
+  const balances = useApi<BalancesDto>(`/balances?month=${month}`);
   const members = useMembers();
+  const { reload: reloadB } = balances;
   const { reload: reloadP } = payments;
-  const reloadAll = useCallback(() => { reloadP().catch(() => undefined); }, [reloadP]);
+  const reloadAll = useCallback(() => { reloadB().catch(() => undefined); reloadP().catch(() => undefined); }, [reloadB, reloadP]);
   useFocusEffect(reloadAll);
 
   // Record-payment form
@@ -68,8 +71,10 @@ export function PaymentsScreen() {
     catch (e) { setMsg({ tone: 'error', text: t(errorKey(e), { defaultValue: errorKey(e) }) }); }
   };
 
-  const others = members.active.filter((m) => m.id !== fromId);
-  const statusLabel = (p: PaymentDto) => (p.kind === 'REVERSAL' ? t('pay.reversal') : p.reversedBy ? t('pay.reversed') : t(`pay.status.${p.status}`));
+  // Members record money they paid or received; admins can also record it for two other people.
+  const others = members.active.filter((m) => m.id !== fromId && (isAdmin || fromId === me.id || m.id === me.id));
+  const changeFrom = (id: string) => { setFromId(id); if (id === toId || (!isAdmin && id !== me.id)) setToId(id === me.id ? null : me.id); };
+  const statusLabel = (p: PaymentDto) => (p.cancelled ? t('pay.cancelled') : p.kind === 'REVERSAL' ? t('pay.reversal') : p.reversedBy ? t('pay.reversed') : t(`pay.status.${p.status}`));
 
   return (
     <Screen testID="screen-payments">
@@ -78,15 +83,13 @@ export function PaymentsScreen() {
       <MonthSelector value={month} onChange={setMonth} max={thisMonth} />
       {msg ? <Banner testID="pay-message" tone={msg.tone} text={msg.text} /> : null}
 
+      <WaitingPayments waiting={balances.data?.waiting ?? []} meId={me.id} nameOf={members.nameOf} onChanged={reloadAll} />
+
       {!open ? <Button testID="btn-open-payment" kind="secondary" title={t('pay.recordPayment')} onPress={() => { setOpen(true); setMsg(null); }} /> : (
         <Card>
           <AppText variant="heading">{t('pay.recordPayment')}</AppText>
-          {isAdmin ? (
-            <>
-              <AppText variant="label" tone="secondary">{t('pay.from')}</AppText>
-              <Chips testID="pay-from" label={t('pay.from')} options={members.active.map((m) => ({ value: m.id, label: m.displayName }))} selected={[fromId]} onToggle={setFromId} />
-            </>
-          ) : null}
+          <AppText variant="label" tone="secondary">{t('pay.from')}</AppText>
+          <Chips testID="pay-from" label={t('pay.from')} options={members.active.map((m) => ({ value: m.id, label: m.displayName }))} selected={[fromId]} onToggle={changeFrom} />
           <AppText variant="label" tone="secondary">{t('pay.to')}</AppText>
           <Chips testID="pay-to" label={t('pay.to')} options={others.map((m) => ({ value: m.id, label: m.displayName }))} selected={toId ? [toId] : []} onToggle={setToId} />
           <TextField testID="input-pay-amount" label={t('add.amount')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00"
@@ -108,7 +111,7 @@ export function PaymentsScreen() {
           : !payments.data ? <Loading />
           : payments.data.length === 0 ? <Empty text={t('pay.none')} />
           : payments.data.map((p, i, arr) => {
-            const canVerify = p.status === 'PENDING_VERIFICATION' && p.kind === 'PAYMENT' && (isAdmin || p.toMemberId === me.id);
+            const canVerify = p.status === 'PENDING_VERIFICATION' && p.kind === 'PAYMENT' && p.toMemberId === me.id;
             return (
               <Row key={p.id} testID={`payment-${p.id}`}
                 title={`${members.nameOf(p.fromMemberId)} → ${members.nameOf(p.toMemberId)}`}

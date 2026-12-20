@@ -3,6 +3,7 @@ import type { BalancesDto, ExpenseDto, MonthlyReportDto, TrendReportDto } from '
 import { BedDouble, CalendarDays, ChartNoAxesCombined, CircleAlert, Plus, Receipt, Users, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { CoreHero } from './CoreHero';
+import { WaitingPayments } from '../../components/WaitingPayments';
 import { ChampionArena } from '../../components/champions/ChampionArena';
 import { useThemeStore } from '../../theme/themeStore';
 import { Link } from 'react-router-dom';
@@ -67,6 +68,8 @@ export default function DashboardPage() {
           <MonthlySelector value={month} onChange={setMonth} max={thisMonth} />
         </div>
       </div>
+
+      <WaitingPayments waiting={balances.data?.waiting ?? []} meId={meId} nameOf={nameOf} onChanged={() => { balances.reload(); report.reload(); expenses.reload(); }} />
 
       {r && (
         <section className={`hero${skin === 'doomsday' ? ' hero-core' : ''}`} aria-label="This month at a glance">

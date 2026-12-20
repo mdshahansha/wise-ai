@@ -117,17 +117,17 @@
     "reference": "المرجع (اختياري)",
     "save": "حفظ الدفعة",
     "recorded": "تم تسجيل الدفعة.",
-    "recordedPending": "تم تسجيل الدفعة. تُحتسب بعد تأكيد المستلم.",
+    "recordedPending": "تم تسجيل الدفعة. بانتظار موافقة المستلم.",
     "history": "دفعات هذا الشهر",
     "none": "لا توجد دفعات هذا الشهر.",
-    "verify": "تأكيد",
-    "reject": "رفض",
+    "verify": "استلمت",
+    "reject": "لم أستلم",
     "reversal": "عكس",
     "reversed": "معكوسة",
     "status": {
-      "PENDING_VERIFICATION": "بانتظار التأكيد",
+      "PENDING_VERIFICATION": "بانتظار الموافقة",
       "VERIFIED": "مؤكدة",
-      "REJECTED": "مرفوضة"
+      "REJECTED": "لم تُستلم"
     },
     "methods": {
       "UPI": "UPI",
@@ -136,7 +136,13 @@
       "CARD": "بطاقة",
       "OTHER": "أخرى"
     },
-    "queued": "تم حفظ الدفعة على هذا الهاتف. ستُرسل عند توفر الخادم."
+    "queued": "تم حفظ الدفعة على هذا الهاتف. ستُرسل عند توفر الخادم.",
+    "cancelled": "ملغاة",
+    "cancel": "إلغاء الدفعة",
+    "waitingTitle": "بانتظار الموافقة",
+    "waitingHint": "تتغير الأرصدة بعد الموافقة.",
+    "waitingMine": "{{amount}} بانتظار موافقة {{to}}",
+    "waitingOther": "{{amount}} من {{from}}، بانتظار موافقة {{to}}"
   },
   "rm": {
     "title": "Rentomojo",
@@ -211,14 +217,10 @@
   "notify": {
     "channel": "التذكيرات",
     "setting": "التذكيرات",
-    "settingHint": "الدفعات التي تنتظر تأكيدك، وحصصك المستحقة أو المتأخرة.",
+    "settingHint": "تحديثات الدفعات، وحصصك المستحقة أو المتأخرة.",
     "on": "تشغيل",
     "off": "إيقاف",
     "denied": "الإشعارات محظورة لتطبيق FlatMate. اسمح بها من إعدادات الهاتف.",
-    "verify": {
-      "title": "دفعة بانتظار التأكيد",
-      "body": "يقول {{from}} إنه دفع لك {{amount}}."
-    },
     "overdue": {
       "title": "دفعة متأخرة",
       "body": "{{title}}: ما زال عليك {{amount}} (مستحق {{date}})."
@@ -226,6 +228,10 @@
     "dueSoon": {
       "title": "دفعة مستحقة قريبًا",
       "body": "{{title}}: {{amount}} مستحق في {{date}}."
+    },
+    "payment": {
+      "title": "تحديث دفعة",
+      "body": "افتح FlatMate لعرضه."
     }
   },
   "core": {
@@ -244,5 +250,21 @@
     "damaged": "الدرع متضرر",
     "critical": "حرج",
     "defeated": "مهزوم"
+  },
+  "inbox": {
+    "title": "الإشعارات",
+    "unread": "{{count}} غير مقروء",
+    "empty": "لا شيء بعد. ستظهر هنا الإشعارات عندما يدفع لك أحد أو يرد على دفعة منك.",
+    "markAll": "تعليم الكل كمقروء",
+    "markRead": "تعليم كمقروء",
+    "request": "يقول {{from}} إنه دفع لك {{amount}}",
+    "requestBy": "سجّل {{by}} أن {{from}} دفع لك {{amount}}",
+    "approvedMine": "استلم {{to}} مبلغك {{amount}}",
+    "approvedOther": "استلم {{to}} مبلغ {{amount}} من {{from}}",
+    "rejectedMine": "يقول {{to}} إن مبلغك {{amount}} لم يصل",
+    "rejectedOther": "يقول {{to}} إن مبلغ {{amount}} من {{from}} لم يصل",
+    "former": "زميل سكن سابق",
+    "youConfirmed": "لقد أكدت هذا",
+    "youRejected": "قلت إنه لم يصل"
   }
 }

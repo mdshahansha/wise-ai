@@ -15,6 +15,8 @@ import { useTheme } from '../theme/ThemeProvider';
 import { layout, radius, spacing } from '../theme/tokens';
 import type { BalancesDto, MonthlyReportDto } from '../types/api';
 import { CoreHero } from '../components/CoreHero';
+import { NotificationsButton } from '../components/NotificationsButton';
+import { WaitingPayments } from '../components/WaitingPayments';
 import { ChampionArena } from '../components/ChampionArena';
 import { Reveal } from '../components/Reveal';
 import { currentYearMonth, formatMonth } from '../utils/date';
@@ -38,9 +40,13 @@ export function HomeScreen() {
     <SafeAreaView testID="screen-home" edges={['top']} style={[styles.root, { backgroundColor: colors.bg }]}>
       <ScrollView contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={report.loading && !!r} onRefresh={() => { report.reload(); members.reload(); balances.reload(); }} tintColor={colors.primary} />}>
-        <AppText variant="title">{t('home.greeting', { name: me.member.displayName.split(' ')[0] })}</AppText>
+        <View style={styles.top}>
+          <AppText variant="title" style={styles.greeting}>{t('home.greeting', { name: me.member.displayName.split(' ')[0] })}</AppText>
+          <NotificationsButton />
+        </View>
         <MonthSelector value={month} onChange={setMonth} max={thisMonth} />
         <SyncBanner />
+        <WaitingPayments waiting={balances.data?.waiting ?? []} meId={me.member.id} nameOf={members.nameOf} onChanged={() => { balances.reload(); report.reload(); }} />
 
         {report.error && !r ? <ErrorState message={report.error} onRetry={report.reload} /> : !r ? <Loading /> : (
           <>
@@ -102,6 +108,8 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  greeting: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs },
   heroDoom: { borderWidth: 1, borderRadius: radius.md, borderTopColor: '#E0A93F55' },

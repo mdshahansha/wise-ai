@@ -42,6 +42,7 @@ export function ProfileScreen() {
       <AppText variant="title">{me?.member.displayName}</AppText>
       <AppText tone="secondary">{me ? `${me.flat.name} · ${t(me.member.role === 'ADMIN' ? 'profile.admin' : 'profile.member')}` : ''}</AppText>
 
+      <Button testID="btn-open-notifications" kind="secondary" title={t('inbox.title')} onPress={() => nav.navigate('Notifications')} />
       <Button testID="btn-open-reports" kind="secondary" title={t('reports.title')} onPress={() => nav.navigate('Reports')} />
       <Button testID="btn-open-rentomojo" kind="secondary" title={t('rm.title')} onPress={() => nav.navigate('Rentomojo')} />
 

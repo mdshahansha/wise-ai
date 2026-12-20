@@ -5,31 +5,26 @@ import { localStore } from '../src/offline/localStore';
 import { prefs } from '../src/storage/prefs';
 import { makeStore } from '../src/store';
 import { restoreSession } from '../src/store/authSlice';
-import type { ExpenseDto, PaymentDto } from '../src/types/api';
+import type { ExpenseDto, NotificationDto } from '../src/types/api';
 
-const pay = (o: Partial<PaymentDto>): PaymentDto => ({ id: 'p1', fromMemberId: 'b', toMemberId: 'me', amount: 60000, paidOn: '2026-12-01', method: 'UPI', reference: null, notes: null,
-  kind: 'PAYMENT', reversesPaymentId: null, reversedBy: null, status: 'PENDING_VERIFICATION', createdBy: 'b', createdAt: '', verifiedBy: null, verifiedAt: null, allocated: 0, ...o });
+const note = (o: Partial<NotificationDto>): NotificationDto => ({ id: 'n1', kind: 'PAYMENT_REQUEST', createdAt: '', readAt: null,
+  payment: { id: 'p1', fromMemberId: 'b', toMemberId: 'me', createdBy: 'b', amount: 60000, paidOn: '2026-12-01', status: 'PENDING_VERIFICATION', cancelled: false }, ...o });
 const exp = (o: Partial<ExpenseDto>): ExpenseDto => ({ id: 'e1', periodYm: '2026-12', categoryId: 'c', source: 'SHARED', title: 'Electricity', description: null, notes: null, total: 240000,
   expenseDate: '2026-12-01', billingFrom: null, billingTo: null, dueDate: '2026-12-04', allocationMethod: 'EQUAL', status: 'CONFIRMED', createdBy: 'me', version: 1, createdAt: '', updatedAt: '',
   shares: [{ memberId: 'me', amount: 60000, paid: 0 }], payers: [], ...o });
-const base = { meId: 'me', isAdmin: false, today: '2026-12-05', nameOf: (id: string) => ({ b: 'Bimal' } as Record<string, string>)[id] ?? id };
+const base = { meId: 'me', today: '2026-12-05' };
 
 describe('computeReminders', () => {
-  it('payment waiting for my verification', () => {
-    expect(computeReminders({ ...base, payments: [pay({})], expenses: [] })).toEqual([{ key: 'verify:p1', kind: 'verify', params: { from: 'Bimal', amount: '₹600.00' } }]);
-  });
-  it('ignores payments to others unless admin, verified ones and reversals', () => {
-    const ps = [pay({ toMemberId: 'x' }), pay({ id: 'p2', status: 'VERIFIED' }), pay({ id: 'p3', kind: 'REVERSAL' })];
-    expect(computeReminders({ ...base, payments: ps, expenses: [] })).toEqual([]);
-    expect(computeReminders({ ...base, isAdmin: true, payments: ps, expenses: [] }).map((r) => r.key)).toEqual(['verify:p1']);
+  it('unread payment notifications, with no name or amount', () => {
+    expect(computeReminders({ ...base, notifications: [note({}), note({ id: 'n2', readAt: 'x' })], expenses: [] })).toEqual([{ key: 'n:n1', kind: 'payment', params: {} }]);
   });
   it('overdue, due soon, and not yet due', () => {
     const es = [exp({}), exp({ id: 'e2', dueDate: '2026-12-07' }), exp({ id: 'e3', dueDate: '2026-12-08' })];
-    expect(computeReminders({ ...base, payments: [], expenses: es }).map((r) => r.key)).toEqual(['overdue:e1', 'dueSoon:e2']);
+    expect(computeReminders({ ...base, notifications: [], expenses: es }).map((r) => r.key)).toEqual(['overdue:e1', 'dueSoon:e2']);
   });
   it('skips paid shares, drafts, voids, no due date, and expenses I am not in', () => {
     const es = [exp({ shares: [{ memberId: 'me', amount: 60000, paid: 60000 }] }), exp({ status: 'DRAFT' }), exp({ status: 'VOID' }), exp({ dueDate: null }), exp({ shares: [{ memberId: 'x', amount: 1, paid: 0 }] })];
-    expect(computeReminders({ ...base, payments: [], expenses: es })).toEqual([]);
+    expect(computeReminders({ ...base, notifications: [], expenses: es })).toEqual([]);
   });
 });
 
@@ -45,7 +40,7 @@ describe('checkReminders', () => {
     fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation((url) => {
       const u = String(url);
       const body = u.endsWith('/auth/me') ? ME : u.endsWith('/members') ? [{ id: 'b', displayName: 'Bimal' }]
-        : u.includes('/payments?month=2026-12') ? [pay({})]
+        : u.endsWith('/notifications') ? { unread: 1, items: [note({})] }
         : u.includes('/expenses?month=2026-12') ? [exp({})] : [];
       return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) } as Response);
     });
@@ -56,7 +51,7 @@ describe('checkReminders', () => {
 
   it('shows each reminder once', async () => {
     expect(await checkReminders(ME)).toBe(2);
-    expect((notifee.displayNotification as jest.Mock).mock.calls.map((c) => c[0].title)).toEqual(['Payment to verify', 'Payment overdue']);
+    expect((notifee.displayNotification as jest.Mock).mock.calls.map((c) => c[0].title)).toEqual(['Payment update', 'Payment overdue']);
     expect(await checkReminders(ME)).toBe(0);
     expect(notifee.displayNotification).toHaveBeenCalledTimes(2);
   });

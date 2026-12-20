@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { computeNetBalances, suggestSettlements, type LedgerExpense, type LedgerPayment } from '@flatmate/financial-engine';
+import { computeNetBalances, type LedgerExpense, type LedgerPayment } from '@flatmate/financial-engine';
 import {
   createPaymentRequest, reversePaymentRequest, verifyPaymentRequest, yearMonth,
   type BalancesDto, type PaymentDto, type PaymentMethod,
@@ -76,7 +76,6 @@ export function balances(db: DB, flatId: string, month: string): BalancesDto {
       memberId: id, net: net.get(id) ?? 0, monthResponsibility: resp.get(id) ?? 0,
       monthPaidForHousehold: paidFor.get(id) ?? 0, pendingVerification: pending.get(id) ?? 0,
     })),
-    settlements: suggestSettlements(net).map((t) => ({ fromMemberId: t.fromMemberId, toMemberId: t.toMemberId, amount: t.amount })),
   };
 }
 

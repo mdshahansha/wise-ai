@@ -1,7 +1,6 @@
 /** Shared layout for the Ledger Core: used by the 3D scene and the still SVG fallback. */
 
 export interface CoreMember { id: string; name: string; /** Net balance in paise: positive is owed money, negative owes. */ net: number }
-export interface CoreFlow { from: string; to: string; amount: number }
 
 export interface PlacedMember extends CoreMember {
   /** Orbit radius in scene units. */

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useThemeStore } from '../../theme/themeStore';
-import { placeMembers, positionOf, RINGS, TILTS, type CoreFlow, type CoreMember } from './layout';
+import { placeMembers, positionOf, RINGS, TILTS, type CoreMember } from './layout';
 
 const Scene = lazy(() => import('./LedgerCoreScene'));
 
 /**
  * Whether this device should get the live 3D core. Everyone else gets the still SVG core,
- * which shows the same members and flows.
+ * which shows the same members.
  */
 export function canRender3d(): boolean {
   if (typeof window === 'undefined') return false;
@@ -39,7 +39,7 @@ export function useActive(ref: React.RefObject<HTMLElement>) {
 }
 
 /** Still core: same layout as the 3D scene, projected flat. Used as fallback and while the 3D chunk loads. */
-export function StillCore({ members, flows, selected }: { members: CoreMember[]; flows: CoreFlow[]; selected: string | null }) {
+export function StillCore({ members, selected }: { members: CoreMember[]; selected: string | null }) {
   const placed = placeMembers(members);
   const pos = new Map(placed.map((p) => [p.id, positionOf(p)]));
   const S = 52;
@@ -57,12 +57,6 @@ export function StillCore({ members, flows, selected }: { members: CoreMember[];
       ))}
       <circle cx="160" cy="150" r="60" fill="url(#still-heart)" />
       <polygon points="160,104 200,127 200,173 160,196 120,173 120,127" fill="none" stroke="#e0a93f" strokeOpacity=".45" />
-      {flows.map((f) => {
-        const a = pt(f.from); const b = pt(f.to);
-        if (!a || !b) return null;
-        const on = !selected || selected === f.from || selected === f.to;
-        return <path key={`${f.from}-${f.to}`} d={`M${a.x},${a.y} Q${(a.x + b.x) / 2},${(a.y + b.y) / 2 - 50} ${b.x},${b.y}`} fill="none" stroke="#4da8ff" strokeOpacity={on ? 0.8 : 0.15} strokeWidth="1.5" />;
-      })}
       {placed.map((p) => {
         const c = pt(p.id)!;
         const fill = p.net > 0 ? '#2fb672' : p.net < 0 ? '#f97316' : '#b9c6bd';
@@ -74,14 +68,13 @@ export function StillCore({ members, flows, selected }: { members: CoreMember[];
 
 export interface LedgerCoreProps {
   members: CoreMember[];
-  flows: CoreFlow[];
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   className?: string;
 }
 
 /** The Ledger Core: live 3D when the device can afford it, otherwise the still core. */
-export function LedgerCore({ members, flows, selected = null, onSelect = () => undefined, className }: LedgerCoreProps) {
+export function LedgerCore({ members, selected = null, onSelect = () => undefined, className }: LedgerCoreProps) {
   const ref = useRef<HTMLDivElement>(null);
   const active = useActive(ref);
   const dark = useThemeStore((s) => s.resolved) === 'dark';
@@ -89,11 +82,11 @@ export function LedgerCore({ members, flows, selected = null, onSelect = () => u
   return (
     <div ref={ref} className={`ledger-core ${className ?? ''}`}>
       {live ? (
-        <Suspense fallback={<StillCore members={members} flows={flows} selected={selected} />}>
-          <Scene members={members} flows={flows} selected={selected} onSelect={onSelect} dark={dark} active={active} />
+        <Suspense fallback={<StillCore members={members} selected={selected} />}>
+          <Scene members={members} selected={selected} onSelect={onSelect} dark={dark} active={active} />
         </Suspense>
       ) : (
-        <StillCore members={members} flows={flows} selected={selected} />
+        <StillCore members={members} selected={selected} />
       )}
     </div>
   );

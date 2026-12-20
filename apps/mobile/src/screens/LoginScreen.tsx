@@ -24,7 +24,7 @@ export function LoginScreen() {
   const submit = () => { if (username.trim() && password) dispatch(login({ username, password })).catch(() => undefined); };
   return (
     <Screen testID="screen-login" center>
-      {skin === 'doomsday' && <View style={styles.core}><LedgerCore members={[]} flows={[]} size={220} assemble /></View>}
+      {skin === 'doomsday' && <View style={styles.core}><LedgerCore members={[]} size={220} assemble /></View>}
       <AppText variant="title">{t('login.title')}</AppText>
       <AppText tone="secondary" numberOfLines={1}>{hostUrl}</AppText>
       <Card>

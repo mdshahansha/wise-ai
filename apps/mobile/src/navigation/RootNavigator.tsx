@@ -59,7 +59,7 @@ export function RootNavigator() {
   const status = useAppSelector((s) => s.auth.status);
   const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   const body = status === 'booting'
-    ? <View testID="screen-boot" style={[styles.boot, { backgroundColor: colors.bg }]}>{skin === 'doomsday' ? <LedgerCore members={[]} flows={[]} size={240} assemble /> : <ActivityIndicator color={colors.primary} />}</View>
+    ? <View testID="screen-boot" style={[styles.boot, { backgroundColor: colors.bg }]}>{skin === 'doomsday' ? <LedgerCore members={[]} size={240} assemble /> : <ActivityIndicator color={colors.primary} />}</View>
     : status === 'needsHost' ? <HostScreen />
     : status === 'signedOut' ? <LoginScreen />
     : status === 'offline' ? <OfflineScreen />

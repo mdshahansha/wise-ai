@@ -1,6 +1,6 @@
 import { formatRupees } from '@flatmate/financial-engine';
 import { PAYMENT_METHODS, type BalancesDto, type MemberDto, type PaymentDto, type PaymentMethod } from '@flatmate/shared';
-import { Check, CreditCard, Plus, Undo2, X } from 'lucide-react';
+import { CreditCard, Plus, Undo2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ReusableModal } from '../../components/Dialogs';
 import { FormField } from '../../components/Inputs';
@@ -8,6 +8,7 @@ import { MemberAvatar } from '../../components/MemberAvatar';
 import { MoneyInput, toPaise } from '../../components/MoneyInput';
 import { MonthlySelector } from '../../components/MonthlySelector';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
+import { ReceivedButtons, WaitingPayments } from '../../components/WaitingPayments';
 import { useApi } from '../../hooks/useApi';
 import { useMembers } from '../../hooks/useReference';
 import { api, errorMessage } from '../../services/api';
@@ -19,7 +20,7 @@ import { newKey } from '../../utils/status';
 
 const METHOD_LABEL: Record<PaymentMethod, string> = { UPI: 'UPI', CASH: 'Cash', BANK_TRANSFER: 'Bank transfer', CARD: 'Card', OTHER: 'Other' };
 const STATUS: Record<PaymentDto['status'], { label: string; tone: string }> = {
-  PENDING_VERIFICATION: { label: 'Awaiting confirmation', tone: 'warning' },
+  PENDING_VERIFICATION: { label: 'Waiting for approval', tone: 'warning' },
   VERIFIED: { label: 'Confirmed', tone: 'success' },
   REJECTED: { label: 'Rejected', tone: 'error' },
 };
@@ -36,14 +37,6 @@ export default function PaymentsPage() {
   const nameOf = (id: string) => members.data?.find((m) => m.id === id)?.displayName ?? 'Unknown';
   const reload = () => { balances.reload(); payments.reload(); };
 
-  const decide = async (p: PaymentDto, decision: 'VERIFIED' | 'REJECTED') => {
-    try {
-      await api.post(`/payments/${p.id}/verify`, { decision });
-      toast.success(decision === 'VERIFIED' ? `Confirmed ${formatRupees(p.amount)} from ${nameOf(p.fromMemberId)}` : 'Payment rejected');
-      reload();
-    } catch (e) { toast.error(errorMessage(e)); }
-  };
-
   return (
     <div className="stack">
       <div className="page-head">
@@ -53,6 +46,8 @@ export default function PaymentsPage() {
           <button className="btn btn-primary" disabled={!members.data} onClick={() => setRecording(true)}><Plus size={16} />Record payment</button>
         </div>
       </div>
+
+      <WaitingPayments waiting={balances.data?.waiting ?? []} meId={me.member.id} nameOf={nameOf} onChanged={reload} />
 
       <section className="card">
         <div className="card-head"><h3 className="card-title">Balances</h3><span className="row-sub">All time, confirmed only</span></div>
@@ -87,7 +82,7 @@ export default function PaymentsPage() {
           : (
             <ul className="list">
               {payments.data.map((p) => {
-                const canDecide = p.status === 'PENDING_VERIFICATION' && (isAdmin || p.toMemberId === me.member.id);
+                const canDecide = p.status === 'PENDING_VERIFICATION' && p.toMemberId === me.member.id;
                 const reversal = p.kind === 'REVERSAL';
                 return (
                   <li className="list-row" key={p.id} style={{ flexWrap: 'wrap', opacity: p.reversedBy || p.status === 'REJECTED' ? 0.6 : 1 }}>
@@ -98,14 +93,11 @@ export default function PaymentsPage() {
                     </div>
                     <div className="row-end">
                       <span className="num" style={{ fontWeight: 600, textDecoration: p.reversedBy ? 'line-through' : undefined }}>{formatRupees(p.amount)}</span>
-                      {p.reversedBy ? <span className="badge badge-neutral">Reversed</span> : !reversal && <span className={`badge badge-${STATUS[p.status].tone}`}>{STATUS[p.status].label}</span>}
+                      {p.reversedBy ? <span className="badge badge-neutral">Reversed</span> : !reversal && <span className={`badge badge-${STATUS[p.status].tone}`}>{p.cancelled ? 'Cancelled' : STATUS[p.status].label}</span>}
                     </div>
                     {(canDecide || (isAdmin && p.status === 'VERIFIED' && !reversal && !p.reversedBy)) && (
                       <div className="row" style={{ flexBasis: '100%', justifyContent: 'flex-end' }}>
-                        {canDecide && <>
-                          <button className="btn btn-sm" onClick={() => void decide(p, 'REJECTED')}><X size={14} />Reject</button>
-                          <button className="btn btn-sm btn-primary" onClick={() => void decide(p, 'VERIFIED')}><Check size={14} />Confirm received</button>
-                        </>}
+                        {canDecide && <ReceivedButtons payment={p} from={nameOf(p.fromMemberId)} onDone={reload} />}
                         {isAdmin && p.status === 'VERIFIED' && !reversal && !p.reversedBy && <button className="btn btn-sm" onClick={() => setReversing(p)}><Undo2 size={14} />Reverse</button>}
                       </div>
                     )}
@@ -129,6 +121,9 @@ function RecordPaymentDialog({ members, onClose, onDone }: { members: MemberDto[
   // One key per dialog: double-taps and retries can never create two payments.
   const key = useMemo(newKey, []);
   const [from, setFrom] = useState(me.member.id);
+  // A member records money they paid or received; an admin can also record it for two other people.
+  const fromMe = from === me.member.id;
+  const changeFrom = (id: string) => { setFrom(id); if (!isAdmin || id === to) setTo(id === me.member.id ? active.find((m) => m.id !== id)?.id ?? '' : me.member.id); };
   const [to, setTo] = useState(active.find((m) => m.id !== me.member.id)?.id ?? '');
   const [amount, setAmount] = useState('');
   const [paidOn, setPaidOn] = useState(todayIso());
@@ -144,24 +139,24 @@ function RecordPaymentDialog({ members, onClose, onDone }: { members: MemberDto[
       const r = await api.submit<PaymentDto>('/payments', { idempotencyKey: key, fromMemberId: from, toMemberId: to, amount: paise, paidOn, method, reference: reference || undefined, notes: notes || undefined }, `Payment ${formatRupees(paise ?? 0)}`);
       if (r.queued) { toast.success('Saved on this device. It will be sent when the host is reachable.'); onDone(); onClose(); return; }
       const p = r.data;
-      toast.success(p.status === 'VERIFIED' ? 'Payment recorded and confirmed' : 'Payment recorded. Waiting for the receiver to confirm.');
+      toast.success(p.status === 'VERIFIED' ? 'Payment recorded and confirmed' : `Payment recorded. Waiting for ${members.find((m) => m.id === to)?.displayName ?? 'the receiver'} to approve it.`);
       if (p.possibleDuplicateOf) toast.error('A payment with the same details already exists. Check it is not a duplicate.');
       onDone(); onClose();
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
   return (
-    <ReusableModal open onOpenChange={(o) => !o && onClose()} title="Record payment" description="Payments can’t be edited later. An admin can reverse a mistake."
+    <ReusableModal open onOpenChange={(o) => !o && onClose()} title="Record payment" description={to === me.member.id ? 'You received this money, so it is confirmed at once. Payments can’t be edited later.' : 'Balances change once the receiver taps Received. Payments can’t be edited later. An admin can reverse a mistake.'}
       footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || !paise || !to || from === to} onClick={() => void submit()}>Record {paise ? formatRupees(paise) : ''}</button></>}>
       <div className="form mt-4">
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="form-row">
           <FormField label="From">{(p) => (
-            <select {...p} className="input" value={from} disabled={!isAdmin} onChange={(e) => setFrom(e.target.value)}>
+            <select {...p} className="input" value={from} onChange={(e) => changeFrom(e.target.value)}>
               {active.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
             </select>)}</FormField>
           <FormField label="To" error={from === to ? 'Choose someone else' : undefined}>{(p) => (
             <select {...p} className="input" value={to} onChange={(e) => setTo(e.target.value)}>
-              {active.filter((m) => m.id !== from).map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
+              {active.filter((m) => m.id !== from && (isAdmin || fromMe || m.id === me.member.id)).map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
             </select>)}</FormField>
         </div>
         <div className="form-row">

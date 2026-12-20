@@ -1,27 +1,24 @@
-import type { ExpenseDto, PaymentDto } from '../types/api';
+import type { ExpenseDto, NotificationDto } from '../types/api';
 import { formatRupees } from '../utils/money';
 
-export interface Reminder { key: string; kind: 'verify' | 'overdue' | 'dueSoon'; params: Record<string, string> }
+export interface Reminder { key: string; kind: 'payment' | 'overdue' | 'dueSoon'; params: Record<string, string> }
 
 const DAY = 86_400_000;
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 
 /**
  * What this member should be reminded about, from data the app already has:
- * - payments sent to them (or any, for an admin) waiting for verification
+ * - unread payment notifications from the host
  * - their own unpaid shares that are overdue, or due within DUE_SOON_DAYS
  * Each reminder has a stable key so it is shown once, not on every sync.
  */
 export const DUE_SOON_DAYS = 2;
 export function computeReminders(p: {
-  meId: string; isAdmin: boolean; today: string; payments: PaymentDto[]; expenses: ExpenseDto[]; nameOf: (id: string) => string;
+  meId: string; today: string; expenses: ExpenseDto[]; notifications: NotificationDto[];
 }): Reminder[] {
   const out: Reminder[] = [];
-  for (const pay of p.payments) {
-    if (pay.kind !== 'PAYMENT' || pay.status !== 'PENDING_VERIFICATION') continue;
-    if (pay.toMemberId !== p.meId && !p.isAdmin) continue;
-    out.push({ key: `verify:${pay.id}`, kind: 'verify', params: { from: p.nameOf(pay.fromMemberId), amount: formatRupees(pay.amount) } });
-  }
+  // No name or amount: this can show on a locked phone. The list inside the app has the details.
+  for (const n of p.notifications) if (!n.readAt) out.push({ key: `n:${n.id}`, kind: 'payment', params: {} });
   for (const e of p.expenses) {
     if (e.status !== 'CONFIRMED' || !e.dueDate) continue;
     const share = e.shares.find((s) => s.memberId === p.meId);

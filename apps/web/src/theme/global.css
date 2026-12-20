@@ -596,3 +596,14 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
   .champ-stage { height: max(220px, 72vh); }
   .ledger-core.core-stage { max-height: 72vh; }
 }
+
+/* ---------- Notifications and payment approval ---------- */
+.bell { position: relative; }
+.bell-count { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-full); background: var(--c-error); color: var(--c-surface); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.notif-list { margin: 0 0 var(--sp-2); max-height: min(60vh, 520px); overflow-y: auto; }
+.notif { display: grid; gap: 4px; padding: var(--sp-3); border-bottom: 1px solid var(--c-border); border-left: 3px solid transparent; }
+.notif.is-unread { border-left-color: var(--c-primary); background: var(--c-surface-2); }
+.notif.is-unread .notif-text { font-weight: 600; }
+.notif-text { overflow-wrap: anywhere; }
+.notif-actions:empty { display: none; }
+@media (max-width: 560px) { .waiting-row { flex-wrap: wrap; } .waiting-row > :last-child { margin-left: auto; } }

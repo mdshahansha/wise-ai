@@ -1,7 +1,7 @@
-import { Bell } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { ALL_NAV } from '../app/navigation';
 import { AllSectionsButton } from './MobileNavigation';
+import { NotificationBell } from './NotificationBell';
 import { SyncStatusIndicator } from './SyncStatusIndicator';
 
 export function AppHeader() {
@@ -13,9 +13,7 @@ export function AppHeader() {
       <div className="header-actions">
         <span className="hide-desktop"><SyncStatusIndicator /></span>
         <AllSectionsButton />
-        <button className="btn btn-ghost btn-icon" aria-label="Notifications (none yet)" title="Notifications">
-          <Bell size={18} strokeWidth={1.75} />
-        </button>
+        <NotificationBell />
       </div>
     </header>
   );

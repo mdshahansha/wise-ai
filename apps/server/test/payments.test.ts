@@ -75,7 +75,7 @@ describe('payments and balances', () => {
     expect(second.possibleDuplicateOf).toBeTruthy();
   });
 
-  it('members can only record their own payments; only receiver/admin verifies', async () => {
+  it('members can only record their own payments; only the receiver verifies', async () => {
     const { admin, riya, kabir } = await ctx();
     expect((await riya.send('POST', '/api/v1/payments', {
       idempotencyKey: randomUUID(), fromMemberId: kabir.memberId, toMemberId: admin.memberId, amount: 100, paidOn: '2026-12-05', method: 'CASH',
@@ -87,15 +87,85 @@ describe('payments and balances', () => {
     expect((await admin.send('POST', `/api/v1/payments/${p.id}/verify`, { decision: 'VERIFIED' })).statusCode).toBe(409);
   });
 
-  it('payment recorded by the receiver is verified immediately', async () => {
+  it('payment recorded by the receiver is confirmed at once, for members and admins', async () => {
     const { admin, riya, kabir } = await ctx();
-    // Kabir records that he received 100 from Riya.
-    const r = await kabir.send('POST', '/api/v1/payments', { idempotencyKey: randomUUID(), fromMemberId: riya.memberId, toMemberId: kabir.memberId, amount: 100, paidOn: '2026-12-05', method: 'CASH' });
-    expect(r.statusCode).toBe(403); // members may only record payments they made
-    const own = (await pay(riya, kabir.memberId, 100)).json();
+    const received = (c: Client) => c.send('POST', '/api/v1/payments', { idempotencyKey: randomUUID(), fromMemberId: riya.memberId, toMemberId: c.memberId, amount: 100, paidOn: '2026-12-05', method: 'CASH' });
+    expect((await received(kabir)).json().status).toBe('VERIFIED');
+    expect((await received(admin)).json().status).toBe('VERIFIED');
+    expect((await riya.get('/api/v1/notifications')).json()).toEqual({ unread: 0, items: [] });
+  });
+
+  it('an admin payment waits too, and an admin cannot approve for someone else', async () => {
+    const { admin, riya, kabir } = await ctx();
+    const own = (await pay(admin, riya.memberId, 5000)).json();
     expect(own.status).toBe('PENDING_VERIFICATION');
-    const adminRecorded = (await admin.send('POST', '/api/v1/payments', { idempotencyKey: randomUUID(), fromMemberId: riya.memberId, toMemberId: admin.memberId, amount: 100, paidOn: '2026-12-05', method: 'CASH' })).json();
-    expect(adminRecorded.status).toBe('VERIFIED');
+    const between = (await admin.send('POST', '/api/v1/payments', { idempotencyKey: randomUUID(), fromMemberId: riya.memberId, toMemberId: kabir.memberId, amount: 7000, paidOn: '2026-12-05', method: 'CASH' })).json();
+    expect(between.status).toBe('PENDING_VERIFICATION');
+    const before = (await admin.get('/api/v1/balances?month=2026-12')).json();
+    for (const id of [own.id, between.id]) for (const decision of ['VERIFIED', 'REJECTED']) {
+      expect((await admin.send('POST', `/api/v1/payments/${id}/verify`, { decision })).statusCode).toBe(403);
+    }
+    expect((await admin.get('/api/v1/balances?month=2026-12')).json()).toEqual(before);
+    expect(before.waiting).toHaveLength(2);
+    expect((await kabir.send('POST', `/api/v1/payments/${between.id}/verify`, { decision: 'VERIFIED' })).statusCode).toBe(200);
+    expect(await net(admin, kabir.memberId)).toBe(-107000);
+    // Both the payer and the admin who recorded it hear back.
+    for (const c of [riya, admin]) expect((await c.get('/api/v1/notifications')).json().items.map((n: { kind: string }) => n.kind)).toContain('PAYMENT_APPROVED');
+  });
+
+  it('approving twice counts once; the opposite answer is refused', async () => {
+    const { admin, riya } = await ctx();
+    const p = (await pay(riya, admin.memberId, 40000)).json();
+    const answer = (decision: string) => admin.send('POST', `/api/v1/payments/${p.id}/verify`, { decision });
+    expect((await answer('VERIFIED')).statusCode).toBe(200);
+    expect((await answer('VERIFIED')).statusCode).toBe(200);
+    expect((await answer('REJECTED')).statusCode).toBe(409);
+    expect(await net(admin, riya.memberId)).toBe(-60000);
+    expect(await net(admin, admin.memberId)).toBe(260000);
+    expect((await riya.get('/api/v1/notifications')).json()).toMatchObject({ unread: 1 });
+  });
+
+  it('notifications: receiver is asked, payer is told, only the owner sees and reads them', async () => {
+    const { admin, riya, kabir } = await ctx();
+    const p = (await pay(riya, admin.memberId, 40000)).json();
+    const list = async (c: Client) => (await c.get('/api/v1/notifications')).json();
+    const asked = await list(admin);
+    expect(asked).toMatchObject({ unread: 1, items: [{ kind: 'PAYMENT_REQUEST', readAt: null, payment: { id: p.id, fromMemberId: riya.memberId, amount: 40000, status: 'PENDING_VERIFICATION' } }] });
+    expect((await list(kabir)).items).toEqual([]);
+    await kabir.send('POST', '/api/v1/notifications/read', { ids: [asked.items[0].id] });
+    expect((await list(admin)).unread).toBe(1);
+    const before = await net(admin, riya.memberId);
+    await admin.send('POST', `/api/v1/payments/${p.id}/verify`, { decision: 'REJECTED' });
+    expect(await net(admin, riya.memberId)).toBe(before);
+    expect((await list(admin)).unread).toBe(0);
+    expect(await list(riya)).toMatchObject({ unread: 1, items: [{ kind: 'PAYMENT_REJECTED', payment: { cancelled: false } }] });
+    await riya.send('POST', '/api/v1/notifications/read', {});
+    expect((await list(riya)).unread).toBe(0);
+    // The change feed tells only the owner about their notification.
+    const feed = (await kabir.get('/api/v1/sync/pull?cursor=0')).json().changes;
+    expect(feed.some((x: { entity: string }) => x.entity === 'notification')).toBe(false);
+  });
+
+  it('a waiting payment can be cancelled by its recorder or payer, not by others or the receiver', async () => {
+    const { admin, riya, kabir } = await ctx();
+    const p = (await pay(riya, kabir.memberId, 100)).json();
+    const cancel = (c: Client) => c.send('POST', `/api/v1/payments/${p.id}/cancel`);
+    expect((await cancel(admin)).statusCode).toBe(403);
+    expect((await cancel(kabir)).statusCode).toBe(403);
+    expect((await cancel(riya)).json()).toMatchObject({ status: 'REJECTED', cancelled: true });
+    expect((await cancel(riya)).statusCode).toBe(200);
+    expect((await kabir.send('POST', `/api/v1/payments/${p.id}/verify`, { decision: 'VERIFIED' })).statusCode).toBe(409);
+    expect((await kabir.get('/api/v1/notifications')).json().unread).toBe(0);
+    expect((await admin.get('/api/v1/balances?month=2026-12')).json().waiting).toEqual([]);
+  });
+
+  it('refuses a payment to someone who left the flat, since nobody could approve it', async () => {
+    const { admin, riya, kabir } = await ctx();
+    const m = (await admin.get('/api/v1/members')).json().find((x: { id: string }) => x.id === kabir.memberId);
+    await admin.send('PATCH', `/api/v1/members/${m.id}`, { version: m.version, active: false });
+    const r = await pay(riya, kabir.memberId, 100);
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error.message).toMatch(/left the flat/);
   });
 
   it('reversal restores the balance and keeps history; payments cannot be edited or deleted', async () => {

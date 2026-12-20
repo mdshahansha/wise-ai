@@ -117,17 +117,17 @@
     "reference": "Reference (optional)",
     "save": "Save payment",
     "recorded": "Payment recorded.",
-    "recordedPending": "Payment recorded. It counts once the receiver verifies it.",
+    "recordedPending": "Payment recorded. Waiting for the receiver to approve it.",
     "history": "Payments this month",
     "none": "No payments this month.",
-    "verify": "Verify",
-    "reject": "Reject",
+    "verify": "Received",
+    "reject": "Not received",
     "reversal": "Reversal",
     "reversed": "Reversed",
     "status": {
-      "PENDING_VERIFICATION": "Awaiting verification",
-      "VERIFIED": "Verified",
-      "REJECTED": "Rejected"
+      "PENDING_VERIFICATION": "Waiting for approval",
+      "VERIFIED": "Confirmed",
+      "REJECTED": "Not received"
     },
     "methods": {
       "UPI": "UPI",
@@ -136,7 +136,13 @@
       "CARD": "Card",
       "OTHER": "Other"
     },
-    "queued": "Payment saved on this phone. It will be sent when the host is reachable."
+    "queued": "Payment saved on this phone. It will be sent when the host is reachable.",
+    "cancelled": "Cancelled",
+    "cancel": "Cancel payment",
+    "waitingTitle": "Waiting for approval",
+    "waitingHint": "Balances change once approved.",
+    "waitingMine": "{{amount}} waiting for {{to}}'s approval",
+    "waitingOther": "{{amount}} from {{from}}, waiting for {{to}}'s approval"
   },
   "rm": {
     "title": "Rentomojo",
@@ -211,14 +217,10 @@
   "notify": {
     "channel": "Reminders",
     "setting": "Reminders",
-    "settingHint": "Payments waiting for you to verify, and your shares that are due or overdue.",
+    "settingHint": "Payment updates, and your shares that are due or overdue.",
     "on": "On",
     "off": "Off",
     "denied": "Notifications are blocked for FlatMate. Allow them in the phone settings.",
-    "verify": {
-      "title": "Payment to verify",
-      "body": "{{from}} says they paid you {{amount}}."
-    },
     "overdue": {
       "title": "Payment overdue",
       "body": "{{title}}: you still owe {{amount}} (due {{date}})."
@@ -226,6 +228,10 @@
     "dueSoon": {
       "title": "Payment due soon",
       "body": "{{title}}: {{amount}} due on {{date}}."
+    },
+    "payment": {
+      "title": "Payment update",
+      "body": "Open FlatMate to see it."
     }
   },
   "core": {
@@ -244,5 +250,21 @@
     "damaged": "Armour damaged",
     "critical": "Critical",
     "defeated": "Defeated"
+  },
+  "inbox": {
+    "title": "Notifications",
+    "unread": "{{count}} unread",
+    "empty": "Nothing yet. You will hear here when someone pays you, or answers a payment of yours.",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "request": "{{from}} says they paid you {{amount}}",
+    "requestBy": "{{by}} recorded that {{from}} paid you {{amount}}",
+    "approvedMine": "{{to}} received your {{amount}}",
+    "approvedOther": "{{to}} received {{amount}} from {{from}}",
+    "rejectedMine": "{{to}} says your {{amount}} has not arrived",
+    "rejectedOther": "{{to}} says {{amount}} from {{from}} has not arrived",
+    "former": "A former flatmate",
+    "youConfirmed": "You confirmed this",
+    "youRejected": "You said it has not arrived"
   }
 }

@@ -1,23 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, Path, Polygon, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, Polygon, RadialGradient, Stop } from 'react-native-svg';
 import { haptics } from '../feedback/haptics';
 import { EASE, useReducedMotion } from '../theme/motion';
 
 /**
  * 2.5D Ledger Core for phones (react-native-svg). Same layout as the web 3D core:
  * the core in the middle, each flatmate on a tilted orbit sized by balance (emerald when
- * owed, orange when owing), open settlements as electric-blue arcs.
+ * owed, orange when owing).
  * Drag sideways to turn the system; tap a body to select it. Static between gestures, so
  * it costs nothing while you read the screen.
  */
 
 export interface CoreMember { id: string; name: string; net: number }
-export interface CoreFlow { from: string; to: string; amount: number }
 
 const RINGS = [1.7, 2.15, 2.6];
 const TILTS = [0.32, -0.22, 0.12];
-const C = { emerald: '#2FB672', deep: '#1F5C3A', gold: '#E0A93F', energy: '#4DA8FF', owe: '#F97316', even: '#B9C6BD' };
+const C = { emerald: '#2FB672', deep: '#1F5C3A', gold: '#E0A93F', owe: '#F97316', even: '#B9C6BD' };
 
 function place(members: CoreMember[], turn: number) {
   const biggest = Math.max(1, ...members.map((m) => Math.abs(m.net)));
@@ -33,8 +32,8 @@ function place(members: CoreMember[], turn: number) {
   });
 }
 
-export function LedgerCore({ members, flows, selected = null, onSelect, size = 300, assemble = false, testID }: {
-  members: CoreMember[]; flows: CoreFlow[]; selected?: string | null; onSelect?: (id: string | null) => void;
+export function LedgerCore({ members, selected = null, onSelect, size = 300, assemble = false, testID }: {
+  members: CoreMember[]; selected?: string | null; onSelect?: (id: string | null) => void;
   size?: number; assemble?: boolean; testID?: string;
 }) {
   const reduce = useReducedMotion();
@@ -91,13 +90,6 @@ export function LedgerCore({ members, flows, selected = null, onSelect, size = 3
           fill="#3C8A62" fillOpacity={0.35} stroke={C.gold} strokeOpacity={0.55} />
         <Polygon points={`${cx},${cy - 52} ${cx + 45},${cy - 26} ${cx + 45},${cy + 26} ${cx},${cy + 52} ${cx - 45},${cy + 26} ${cx - 45},${cy - 26}`}
           fill="none" stroke={C.gold} strokeOpacity={0.25} strokeDasharray="3 4" />
-        {flows.map((f) => {
-          const a = pt.get(f.from); const b = pt.get(f.to);
-          if (!a || !b) return null;
-          const on = !selected || selected === f.from || selected === f.to;
-          return <Path key={`${f.from}-${f.to}`} d={`M${a.x},${a.y} Q${(a.x + b.x) / 2},${(a.y + b.y) / 2 - 48} ${b.x},${b.y}`}
-            fill="none" stroke={C.energy} strokeOpacity={on ? 0.85 : 0.15} strokeWidth={selected && on ? 2.2 : 1.4} />;
-        })}
         {front.filter((p) => p.z >= 0).map((p) => <Body key={p.id} p={p} at={pt.get(p.id)!} S={S} selected={selected} onSelect={onSelect} />)}
       </Svg>
     </Animated.View>

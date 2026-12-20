@@ -14,7 +14,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
     { path: '/expenses', label: 'Expenses', icon: Receipt, phase: 3, description: 'Shared household bills and their splits.' },
     { path: '/extra', label: 'Extra Expenses', icon: PartyPopper, phase: 3, description: 'Parties, outings and anything with selected members.' },
     { path: '/rentomojo', label: 'Rentomojo Inventory', icon: Sofa, phase: 4, description: 'Rented furniture and appliances.' },
-    { path: '/payments', label: 'Payments', icon: CreditCard, phase: 4, description: 'Payments, verification and settlements.' },
+    { path: '/payments', label: 'Payments', icon: CreditCard, phase: 4, description: 'Balances, payments and verification.' },
   ] },
   { section: 'Household', items: [
     { path: '/members', label: 'Members', icon: Users, phase: 3, description: 'Flatmate profiles and balances.' },

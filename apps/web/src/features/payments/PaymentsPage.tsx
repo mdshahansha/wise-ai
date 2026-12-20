@@ -1,6 +1,6 @@
 import { formatRupees } from '@flatmate/financial-engine';
 import { PAYMENT_METHODS, type BalancesDto, type MemberDto, type PaymentDto, type PaymentMethod } from '@flatmate/shared';
-import { Check, CreditCard, HandCoins, Plus, Undo2, X } from 'lucide-react';
+import { Check, CreditCard, Plus, Undo2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ReusableModal } from '../../components/Dialogs';
 import { FormField } from '../../components/Inputs';
@@ -8,7 +8,6 @@ import { MemberAvatar } from '../../components/MemberAvatar';
 import { MoneyInput, toPaise } from '../../components/MoneyInput';
 import { MonthlySelector } from '../../components/MonthlySelector';
 import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/States';
-import { FlowLine } from '../../components/FlowLine';
 import { useApi } from '../../hooks/useApi';
 import { useMembers } from '../../hooks/useReference';
 import { api, errorMessage } from '../../services/api';
@@ -25,8 +24,6 @@ const STATUS: Record<PaymentDto['status'], { label: string; tone: string }> = {
   REJECTED: { label: 'Rejected', tone: 'error' },
 };
 
-interface Prefill { fromMemberId?: string; toMemberId?: string; amount?: number }
-
 export default function PaymentsPage() {
   const [ym, setYm] = useState(currentYearMonth());
   const me = useAuth((s) => s.me)!;
@@ -34,7 +31,7 @@ export default function PaymentsPage() {
   const members = useMembers();
   const balances = useApi<BalancesDto>(`/balances?month=${ym}`);
   const payments = useApi<PaymentDto[]>(`/payments?month=${ym}`);
-  const [record, setRecord] = useState<Prefill | null>(null);
+  const [recording, setRecording] = useState(false);
   const [reversing, setReversing] = useState<PaymentDto | null>(null);
   const nameOf = (id: string) => members.data?.find((m) => m.id === id)?.displayName ?? 'Unknown';
   const reload = () => { balances.reload(); payments.reload(); };
@@ -50,62 +47,37 @@ export default function PaymentsPage() {
   return (
     <div className="stack">
       <div className="page-head">
-        <div><h2 className="page-title">Payments</h2><p className="page-sub">Who owes whom, and every payment made between flatmates.</p></div>
+        <div><h2 className="page-title">Payments</h2><p className="page-sub">Each flatmate’s balance, and every payment made between flatmates.</p></div>
         <div className="row">
           <MonthlySelector value={ym} onChange={setYm} />
-          <button className="btn btn-primary" disabled={!members.data} onClick={() => setRecord({})}><Plus size={16} />Record payment</button>
+          <button className="btn btn-primary" disabled={!members.data} onClick={() => setRecording(true)}><Plus size={16} />Record payment</button>
         </div>
       </div>
 
-      <div className="grid grid-2-1">
-        <section className="card">
-          <div className="card-head"><h3 className="card-title">Balances</h3><span className="row-sub">All time, confirmed only</span></div>
-          {balances.loading && !balances.data ? <div className="card-pad"><LoadingSkeleton rows={4} height={28} /></div>
-            : balances.error ? <ErrorState description={balances.error} onRetry={balances.reload} />
-            : (
-              <ul className="list">
-                {balances.data!.members.map((b) => (
-                  <li className="list-row" key={b.memberId}>
-                    <MemberAvatar name={nameOf(b.memberId)} />
-                    <div className="row-main">
-                      <div className="row-title">{nameOf(b.memberId)}{b.memberId === me.member.id && <span className="muted"> (you)</span>}</div>
-                      <div className="row-sub">This month: share {formatRupees(b.monthResponsibility)} · paid for flat {formatRupees(b.monthPaidForHousehold)}</div>
-                    </div>
-                    <div className="row-end">
-                      <span className="num" style={{ fontWeight: 600, color: b.net < 0 ? 'var(--c-error)' : b.net > 0 ? 'var(--c-success)' : undefined }}>
-                        {b.net === 0 ? 'Settled' : formatRupees(Math.abs(b.net))}
-                      </span>
-                      <span className="row-sub">{b.net < 0 ? 'owes' : b.net > 0 ? 'is owed' : ''}{b.pendingVerification > 0 ? ` · ${formatRupees(b.pendingVerification)} awaiting` : ''}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-        </section>
-
-        <section className="card">
-          <div className="card-head"><h3 className="card-title">Settle up</h3><HandCoins size={16} className="muted" /></div>
-          {!balances.data ? <div className="card-pad"><LoadingSkeleton rows={2} /></div>
-            : balances.data.settlements.length === 0 ? <EmptyState icon={Check} title="All square" description="Nobody owes anything right now." />
-            : (
-              <ul className="list">
-                {balances.data.settlements.map((s) => {
-                  const canRecord = isAdmin || s.fromMemberId === me.member.id;
-                  return (
-                    <li className="list-row wrap" key={`${s.fromMemberId}-${s.toMemberId}`}>
-                      <span className="row" style={{ flex: 1, minWidth: 0 }}>
-                        <MemberAvatar name={nameOf(s.fromMemberId)} size={26} /><FlowLine /><MemberAvatar name={nameOf(s.toMemberId)} size={26} />
-                        <span className="row-sub" style={{ marginLeft: 4 }}>{nameOf(s.fromMemberId).split(' ')[0]} → {nameOf(s.toMemberId).split(' ')[0]}</span>
-                      </span>
-                      <span className="num fw-600">{formatRupees(s.amount)}</span>
-                      {canRecord && <button className="btn btn-sm" onClick={() => setRecord(s)}>Record</button>}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-        </section>
-      </div>
+      <section className="card">
+        <div className="card-head"><h3 className="card-title">Balances</h3><span className="row-sub">All time, confirmed only</span></div>
+        {balances.loading && !balances.data ? <div className="card-pad"><LoadingSkeleton rows={4} height={28} /></div>
+          : balances.error ? <ErrorState description={balances.error} onRetry={balances.reload} />
+          : (
+            <ul className="list">
+              {balances.data!.members.map((b) => (
+                <li className="list-row" key={b.memberId}>
+                  <MemberAvatar name={nameOf(b.memberId)} />
+                  <div className="row-main">
+                    <div className="row-title">{nameOf(b.memberId)}{b.memberId === me.member.id && <span className="muted"> (you)</span>}</div>
+                    <div className="row-sub">This month: share {formatRupees(b.monthResponsibility)} · paid for flat {formatRupees(b.monthPaidForHousehold)}</div>
+                  </div>
+                  <div className="row-end">
+                    <span className="num" style={{ fontWeight: 600, color: b.net < 0 ? 'var(--c-error)' : b.net > 0 ? 'var(--c-success)' : undefined }}>
+                      {b.net === 0 ? 'Even' : formatRupees(Math.abs(b.net))}
+                    </span>
+                    <span className="row-sub">{b.net < 0 ? 'owes' : b.net > 0 ? 'is owed' : ''}{b.pendingVerification > 0 ? ` · ${formatRupees(b.pendingVerification)} awaiting` : ''}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+      </section>
 
       <section className="card">
         <div className="card-head"><h3 className="card-title">Payments in this month</h3></div>
@@ -144,21 +116,21 @@ export default function PaymentsPage() {
           )}
       </section>
 
-      {record && members.data && <RecordPaymentDialog prefill={record} members={members.data} onClose={() => setRecord(null)} onDone={reload} />}
+      {recording && members.data && <RecordPaymentDialog members={members.data} onClose={() => setRecording(false)} onDone={reload} />}
       {reversing && <ReverseDialog payment={reversing} nameOf={nameOf} onClose={() => setReversing(null)} onDone={reload} />}
     </div>
   );
 }
 
-function RecordPaymentDialog({ prefill, members, onClose, onDone }: { prefill: Prefill; members: MemberDto[]; onClose: () => void; onDone: () => void }) {
+function RecordPaymentDialog({ members, onClose, onDone }: { members: MemberDto[]; onClose: () => void; onDone: () => void }) {
   const me = useAuth((s) => s.me)!;
   const isAdmin = me.member.role === 'ADMIN';
   const active = members.filter((m) => m.active);
   // One key per dialog: double-taps and retries can never create two payments.
   const key = useMemo(newKey, []);
-  const [from, setFrom] = useState(prefill.fromMemberId ?? me.member.id);
-  const [to, setTo] = useState(prefill.toMemberId ?? active.find((m) => m.id !== (prefill.fromMemberId ?? me.member.id))?.id ?? '');
-  const [amount, setAmount] = useState(prefill.amount ? (prefill.amount / 100).toFixed(2) : '');
+  const [from, setFrom] = useState(me.member.id);
+  const [to, setTo] = useState(active.find((m) => m.id !== me.member.id)?.id ?? '');
+  const [amount, setAmount] = useState('');
   const [paidOn, setPaidOn] = useState(todayIso());
   const [method, setMethod] = useState<PaymentMethod>('UPI');
   const [reference, setReference] = useState('');

@@ -42,7 +42,7 @@ There are three looks (Grand Line, Supernova, Doomsday), each with light and dar
 
 ## 2. Creative direction
 
-**Concept: "The Ledger Core."** The flat's money is a living system. At its centre is a dense metallic core: the month's total. Each flatmate is a body in orbit around it, and each orbit's pull is their balance. Debts are visible as light flowing between bodies. When everyone is settled, the system goes calm and the light comes to rest.
+**Concept: "The Ledger Core."** The flat's money is a living system. At its centre is a dense metallic core: the month's total. Each flatmate is a body in orbit around it, and each orbit's pull is their balance. When everyone is settled, the system goes calm and the light comes to rest.
 
 That makes the 3D object *the data itself*, not a decoration. It earns its place.
 
@@ -121,10 +121,10 @@ With `prefers-reduced-motion` (or the OS setting on mobile), every transition be
 | Screen | What changes | 3D? |
 |---|---|---|
 | **Sign-in** | Full-bleed environment. The Ledger Core spins up behind a glass sign-in panel. The title reveal is staggered. The core tilts slightly toward the cursor. | Yes (core, no data) |
-| **Dashboard** | Hero band: the Ledger Core with live data. Members orbit, sized by balance. Hovering or tapping a member highlights their flows and shows a hotspot card. Below it are instrument panels: my balance, month total, due soon and settle up. | Yes (core, live data) |
+| **Dashboard** | Hero band: the Ledger Core with live data. Members orbit, sized by balance. Hovering or tapping a member shows their balance. Below it are instrument panels: my balance, month total, and due soon. | Yes (core, live data) |
 | Members, member detail | Member cards get an orbit-ring avatar. Detail page has a mini balance gauge (SVG). | No |
 | Expenses, Extra | Instrument-list rows with mono amounts and the "Paid by" line kept. The add-expense dialog slides up as a glass bottom sheet, and saving plays the "commit" lock-in. | No |
-| Payments | Settle-up shows as flow lines between member chips (SVG), with an animated dash showing direction. | No |
+| Payments | Balances and payment history as instrument rows. | No |
 | Reports | Charts restyled: thin bars with a lit top edge, gridlines in steel and a hover crosshair. | No |
 | Rentomojo, Rooms, AI, Settings | Inherit panels, type and motion. Settings → Look shows live mini-previews. | No |
 | Empty, loading and error states | Empty: a dim wireframe core with a one-line call to action. Loading: a scanning line across the panel skeleton. Error: amber hairline with a retry button. | No |

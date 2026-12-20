@@ -1,12 +1,11 @@
-import { Environment, Lightformer, PerformanceMonitor, QuadraticBezierLine, Sparkles } from '@react-three/drei';
+import { Environment, Lightformer, PerformanceMonitor, Sparkles } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { placeMembers, positionOf, RINGS, TILTS, type CoreFlow, type CoreMember, type PlacedMember } from './layout';
+import { placeMembers, positionOf, RINGS, TILTS, type CoreMember, type PlacedMember } from './layout';
 
 export interface SceneProps {
   members: CoreMember[];
-  flows: CoreFlow[];
   selected: string | null;
   onSelect: (id: string | null) => void;
   /** Light or dark palette. */
@@ -91,39 +90,13 @@ function Body({ p, selected, dimmed, onSelect }: { p: PlacedMember; selected: bo
   );
 }
 
-/** Debt as light: an arc from the member who owes to the member who is owed, with a pulse travelling along it. */
-function Flow({ from, to, highlight, dimmed }: { from: [number, number, number]; to: [number, number, number]; highlight: boolean; dimmed: boolean }) {
-  const pulse = useRef<THREE.Mesh>(null);
-  const mid = useMemo<[number, number, number]>(() => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.9, (from[2] + to[2]) / 2], [from, to]);
-  const curve = useMemo(() => new THREE.QuadraticBezierCurve3(new THREE.Vector3(...from), new THREE.Vector3(...mid), new THREE.Vector3(...to)), [from, mid, to]);
-  const offset = useMemo(() => Math.random(), []);
-  useFrame((state) => {
-    if (!pulse.current) return;
-    const t = (state.clock.elapsedTime * 0.25 + offset) % 1;
-    pulse.current.position.copy(curve.getPoint(t));
-  });
-  return (
-    <>
-      <QuadraticBezierLine start={from} end={to} mid={mid} color={C.energy} lineWidth={highlight ? 2.2 : 1.1}
-        transparent opacity={dimmed ? 0.12 : highlight ? 0.95 : 0.5} />
-      {!dimmed && (
-        <mesh ref={pulse}>
-          <sphereGeometry args={[0.045, 12, 12]} />
-          <meshBasicMaterial color={C.energy} toneMapped={false} />
-        </mesh>
-      )}
-    </>
-  );
-}
-
 /** Whole system: slow drift, tilts toward the pointer, horizontal drag to turn it. */
-function System({ members, flows, selected, onSelect, dark }: Omit<SceneProps, 'active'>) {
+function System({ members, selected, onSelect, dark }: Omit<SceneProps, 'active'>) {
   const group = useRef<THREE.Group>(null);
   const drag = useRef<{ x: number; spin: number } | null>(null);
   const spin = useRef(0);
   const { gl } = useThree();
   const placed = useMemo(() => placeMembers(members), [members]);
-  const pos = useMemo(() => new Map(placed.map((p) => [p.id, positionOf(p)])), [placed]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -145,7 +118,7 @@ function System({ members, flows, selected, onSelect, dark }: Omit<SceneProps, '
     g.rotation.x += (0.18 - state.pointer.y * 0.12 - g.rotation.x) * k;
   });
 
-  const calm = flows.length === 0;
+  const calm = members.every((m) => m.net === 0);
   return (
     <group ref={group}>
       <Core calm={calm} />
@@ -153,13 +126,6 @@ function System({ members, flows, selected, onSelect, dark }: Omit<SceneProps, '
       {placed.map((p) => (
         <Body key={p.id} p={p} selected={selected === p.id} dimmed={!!selected && selected !== p.id} onSelect={onSelect} />
       ))}
-      {flows.map((f) => {
-        const a = pos.get(f.from);
-        const b = pos.get(f.to);
-        if (!a || !b) return null;
-        const involved = !selected || selected === f.from || selected === f.to;
-        return <Flow key={`${f.from}-${f.to}`} from={a} to={b} highlight={!!selected && involved} dimmed={!involved} />;
-      })}
     </group>
   );
 }

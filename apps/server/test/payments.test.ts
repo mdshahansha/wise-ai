@@ -53,7 +53,8 @@ describe('payments and balances', () => {
     expect((await shareOf(admin, bill.id, riya.memberId)).paid).toBe(100000);
     const bal = (await admin.get('/api/v1/balances?month=2026-12')).json();
     expect(bal.members.reduce((a: number, m: { net: number }) => a + m.net, 0)).toBe(0);
-    expect(bal.settlements).toEqual([{ fromMemberId: neha.memberId, toMemberId: admin.memberId, amount: 100000 }]);
+    expect(await net(admin, neha.memberId)).toBe(-100000);
+    expect(bal).not.toHaveProperty('settlements');
   });
 
   it('[S8] duplicate submissions with the same idempotency key create one payment', async () => {

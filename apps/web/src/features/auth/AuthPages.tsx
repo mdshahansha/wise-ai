@@ -12,7 +12,7 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
   const skin = useThemeStore((s) => s.skin);
   return (
     <div className="auth-wrap">
-      {skin === 'doomsday' && <LedgerCore members={[]} flows={[]} className="auth-core" />}
+      {skin === 'doomsday' && <LedgerCore members={[]} className="auth-core" />}
       <div className="card auth-card">
         <div className="brand">
           <BrandMark />

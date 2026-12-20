@@ -34,7 +34,7 @@ export interface CreatePaymentRequest {
   idempotencyKey: string; fromMemberId: string; toMemberId: string; amount: number; paidOn: string; method: PaymentMethod; reference?: string; notes?: string;
 }
 export interface MemberBalanceDto { memberId: string; net: number; monthResponsibility: number; monthPaidForHousehold: number; pendingVerification: number }
-export interface BalancesDto { month: string; members: MemberBalanceDto[]; settlements: { fromMemberId: string; toMemberId: string; amount: number }[] }
+export interface BalancesDto { month: string; members: MemberBalanceDto[] }
 
 export interface MonthlyReportDto {
   month: string; expenseCount: number; total: number; collected: number; outstanding: number; overdueShares: number;

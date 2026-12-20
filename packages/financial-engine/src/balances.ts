@@ -38,36 +38,6 @@ export function computeNetBalances(
   return new Map([...net].map(([k, v]) => [k, paise(v)]));
 }
 
-export interface Transfer {
-  fromMemberId: string;
-  toMemberId: string;
-  amount: Paise;
-}
-
-/** Greedy minimum-transfers settlement suggestion from net balances. Deterministic. */
-export function suggestSettlements(net: ReadonlyMap<string, number>): Transfer[] {
-  const debtors = [...net].filter(([, v]) => v < 0).map(([id, v]) => ({ id, amt: -v }));
-  const creditors = [...net].filter(([, v]) => v > 0).map(([id, v]) => ({ id, amt: v }));
-  const byAmt = (a: { id: string; amt: number }, b: { id: string; amt: number }) =>
-    b.amt - a.amt || a.id.localeCompare(b.id);
-  debtors.sort(byAmt);
-  creditors.sort(byAmt);
-  const out: Transfer[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < debtors.length && j < creditors.length) {
-    const d = debtors[i]!;
-    const c = creditors[j]!;
-    const amt = Math.min(d.amt, c.amt);
-    out.push({ fromMemberId: d.id, toMemberId: c.id, amount: paise(amt) });
-    d.amt -= amt;
-    c.amt -= amt;
-    if (d.amt === 0) i++;
-    if (c.amt === 0) j++;
-  }
-  return out;
-}
-
 export type ShareStatus = 'PAID' | 'PARTIALLY_PAID' | 'PENDING' | 'OVERDUE';
 
 export function shareStatus(share: number, allocatedPaid: number, dueDate: string | null, today: string): ShareStatus {

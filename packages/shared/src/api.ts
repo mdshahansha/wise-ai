@@ -111,7 +111,7 @@ export interface MemberBalanceDto {
   monthPaidForHousehold: number;
   pendingVerification: number;
 }
-export interface BalancesDto { month: string; members: MemberBalanceDto[]; settlements: { fromMemberId: string; toMemberId: string; amount: number }[] }
+export interface BalancesDto { month: string; members: MemberBalanceDto[] }
 
 export const RENTOMOJO_CATEGORIES = ['FURNITURE', 'APPLIANCE', 'ELECTRONICS', 'OTHER'] as const;
 export const createRentomojoItemRequest = z.object({

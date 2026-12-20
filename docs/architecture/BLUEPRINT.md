@@ -19,7 +19,7 @@ Status: APPROVED 2026-12-05 (lightweight stack).
 
 ## 1. Product understanding
 
-FlatMate is a private, local-first PWA for one flat with four members. It tracks room rent (unequal, room-based, historical), recurring shared bills (electricity, Wi-Fi), Rentomojo rented items (itemised, lifecycle-tracked), ad-hoc "extra" expenses with selective participants and multiple payers, payments (append-only), balances and settlements, reports, and optional local AI help.
+FlatMate is a private, local-first PWA for one flat with four members. It tracks room rent (unequal, room-based, historical), recurring shared bills (electricity, Wi-Fi), Rentomojo rented items (itemised, lifecycle-tracked), ad-hoc "extra" expenses with selective participants and multiple payers, payments (append-only), balances, reports, and optional local AI help.
 
 There is no cloud server. One member's computer (the "host") runs the API + SQLite and is the source of truth. Devices keep a local IndexedDB copy, work offline, queue operations, and sync over Tailscale whenever the host is reachable.
 
@@ -36,7 +36,7 @@ Non-negotiables: money in integer paise, deterministic financial engine, histori
 | F5 | Rentomojo | Item CRUD, image, price history, deposit, room/common assignment, return; monthly expense generated from active items (pro-rata optional), idempotent, admin-confirmed, item breakdown linked |
 | F6 | Extra expenses | Participant subset, multiple payers, live split preview, excluded members shown, receipts |
 | F7 | Payments | Full/partial, method, reference, notes, verification, idempotency key, reversal/adjustment, statuses Paid/Partial/Pending/Overdue |
-| F8 | Balances | Per member: owed, paid, outstanding; pairwise net + simplified settlement suggestions |
+| F8 | Balances | Per member: owed, paid, outstanding |
 | F9 | Dashboard | Totals, my contribution/balance, member contribution, recent activity, upcoming bills, charts, sync status, month selector |
 | F10 | Members | Profile, avatar, room, rent, shares, payments, history |
 | F11 | Reports | Monthly, member, category, trends (electricity, Rentomojo, Wi-Fi), MoM, pending dues, CSV + PDF export |
@@ -199,7 +199,7 @@ Package `packages/financial-engine`, pure TS, zero deps, 100% unit-tested.
 - Methods: EQUAL (weights=1 over selected), WEIGHTED (given weights), PERCENT (basis points summing to 10000, else reject), CUSTOM (amounts must sum exactly, else reject), ROOM (weight = member's rent share or per-room then per-occupant split).
 - **Rent generation** for period P: for each room, schedule effective on P's 1st → room rent; occupants with assignment covering the period (pro-rata by days if mid-month move, configurable) → FIXED shares first, remainder split EQUAL among others; validate Σ = room rent. Writes `member_period_rent` + one RENT expense with shares. Idempotent via `generation_key`.
 - **Rentomojo generation**: for each item active in P, price = latest `price_history.effective_from ≤ period start`; full month or pro-rata days; per-item responsible members; build charge lines + shares aggregated per member; one DRAFT expense `rmj:YYYY-MM`; admin confirms.
-- **Balances** (ledger model): for each confirmed expense, each payer is credited `paid_paise`, each participant debited `share_paise`. Verified payments: from-member credited, to-member debited. Reversals negate. `net[m] = credits − debits`; outstanding = −net when negative. Pairwise debts and simplified settlement (greedy min-cash-flow over nets) for "who pays whom".
+- **Balances** (ledger model): for each confirmed expense, each payer is credited `paid_paise`, each participant debited `share_paise`. Verified payments: from-member credited, to-member debited. Reversals negate. `net[m] = credits − debits`; outstanding = −net when negative. Settlement suggestions ("who pays whom") were removed in December 2026.
 - Expense status per share: Paid (allocated ≥ share), Partially paid, Pending, Overdue (due date passed). Payment allocation default FIFO by due date, overridable.
 - Rules: no float anywhere; totals verified in engine AND DB service; engine used identically on client (preview) and server (authoritative).
 
@@ -308,7 +308,7 @@ Workspace: pnpm workspaces. Change vs suggested: `financial-engine` as its own p
 | GET/POST/PATCH | /rentomojo/items, /items/:id/price, /items/:id/return | read all; write admin |
 | POST | /rentomojo/generate/:ym, /rentomojo/confirm/:expenseId | admin |
 | GET/POST | /payments; POST /payments/:id/verify, /payments/:id/reverse | create own; verify/reverse admin |
-| GET | /balances?period=, /settlements?period= | any (scoped) |
+| GET | /balances?period= | any (scoped) |
 | GET | /reports/{monthly,member/:id,category,trend}, /reports/export.{csv,pdf} | any |
 | POST/GET | /sync/push, /sync/pull, /sync/conflicts, POST /sync/conflicts/:id/resolve | any / admin |
 | POST/GET | /backup, /backup/restore | admin |
@@ -348,7 +348,7 @@ Errors: `{ error: { code, message, details? } }`, codes `VALIDATION`, `UNAUTHORI
 | 1 Discovery & architecture | This doc + ADRs, OpenAPI skeleton, ER, traceability matrix | Your approval |
 | 2 Foundation & design system | pnpm monorepo, TS strict, lint, Vite PWA shell, tokens, theme (no flash), layout/nav, core components, dashboard mock with sample data, Fastify skeleton + health | Builds, bundle budget, theme tests, responsive screenshots |
 | 3 Core domain | Auth/devices/sessions, members, rooms, schedules, assignments, categories, expenses CRUD, migrations | Integration + authz tests |
-| 4 Financial engine | Engine pkg, rent generation, extra expenses multi-payer, Rentomojo module, payments/allocations/reversals, balances/settlements, audit | Engine property tests, scenarios 2–8 |
+| 4 Financial engine | Engine pkg, rent generation, extra expenses multi-payer, Rentomojo module, payments/allocations/reversals, balances, audit | Engine property tests, scenarios 2–8 |
 | 5 Offline | Dexie repos, outbox, SW, offline indicators, retry | Scenarios 9–10, 14 |
 | 6 Sync | Push/pull, change_log, WS, conflicts UI, Tailscale/host guide, backup/restore | Scenarios 11–13, 15, 22 + 2 real devices |
 | 7 Analytics | Dashboard live data, reports, charts, CSV/PDF | Scenario 16 |
@@ -391,8 +391,8 @@ Not yet: receipt upload (needs attachments, Phase 4+), category management UI (A
 ## Phase 4 status (2026-12-05)
 
 Done:
-- Server: payments (idempotent, PENDING_VERIFICATION → VERIFIED/REJECTED, REVERSAL corrections, FIFO allocation), net balances + settle-up suggestions, audit feed, Rentomojo inventory (items, price history, returns) and idempotent monthly bill draft/confirm.
-- Web: Payments page (balances, settle up, record/verify/reverse), Rentomojo page (inventory, monthly bill), member detail page, expense share status badges, admin activity log in Settings.
+- Server: payments (idempotent, PENDING_VERIFICATION → VERIFIED/REJECTED, REVERSAL corrections, FIFO allocation), net balances, audit feed, Rentomojo inventory (items, price history, returns) and idempotent monthly bill draft/confirm.
+- Web: Payments page (balances, record/verify/reverse), Rentomojo page (inventory, monthly bill), member detail page, expense share status badges, admin activity log in Settings.
 - Theme: original "Grand Line" palette and wallpapers (light/dark).
 
 Tests: engine 24, server 50, web 8 — all passing. Web build OK (precache 34 entries, ~451 KiB).

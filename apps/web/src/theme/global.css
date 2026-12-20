@@ -484,8 +484,6 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .core-dot.is-owing { background: #f97316; box-shadow: 0 0 8px #f97316; }
 .core-detail { min-height: 52px; font-size: var(--fs-sm); color: var(--on-hero-muted); }
 .core-detail strong { color: var(--on-hero); }
-.core-flow { font-size: var(--fs-xs); margin-top: 2px; }
-.core-flow .num { color: #4da8ff; }
 @media (max-width: 1100px) { .hero-core { grid-template-columns: 1fr; padding-right: var(--sp-5); } }
 @media (max-width: 620px) { .core-panel { grid-template-columns: 1fr; } .core-stage { min-height: 240px; } .core-legend ul { flex-direction: row; flex-wrap: wrap; } .core-legend li { flex: 1 1 45%; } }
 /* Sign-in: the core fills the hall behind the glass panel. */
@@ -496,13 +494,6 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 [data-skin='doomsday'] .auth-card { background: color-mix(in srgb, var(--c-surface) 72%, transparent); backdrop-filter: blur(16px) saturate(140%); }
 
 /* ---------- Phase 4: screens ---------- */
-.flow-line { flex: none; color: var(--c-muted); }
-.flow-line line { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 3; }
-.flow-line path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-[data-skin='doomsday'] .flow-line { color: var(--c-energy); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-energy) 60%, transparent)); }
-@media (prefers-reduced-motion: no-preference) { [data-skin='doomsday'] .flow-line line { animation: flow 900ms linear infinite; } }
-@keyframes flow { to { stroke-dashoffset: -14; } }
-
 /* Lists as instrument rows: hairlines, a gold edge on hover, amounts in mono. */
 [data-skin='doomsday'] .list-row { border-bottom-color: var(--c-border); transition: background var(--dur-shift) var(--ease-reveal), box-shadow var(--dur-shift) var(--ease-reveal); }
 [data-skin='doomsday'] .list-row:hover, [data-skin='doomsday'] li:hover > .list-row { background: color-mix(in srgb, var(--c-surface-2) 70%, transparent); box-shadow: inset 2px 0 0 var(--c-accent); }
@@ -546,7 +537,7 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .skin-option { position: relative; overflow: hidden; }
 [data-skin='doomsday'] .skin-option[aria-checked='true'] { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-soft), inset 0 1px 0 var(--edge-light); }
 [data-skin='doomsday'] .skin-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .06em; font-size: var(--fs-md); }
-/* Settle-up rows: names shrink with an ellipsis instead of running under the amount. */
+/* Wrapping rows: names shrink with an ellipsis instead of running under the amount. */
 .list-row.wrap > .row { min-width: 0; }
 .list-row.wrap > .row .row-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-row.wrap > .num { flex: none; white-space: nowrap; }

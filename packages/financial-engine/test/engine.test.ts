@@ -9,7 +9,6 @@ import {
   paise,
   parseRupees,
   shareStatus,
-  suggestSettlements,
   validatePayers,
 } from '../src';
 
@@ -148,16 +147,6 @@ describe('payers and balances', () => {
     expect(net.get('B')).toBe(-3000);
     net = computeNetBalances(['A', 'B'], [{ shares, payers }], [partial, { ...partial, kind: 'REVERSAL' }]);
     expect(net.get('B')).toBe(-5000);
-  });
-  it('settlement suggestions clear all balances', () => {
-    const net = new Map([['A', 3000], ['B', -1000], ['C', -2000], ['D', 0]]);
-    const t = suggestSettlements(net);
-    const after = new Map(net);
-    for (const x of t) {
-      after.set(x.fromMemberId, after.get(x.fromMemberId)! + x.amount);
-      after.set(x.toMemberId, after.get(x.toMemberId)! - x.amount);
-    }
-    expect([...after.values()].every((v) => v === 0)).toBe(true);
   });
   it('share status', () => {
     expect(shareStatus(100, 100, null, '2026-12-05')).toBe('PAID');

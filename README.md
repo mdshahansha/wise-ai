@@ -45,7 +45,7 @@ Full guide (Tailscale, HTTPS, phones, backups, AI): [docs/HOST_SETUP.md](docs/HO
 ```
 apps/web                 React + Vite PWA (Zustand, Dexie, Radix, hand-rolled CSS tokens)
 apps/server              Fastify + node:sqlite host API
-packages/financial-engine  Integer-paise money maths: splits, rent, balances, settlements
+packages/financial-engine  Integer-paise money maths: splits, rent, balances
 packages/shared          Zod schemas and DTOs shared by web and server
 docs/architecture        Blueprint, decisions D1–D12, phase status
 docs/testing             Sanity report

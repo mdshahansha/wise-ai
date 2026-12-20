@@ -108,7 +108,7 @@ export default function DashboardPage() {
                 <SummaryCard label="My responsibility" value={formatRupees(mine.share)} hint="Rent + bills + extras" icon={Wallet} />
                 <SummaryCard label="My rent" value={formatRupees(mine.rent)} hint={roomOf.get(meId) ?? 'No room assigned'} icon={BedDouble} />
                 <SummaryCard label="I’ve covered" value={formatRupees(mine.paid)} hint={`${pct(mine.paid, mine.share)}% of my shares`} icon={Receipt} />
-                <SummaryCard label="I still owe" value={formatRupees(mine.share - mine.paid)} hint={<Link to="/payments">Settle up</Link>} icon={CircleAlert} />
+                <SummaryCard label="I still owe" value={formatRupees(mine.share - mine.paid)} hint={<Link to="/payments">View balances</Link>} icon={CircleAlert} />
               </>
             )}
           </div>

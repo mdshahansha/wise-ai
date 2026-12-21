@@ -5,6 +5,7 @@ import { apiFor, normaliseHostUrl } from '../services/client';
 import { prefs } from '../storage/prefs';
 import { getDeviceId, setDeviceId } from '../storage/secure';
 import { Platform } from 'react-native';
+import { dropPushToken } from '../notifications/push';
 import { localStore } from '../offline/localStore';
 
 const ME_KEY = 'me';
@@ -79,6 +80,7 @@ export const logout = createAsyncThunk('auth/logout', async (_: void, { getState
   const { auth } = getState() as { auth: AuthState };
   // Best effort: if the host is unreachable the session still expires there on its own.
   if (auth.hostUrl) await apiFor(auth.hostUrl).post('/auth/logout').catch(() => undefined);
+  await dropPushToken().catch(() => undefined);
   // Sign-out wipes this device's saved copy, including unsent writes.
   await localStore.clearAll().catch(() => undefined);
 });

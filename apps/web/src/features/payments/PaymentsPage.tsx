@@ -2,6 +2,8 @@ import { formatRupees } from '@flatmate/financial-engine';
 import { PAYMENT_METHODS, type BalancesDto, type MemberDto, type PaymentDto, type PaymentMethod } from '@flatmate/shared';
 import { CreditCard, Plus, Undo2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { PaymentDialog } from './PaymentDialog';
 import { ReusableModal } from '../../components/Dialogs';
 import { FormField } from '../../components/Inputs';
 import { MemberAvatar } from '../../components/MemberAvatar';
@@ -32,6 +34,9 @@ export default function PaymentsPage() {
   const members = useMembers();
   const balances = useApi<BalancesDto>(`/balances?month=${ym}`);
   const payments = useApi<PaymentDto[]>(`/payments?month=${ym}`);
+  // A device alert opens /payments?payment=<id>.
+  const [search, setSearch] = useSearchParams();
+  const opened = search.get('payment');
   const [recording, setRecording] = useState(false);
   const [reversing, setReversing] = useState<PaymentDto | null>(null);
   const nameOf = (id: string) => members.data?.find((m) => m.id === id)?.displayName ?? 'Unknown';
@@ -108,6 +113,7 @@ export default function PaymentsPage() {
           )}
       </section>
 
+      {opened && <PaymentDialog key={opened} id={opened} meId={me.member.id} nameOf={nameOf} onClose={() => setSearch({}, { replace: true })} onChanged={reload} />}
       {recording && members.data && <RecordPaymentDialog members={members.data} onClose={() => setRecording(false)} onDone={reload} />}
       {reversing && <ReverseDialog payment={reversing} nameOf={nameOf} onClose={() => setReversing(null)} onDone={reload} />}
     </div>

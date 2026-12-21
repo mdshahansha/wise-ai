@@ -21,8 +21,11 @@ export default defineConfig({
       workbox: {
         // App shell only. Financial API responses are never cached by the service worker.
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globIgnores: ['push-sw.js'],
         navigateFallbackDenylist: [/^\/api\//, /^\/ws/],
         runtimeCaching: [],
+        // Device alerts: the push and tap handlers.
+        importScripts: ['/push-sw.js'],
       },
     }),
   ],

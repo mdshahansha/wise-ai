@@ -123,6 +123,13 @@ export interface NotificationDto {
   id: string; kind: 'PAYMENT_REQUEST' | 'PAYMENT_APPROVED' | 'PAYMENT_REJECTED'; createdAt: string; readAt: string | null;
   payment: WaitingPaymentDto & { status: PaymentDto['status']; cancelled: boolean };
 }
+export const pushSubscribeRequest = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('WEB'), address: z.string().url().max(2000), p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100), locale: z.enum(['en', 'ar', 'ur']).default('en'), showDetails: z.boolean().default(false) }),
+  z.object({ kind: z.literal('FCM'), address: z.string().min(20).max(4000), locale: z.enum(['en', 'ar', 'ur']).default('en'), showDetails: z.boolean().default(false) }),
+]);
+/** Alerts on this device. webKey and mobile say what the host has set up. */
+export interface PushStatusDto { webKey: string | null; mobile: boolean; on: boolean; showDetails: boolean }
+
 export interface NotificationsDto { unread: number; items: NotificationDto[] }
 
 export const RENTOMOJO_CATEGORIES = ['FURNITURE', 'APPLIANCE', 'ELECTRONICS', 'OTHER'] as const;

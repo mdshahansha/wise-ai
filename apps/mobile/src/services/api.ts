@@ -35,6 +35,8 @@ export function createApi(baseUrl: string) {
   return {
     get: <T>(p: string) => request<T>('GET', p),
     post: <T>(p: string, b?: unknown) => request<T>('POST', p, b ?? {}),
+    put: <T>(p: string, b: unknown) => request<T>('PUT', p, b),
+    del: <T>(p: string) => request<T>('DELETE', p),
     patch: <T>(p: string, b: unknown) => request<T>('PATCH', p, b),
     /** Plain-text GET (CSV export). Same headers and error mapping as JSON calls. */
     getText: async (p: string): Promise<string> => {

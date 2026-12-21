@@ -1,6 +1,7 @@
 import type { MeDto } from '@flatmate/shared';
 import { create } from 'zustand';
 import { api, ApiRequestError, setUnauthorizedHandler } from '../services/api';
+import { dropPushSubscription } from '../services/push';
 import { clearLocalData, getMeta, setMeta } from '../services/localDb';
 
 type Status = 'loading' | 'needsSetup' | 'anonymous' | 'authenticated' | 'unreachable';
@@ -49,7 +50,7 @@ export const useAuth = create<AuthState>((set) => ({
     window.dispatchEvent(new CustomEvent('flatmate:signed-in'));
   },
   logout: async () => {
-    try { await api.post('/auth/logout'); } catch { /* offline: still sign out on this device */ } finally { await clearLocalData(); window.dispatchEvent(new CustomEvent('flatmate:signed-out')); set({ status: 'anonymous', me: null }); }
+    try { await api.post('/auth/logout'); } catch { /* offline: still sign out on this device */ } finally { await dropPushSubscription(); await clearLocalData(); window.dispatchEvent(new CustomEvent('flatmate:signed-out')); set({ status: 'anonymous', me: null }); }
   },
 }));
 

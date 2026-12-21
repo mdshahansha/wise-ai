@@ -34,6 +34,7 @@ export default defineConfig({
       { find: 'react-native-keychain', replacement: shim('keychain.ts') },
       { find: 'react-native-restart', replacement: shim('restart.ts') },
       { find: '@notifee/react-native', replacement: shim('notifee.ts') },
+      { find: '@react-native-firebase/messaging', replacement: shim('messaging.ts') },
       { find: 'react-native-haptic-feedback', replacement: shim('haptics.ts') },
     ],
   },

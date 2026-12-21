@@ -12,6 +12,8 @@ import { registerRentRoutes } from './modules/rent';
 import { registerRoomRoutes } from './modules/rooms';
 import { registerPaymentRoutes } from './modules/payments';
 import { registerNotificationRoutes } from './modules/notifications';
+import { registerPushRoutes } from './modules/push';
+import { noPush, type PushSenders } from './push/senders';
 import { registerRentomojoRoutes } from './modules/rentomojo';
 import { registerSyncRoutes } from './modules/sync';
 import { registerBackupRoutes } from './modules/backups';
@@ -33,6 +35,8 @@ export interface AppOptions {
   https?: Pick<ServerOptions, 'key' | 'cert'>;
   /** Local AI: model client and Tesseract path. Defaults to no model and `tesseract` on PATH. */
   ai?: AiOptions;
+  /** Device alerts. Off unless set up; in-app notifications work either way. */
+  push?: PushSenders;
 }
 
 export const VERSION = '0.6.0';
@@ -113,6 +117,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
   registerRentRoutes(app, db);
   registerPaymentRoutes(app, db);
   registerNotificationRoutes(app, db);
+  registerPushRoutes(app, db, opts.push ?? noPush);
   registerRentomojoRoutes(app, db);
   registerSyncRoutes(app, db);
   registerBackupRoutes(app, db, opts.dataDir);

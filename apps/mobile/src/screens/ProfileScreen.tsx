@@ -4,6 +4,7 @@ import { AppText } from '../components/AppText';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { DeviceAlerts } from '../components/DeviceAlerts';
 import { PendingChanges } from '../components/PendingChanges';
 import { Screen } from '../components/Screen';
 import { Segmented } from '../components/Segmented';
@@ -76,6 +77,8 @@ export function ProfileScreen() {
           options={[{ value: 'on', label: t('notify.on') }, { value: 'off', label: t('notify.off') }]} />
         {reminderNote ? <Banner tone="warning" text={reminderNote} /> : null}
       </Card>
+
+      <DeviceAlerts />
 
       <PendingChanges />
 

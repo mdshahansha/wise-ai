@@ -4,3 +4,10 @@ data/
 *.sqlite*
 .env
 coverage
+
+# Device alerts: your own keys and Firebase files, never committed.
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+vapid.json
+*.p8

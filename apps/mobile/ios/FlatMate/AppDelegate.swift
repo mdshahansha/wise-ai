@@ -1,3 +1,4 @@
+import FirebaseCore
 import UIKit
 
 @main
@@ -6,6 +7,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
-    true
+    // Device alerts. GoogleService-Info.plist is yours and is never committed; without it alerts are unavailable.
+    if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+      FirebaseApp.configure()
+    }
+    return true
   }
 }

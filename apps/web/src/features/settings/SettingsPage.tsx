@@ -11,6 +11,7 @@ import { toast } from '../../store/toastStore';
 import { formatDate } from '../../utils/date';
 import { ResetPasswordDialog } from '../members/MembersPage';
 import { PendingChanges } from '../sync/PendingChanges';
+import { DeviceAlerts } from './DeviceAlerts';
 import { Backups } from './Backups';
 import { useSyncStore } from '../../store/syncStore';
 
@@ -55,6 +56,8 @@ export default function SettingsPage() {
           <p className="muted">Pick a look, then light, dark, or follow your device. Saved on this device.</p>
         </div>
       </section>
+
+      <DeviceAlerts />
 
       <section className="card">
         <div className="card-head"><h3 className="card-title">Your devices</h3><ShieldCheck size={16} className="muted" /></div>

@@ -43,6 +43,10 @@ your tailnet cannot reach it.
 2. Sign in with the username and password the admin created.
 3. Install: Share → **Add to Home Screen** (iPhone) or menu → **Install app** (Android).
 
+## Alerts when the app is closed
+
+Optional. See [DEVICE_ALERTS.md](DEVICE_ALERTS.md).
+
 ## Certificates
 
 `tailscale cert` certificates last 90 days. Run `pnpm host:setup` again to renew; it keeps your data.

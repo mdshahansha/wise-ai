@@ -139,6 +139,7 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB) {
   app.post('/api/v1/auth/logout', async (req, reply) => {
     const actor = requireActor(req);
     run(db, 'UPDATE sessions SET revoked_at = ? WHERE id = ?', nowIso(), actor.sessionId);
+    run(db, 'DELETE FROM push_subscriptions WHERE device_id = ?', actor.deviceId);
     setSessionCookie(reply, '', 0);
     return { ok: true };
   });
@@ -160,6 +161,7 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB) {
     tx(db, () => {
       run(db, 'UPDATE devices SET revoked_at = ? WHERE id = ?', nowIso(), id);
       run(db, 'UPDATE sessions SET revoked_at = ? WHERE device_id = ? AND revoked_at IS NULL', nowIso(), id);
+      run(db, 'DELETE FROM push_subscriptions WHERE device_id = ?', id);
       audit(db, actor, 'revoke', 'device', id, undefined, undefined);
     });
     return { ok: true };

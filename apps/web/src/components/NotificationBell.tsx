@@ -16,11 +16,12 @@ function textOf(n: NotificationDto, nameOf: (id: string) => string, meId: string
   const { payment: p } = n;
   const amount = formatRupees(p.amount);
   const from = nameOf(p.fromMemberId); const to = nameOf(p.toMemberId);
+  const where = n.group ? ` · ${n.group.name}` : '';
   if (n.kind === 'PAYMENT_REQUEST') {
-    return p.createdBy === p.fromMemberId ? `${from} says they paid you ${amount}` : `${nameOf(p.createdBy)} recorded that ${from} paid you ${amount}`;
+    return (p.createdBy === p.fromMemberId ? `${from} says they paid you ${amount}` : `${nameOf(p.createdBy)} recorded that ${from} paid you ${amount}`) + where;
   }
   const whose = p.fromMemberId === meId ? `your ${amount}` : `${amount} from ${from}`;
-  return n.kind === 'PAYMENT_APPROVED' ? `${to} received ${whose}` : `${to} says ${whose} has not arrived`;
+  return (n.kind === 'PAYMENT_APPROVED' ? `${to} received ${whose}` : `${to} says ${whose} has not arrived`) + where;
 }
 
 /** What happened to a request that no longer needs an answer. */
@@ -58,7 +59,7 @@ export function NotificationBell() {
                   <div className="row-sub">{formatDate(n.createdAt.slice(0, 10))}{n.kind === 'PAYMENT_REQUEST' && n.payment.status !== 'PENDING_VERIFICATION' ? ` · ${outcome(n)}` : ''}</div>
                   <div className="row notif-actions">
                     {n.kind === 'PAYMENT_REQUEST' && n.payment.status === 'PENDING_VERIFICATION'
-                      ? <ReceivedButtons payment={n.payment} from={nameOf(n.payment.fromMemberId)} onDone={answered} />
+                      ? <ReceivedButtons payment={n.payment} from={nameOf(n.payment.fromMemberId)} onDone={answered} basePath={n.group ? `/groups/${n.group.id}/payments` : '/payments'} />
                       : !n.readAt && <button className="btn btn-sm btn-ghost" onClick={() => void markRead([n.id])}>Mark as read</button>}
                   </div>
                 </li>

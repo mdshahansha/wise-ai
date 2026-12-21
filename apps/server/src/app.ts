@@ -12,6 +12,7 @@ import { registerRentRoutes } from './modules/rent';
 import { registerRoomRoutes } from './modules/rooms';
 import { registerPaymentRoutes } from './modules/payments';
 import { registerNotificationRoutes } from './modules/notifications';
+import { registerGroupRoutes } from './modules/groups';
 import { registerPushRoutes } from './modules/push';
 import { noPush, type PushSenders } from './push/senders';
 import { registerRentomojoRoutes } from './modules/rentomojo';
@@ -117,6 +118,7 @@ export function buildApp(db: DB, opts: AppOptions = {}): FastifyInstance {
   registerRentRoutes(app, db);
   registerPaymentRoutes(app, db);
   registerNotificationRoutes(app, db);
+  registerGroupRoutes(app, db);
   registerPushRoutes(app, db, opts.push ?? noPush);
   registerRentomojoRoutes(app, db);
   registerSyncRoutes(app, db);

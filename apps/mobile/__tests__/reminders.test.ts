@@ -7,7 +7,7 @@ import { makeStore } from '../src/store';
 import { restoreSession } from '../src/store/authSlice';
 import type { ExpenseDto, NotificationDto } from '../src/types/api';
 
-const note = (o: Partial<NotificationDto>): NotificationDto => ({ id: 'n1', kind: 'PAYMENT_REQUEST', createdAt: '', readAt: null,
+const note = (o: Partial<NotificationDto>): NotificationDto => ({ id: 'n1', kind: 'PAYMENT_REQUEST', createdAt: '', readAt: null, group: null,
   payment: { id: 'p1', fromMemberId: 'b', toMemberId: 'me', createdBy: 'b', amount: 60000, paidOn: '2026-12-01', status: 'PENDING_VERIFICATION', cancelled: false }, ...o });
 const exp = (o: Partial<ExpenseDto>): ExpenseDto => ({ id: 'e1', periodYm: '2026-12', categoryId: 'c', source: 'SHARED', title: 'Electricity', description: null, notes: null, total: 240000,
   expenseDate: '2026-12-01', billingFrom: null, billingTo: null, dueDate: '2026-12-04', allocationMethod: 'EQUAL', status: 'CONFIRMED', createdBy: 'me', version: 1, createdAt: '', updatedAt: '',

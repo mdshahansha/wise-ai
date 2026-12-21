@@ -50,15 +50,20 @@ async function deliver(db: DB, senders: PushSenders, sub: Sub, message: PushMess
 
 /** Sends one saved notification to its owner's devices. In-app notifications never depend on this. */
 export async function pushNotification(db: DB, senders: PushSenders, id: string): Promise<void> {
-  const n = get<{ member_id: string; kind: NotificationKind; payment_id: string; amount: number; from: string; to: string }>(db,
-    `SELECT n.member_id, n.kind, n.payment_id, p.amount_paise AS amount, f.display_name AS "from", t.display_name AS "to" FROM notifications n
-       JOIN payments p ON p.id = n.payment_id JOIN members f ON f.id = p.from_member_id JOIN members t ON t.id = p.to_member_id WHERE n.id = ?`, id);
+  const n = get<{ member_id: string; kind: NotificationKind; payment_id: string; group_id: string | null; group_name: string | null; amount: number; from: string; to: string }>(db,
+    `SELECT n.member_id, n.kind, COALESCE(n.payment_id, n.group_payment_id) AS payment_id, gp.group_id, g.name AS group_name,
+            COALESCE(p.amount_paise, gp.amount_paise) AS amount, f.display_name AS "from", t.display_name AS "to"
+       FROM notifications n LEFT JOIN payments p ON p.id = n.payment_id LEFT JOIN group_payments gp ON gp.id = n.group_payment_id LEFT JOIN groups g ON g.id = gp.group_id
+       JOIN members f ON f.id = COALESCE(p.from_member_id, gp.from_member_id) JOIN members t ON t.id = COALESCE(p.to_member_id, gp.to_member_id) WHERE n.id = ?`, id);
   if (!n) return; // the change was rolled back
   const subs = all<Sub>(db, `SELECT ps.* FROM push_subscriptions ps WHERE ps.member_id = ? AND ${LIVE}`, n.member_id, nowIso());
   await Promise.all(subs.map((s) => {
     const text = TEXT[localeOf(s.locale)];
     const body = s.show_details ? text[n.kind]({ from: n.from.split(' ')[0]!, to: n.to.split(' ')[0]!, amount: formatRupees(n.amount) }) : text.generic;
-    return deliver(db, senders, s, { title: text.title, body, path: `/payments?payment=${n.payment_id}`, tag: n.payment_id });
+    // A group name can say where someone is, so it shows only with details on.
+    const title = s.show_details && n.group_name ? `${text.title} · ${n.group_name}` : text.title;
+    const path = n.group_id ? `/groups/${n.group_id}?payment=${n.payment_id}` : `/payments?payment=${n.payment_id}`;
+    return deliver(db, senders, s, { title, body, path, tag: n.payment_id });
   }));
 }
 

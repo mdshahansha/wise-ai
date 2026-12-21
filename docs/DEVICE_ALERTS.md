@@ -48,6 +48,7 @@ Certificates last 90 days. Run `pnpm host:setup` again to renew.
 | Android app `com.flatmate.app` in it, `google-services.json` | Project settings → Your apps | `apps/mobile/android/app/google-services.json` |
 | Service account key (JSON) | Project settings → Service accounts → Generate new private key | `data/push/firebase-service-account.json` on the host, then `chmod 600` it |
 | Android SDK | Android Studio → SDK Manager | – |
+| **Xcode 26 or later** | Mac App Store. Firebase's iPhone library does not build with Xcode 16 (checked on this Mac: `firebase-ios-sdk` 13 needs Swift tools 6.2) | – |
 | Apple Developer membership (paid, yearly) | <https://developer.apple.com/programs> | – |
 | iPhone app `com.flatmate.app` in Firebase, `GoogleService-Info.plist` | Project settings → Your apps | Drag into the FlatMate target in Xcode |
 | APNs key (`.p8`), with its Key ID and your Team ID | Apple Developer → Keys → Apple Push Notifications service | Upload in Firebase → Project settings → Cloud Messaging. Do not put it in the project |
@@ -59,7 +60,7 @@ Then:
 1. Restart the host. The start-up text must say `mobile app on`.
 2. **Android:** rebuild and install the app (`npm run android` in `apps/mobile`).
 3. **iPhone:** in Xcode, target FlatMate → **Signing & Capabilities**: choose your team, add **Push Notifications**, and
-   add **Background Modes → Remote notifications**. In `apps/mobile/ios` run `USE_FRAMEWORKS=static pod install`, then
+   add **Background Modes → Remote notifications**. In `apps/mobile/ios` run `pod install`, then
    build to a real iPhone. The simulator is not a valid test for alerts.
 4. In the app: **Profile → Alerts on this phone → On**, then **Send a test alert**.
 

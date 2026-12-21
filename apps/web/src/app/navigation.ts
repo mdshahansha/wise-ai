@@ -1,5 +1,5 @@
 import {
-  ChartNoAxesCombined, CreditCard, House, BedDouble, Receipt, PartyPopper, Sofa, Users, Sparkles, Settings,
+  ChartNoAxesCombined, CreditCard, House, BedDouble, Receipt, PartyPopper, Sofa, Users, Sparkles, Settings, UsersRound,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -17,6 +17,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
     { path: '/payments', label: 'Payments', icon: CreditCard, phase: 4, description: 'Balances, payments and verification.' },
   ] },
   { section: 'Household', items: [
+    { path: '/groups', label: 'Groups', icon: UsersRound, phase: 9, description: 'Trips, movies and dinners with some flatmates. Separate money.' },
     { path: '/members', label: 'Members', icon: Users, phase: 3, description: 'Flatmate profiles and balances.' },
     { path: '/reports', label: 'Reports', icon: ChartNoAxesCombined, phase: 7, description: 'Trends, history and exports.' },
     { path: '/ai', label: 'AI Assistant', icon: Sparkles, phase: 8, description: 'Ask questions, scan bills, see insights.' },

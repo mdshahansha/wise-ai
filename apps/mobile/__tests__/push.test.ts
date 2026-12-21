@@ -30,7 +30,8 @@ it('turning on sends the token with details hidden; signing out deletes it', asy
   expect(prefs.push()).toBe(false);
 });
 it('opens only payment links from alerts', () => {
-  expect(paymentIn({ data: { path: `/payments?payment=${ID}` } })).toBe(ID);
-  for (const path of ['https://evil.test', '/settings', '/payments?payment=../x']) expect(paymentIn({ data: { path } })).toBeNull();
+  expect(paymentIn({ data: { path: `/payments?payment=${ID}` } })).toEqual({ id: ID });
+  expect(paymentIn({ data: { path: `/groups/${ID}?payment=${ID}` } })).toEqual({ id: ID, groupId: ID });
+  for (const path of ['https://evil.test', '/settings', '/payments?payment=../x', `/settings?payment=${ID}`, `/groups/x?payment=${ID}`]) expect(paymentIn({ data: { path } })).toBeNull();
   expect(paymentIn(null)).toBeNull();
 });

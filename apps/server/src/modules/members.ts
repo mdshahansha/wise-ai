@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { handOverGroups } from './groups';
 import { createMemberRequest, password, updateMemberRequest, type MemberDto } from '@flatmate/shared';
 import { z } from 'zod';
 import { all, get, run, tx, type DB } from '../database/db';
@@ -71,6 +72,7 @@ export function registerMemberRoutes(app: FastifyInstance, db: DB) {
       }
       run(db, 'UPDATE members SET display_name = ?, role = ?, active = ?, version = version + 1, updated_at = ? WHERE id = ?',
         body.displayName ?? before.displayName, body.role ?? before.role, (body.active ?? before.active) ? 1 : 0, nowIso(), id);
+      if (body.active === false) handOverGroups(db, id);
       if (body.active === false) run(db, 'UPDATE sessions SET revoked_at = ? WHERE member_id = ? AND revoked_at IS NULL', nowIso(), id);
       const after = memberDto(db, id);
       audit(db, actor, 'update', 'member', id, before, after);

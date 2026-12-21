@@ -30,14 +30,19 @@ export async function dropPushToken(): Promise<void> {
   try { await deleteToken(getMessaging()); } catch { /* no Firebase in this build, or offline */ }
 }
 
-const PAYMENT = /^\/payments\?payment=([0-9a-f-]{36})$/;
-export const paymentIn = (m: Pick<RemoteMessage, 'data'> | null): string | null => PAYMENT.exec(String(m?.data?.path ?? ''))?.[1] ?? null;
+const PAYMENT = /^\/(?:groups\/([0-9a-f-]{36})\/?)?(?:payments)?\?payment=([0-9a-f-]{36})$/;
+/** The payment an alert is about, and its group if it is a group payment. Anything else is ignored. */
+export const paymentIn = (m: Pick<RemoteMessage, 'data'> | null): { id: string; groupId?: string } | null => {
+  const r = PAYMENT.exec(String(m?.data?.path ?? ''));
+  if (!r || (!r[1] && !String(m?.data?.path).startsWith('/payments'))) return null;
+  return r[1] ? { id: r[2]!, groupId: r[1] } : { id: r[2]! };
+};
 
 /** Keeps the address current and opens the payment an alert was about. Returns a stop function. */
-export function startPush(host: string, open: (paymentId: string) => void): () => void {
+export function startPush(host: string, open: (paymentId: string, groupId?: string) => void): () => void {
   try {
     const m = getMessaging();
-    const go = (msg: RemoteMessage | null) => { const id = paymentIn(msg); if (id) open(id); };
+    const go = (msg: RemoteMessage | null) => { const p = paymentIn(msg); if (p) open(p.id, p.groupId); };
     const stops = [
       onTokenRefresh(m, (token) => { if (prefs.push()) subscribe(host, token, prefs.alertDetails()).catch(() => undefined); }),
       onNotificationOpenedApp(m, go),

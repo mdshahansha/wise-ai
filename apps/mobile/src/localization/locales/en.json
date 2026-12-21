@@ -278,5 +278,45 @@
     "detailsHint": "Anyone who can see your lock screen could read them.",
     "test": "Send a test alert",
     "testSent": "Test alert sent."
+  },
+  "groups": {
+    "title": "Groups",
+    "hint": "Trips, movies and dinners with some flatmates. Their money stays separate from the flat's.",
+    "new": "New group",
+    "name": "Name",
+    "kind": "Type",
+    "people": "Flatmates",
+    "create": "Create group",
+    "empty": "No groups yet.",
+    "count": "{{count}} people",
+    "closed": "Closed",
+    "youManage": "you manage it",
+    "managedBy": "managed by {{name}}",
+    "closedNote": "This group is closed. Members can still see everything.",
+    "spent": "Spent together",
+    "expenses": "Expenses",
+    "noExpenses": "No expenses yet.",
+    "report": "By category",
+    "manage": "Manage group",
+    "addPeople": "Add flatmates",
+    "added": "Added.",
+    "canClose": "Everyone is even, so the group can close.",
+    "cannotClose": "You can close it once everyone is even and nothing is waiting.",
+    "close": "Close group",
+    "what": "What was it?",
+    "kinds": {
+      "TRIP": "Trip",
+      "MOVIE": "Movie",
+      "DINNER": "Dinner",
+      "OTHER": "Other"
+    },
+    "cat": {
+      "FOOD": "Food & drinks",
+      "TRAVEL": "Travel",
+      "STAY": "Stay",
+      "TICKETS": "Tickets",
+      "SHOPPING": "Shopping",
+      "OTHER": "Other"
+    }
   }
 }

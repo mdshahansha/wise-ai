@@ -121,6 +121,8 @@ export interface BalancesDto { month: string; members: MemberBalanceDto[]; waiti
 
 export interface NotificationDto {
   id: string; kind: 'PAYMENT_REQUEST' | 'PAYMENT_APPROVED' | 'PAYMENT_REJECTED'; createdAt: string; readAt: string | null;
+  /** Set when the payment is inside a group. */
+  group: { id: string; name: string } | null;
   payment: WaitingPaymentDto & { status: PaymentDto['status']; cancelled: boolean };
 }
 export const pushSubscribeRequest = z.discriminatedUnion('kind', [
@@ -234,3 +236,35 @@ export interface BillDraftDto {
   duplicateOf: { expenseId: string; title: string; reason: string } | null;
   rawText: string;
 }
+
+// ---- Groups: trips, movies, dinners. Money here never mixes with the flat's. ----
+export const GROUP_KINDS = ['TRIP', 'MOVIE', 'DINNER', 'OTHER'] as const;
+export type GroupKind = (typeof GROUP_KINDS)[number];
+export const GROUP_CATEGORIES = ['FOOD', 'TRAVEL', 'STAY', 'TICKETS', 'SHOPPING', 'OTHER'] as const;
+export type GroupCategory = (typeof GROUP_CATEGORIES)[number];
+
+export const createGroupRequest = z.object({ name, kind: z.enum(GROUP_KINDS), memberIds: z.array(z.string().uuid()).max(50).default([]) });
+export const updateGroupRequest = z.object({ version: z.number().int().positive(), name: name.optional(), kind: z.enum(GROUP_KINDS).optional() });
+export const groupExpenseRequest = z.object({
+  idempotencyKey: z.string().uuid().optional(),
+  categoryId: z.enum(GROUP_CATEGORIES), title: name, description: z.string().max(1000).optional(),
+  total: paiseSchema.refine((v) => v > 0, 'Amount must be greater than zero'), expenseDate: isoDate,
+  split: splitInputSchema, payers: z.array(payerSchema).min(1),
+});
+export const updateGroupExpenseRequest = groupExpenseRequest.omit({ idempotencyKey: true }).extend({ version: z.number().int().positive() });
+
+export interface GroupMemberDto { memberId: string; joinedAt: string; net: number; pendingVerification: number }
+export interface GroupDto {
+  id: string; name: string; kind: GroupKind; status: 'OPEN' | 'CLOSED'; ownerId: string; createdAt: string; closedAt: string | null; version: number;
+  members: GroupMemberDto[]; total: number; expenseCount: number; waiting: WaitingPaymentDto[];
+}
+export interface GroupExpenseDto {
+  id: string; groupId: string; categoryId: GroupCategory; title: string; description: string | null; total: number; expenseDate: string;
+  allocationMethod: string; status: 'CONFIRMED' | 'VOID'; createdBy: string; createdAt: string; version: number;
+  shares: { memberId: string; amount: number }[]; payers: { memberId: string; amount: number }[];
+}
+export interface GroupReportDto {
+  total: number; byCategory: { categoryId: GroupCategory; total: number }[];
+  members: { memberId: string; share: number; paidForGroup: number; net: number }[];
+}
+export interface GroupActivityDto { id: string; actorMemberId: string | null; action: string; entityId: string | null; at: string }

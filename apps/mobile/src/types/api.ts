@@ -38,6 +38,7 @@ export interface WaitingPaymentDto { id: string; fromMemberId: string; toMemberI
 export interface BalancesDto { month: string; members: MemberBalanceDto[]; waiting?: WaitingPaymentDto[] }
 export interface NotificationDto {
   id: string; kind: 'PAYMENT_REQUEST' | 'PAYMENT_APPROVED' | 'PAYMENT_REJECTED'; createdAt: string; readAt: string | null;
+  group: { id: string; name: string } | null;
   payment: WaitingPaymentDto & { status: PaymentDto['status']; cancelled: boolean };
 }
 export interface PushStatusDto { webKey: string | null; mobile: boolean; on: boolean; showDetails: boolean }
@@ -68,3 +69,18 @@ export interface TrendReportDto {
   months: { month: string; total: number; bySource: Record<ExpenseSource, number>; byCategory: Record<string, number> }[];
   categories: { id: string; name: string; icon: string }[];
 }
+
+export const GROUP_KINDS = ['TRIP', 'MOVIE', 'DINNER', 'OTHER'] as const;
+export type GroupKind = (typeof GROUP_KINDS)[number];
+export const GROUP_CATEGORIES = ['FOOD', 'TRAVEL', 'STAY', 'TICKETS', 'SHOPPING', 'OTHER'] as const;
+export type GroupCategory = (typeof GROUP_CATEGORIES)[number];
+export interface GroupDto {
+  id: string; name: string; kind: GroupKind; status: 'OPEN' | 'CLOSED'; ownerId: string; createdAt: string; closedAt: string | null; version: number;
+  members: { memberId: string; joinedAt: string; net: number; pendingVerification: number }[]; total: number; expenseCount: number; waiting: WaitingPaymentDto[];
+}
+export interface GroupExpenseDto {
+  id: string; groupId: string; categoryId: GroupCategory; title: string; description: string | null; total: number; expenseDate: string;
+  allocationMethod: string; status: 'CONFIRMED' | 'VOID'; createdBy: string; createdAt: string; version: number;
+  shares: { memberId: string; amount: number }[]; payers: { memberId: string; amount: number }[];
+}
+export interface GroupReportDto { total: number; byCategory: { categoryId: GroupCategory; total: number }[]; members: { memberId: string; share: number; paidForGroup: number; net: number }[] }

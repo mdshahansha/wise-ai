@@ -34,9 +34,10 @@ export function NotificationsScreen() {
   const text = (n: NotificationDto) => {
     const p = n.payment;
     const params = { amount: formatRupees(p.amount), from: nameOf(p.fromMemberId), to: nameOf(p.toMemberId), by: nameOf(p.createdBy) };
-    if (n.kind === 'PAYMENT_REQUEST') return t(p.createdBy === p.fromMemberId ? 'inbox.request' : 'inbox.requestBy', params);
+    const where = n.group ? ` · ${n.group.name}` : '';
+    if (n.kind === 'PAYMENT_REQUEST') return t(p.createdBy === p.fromMemberId ? 'inbox.request' : 'inbox.requestBy', params) + where;
     const mine = p.fromMemberId === meId;
-    return n.kind === 'PAYMENT_APPROVED' ? t(mine ? 'inbox.approvedMine' : 'inbox.approvedOther', params) : t(mine ? 'inbox.rejectedMine' : 'inbox.rejectedOther', params);
+    return (n.kind === 'PAYMENT_APPROVED' ? t(mine ? 'inbox.approvedMine' : 'inbox.approvedOther', params) : t(mine ? 'inbox.rejectedMine' : 'inbox.rejectedOther', params)) + where;
   };
   const outcome = (n: NotificationDto) => t(n.payment.cancelled ? 'pay.cancelled' : n.payment.status === 'VERIFIED' ? 'inbox.youConfirmed' : 'inbox.youRejected');
   return (
@@ -53,7 +54,7 @@ export function NotificationsScreen() {
               <View testID={`notif-${n.kind}`} style={[styles.item, !n.readAt && { borderStartColor: colors.primary }]}>
                 <AppText variant={n.readAt ? 'body' : 'heading'}>{text(n)}</AppText>
                 <AppText variant="caption" tone="secondary">{n.createdAt.slice(0, 10)}{n.kind === 'PAYMENT_REQUEST' && !open ? ` · ${outcome(n)}` : ''}</AppText>
-                {open ? <ReceivedButtons paymentId={n.payment.id} onDone={() => dispatch(dataChanged())} onError={setError} />
+                {open ? <ReceivedButtons paymentId={n.payment.id} basePath={n.group ? `/groups/${n.group.id}/payments` : '/payments'} onDone={() => dispatch(dataChanged())} onError={setError} />
                   : !n.readAt ? <Button kind="ghost" title={t('inbox.markRead')} onPress={() => { markRead([n.id]).catch(() => undefined); }} /> : null}
               </View>
             </Card>

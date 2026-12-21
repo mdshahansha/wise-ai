@@ -609,3 +609,15 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 @media (max-width: 560px) { .waiting-row { flex-wrap: wrap; } .waiting-row > :last-child { margin-left: auto; } }
 .check-row { align-items: flex-start; gap: var(--sp-3); cursor: pointer; min-height: 28px; }
 .check-row input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--c-primary); }
+
+/* ---------- Groups ---------- */
+.group-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.group-card { display: grid; gap: var(--sp-3); padding: var(--sp-4); color: inherit; text-decoration: none; transition: border-color .15s; }
+.group-card:hover, .group-card:focus-visible { border-color: var(--c-primary); }
+.group-card-foot { justify-content: space-between; flex-wrap: wrap; }
+.avatar-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.back-link { align-self: flex-start; }
+.text-error { color: var(--c-error); }
+.text-success { color: var(--c-success); }
+.group-bar { display: block; height: 6px; border-radius: 3px; background: var(--c-border); overflow: hidden; }
+.group-bar i { display: block; height: 100%; background: var(--c-primary); }

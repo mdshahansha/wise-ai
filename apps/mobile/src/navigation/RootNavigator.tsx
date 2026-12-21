@@ -11,6 +11,8 @@ import { AddExpenseScreen } from '../screens/AddExpenseScreen';
 import { ExpensesScreen } from '../screens/ExpensesScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
+import { GroupScreen } from '../screens/GroupScreen';
+import { GroupsScreen } from '../screens/GroupsScreen';
 import { PaymentScreen } from '../screens/PaymentScreen';
 import { PaymentsScreen } from '../screens/PaymentsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
@@ -24,24 +26,26 @@ import { LedgerCore } from '../components/LedgerCore';
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
 
-export type StackParamList = { Main: undefined; Rentomojo: undefined; Reports: undefined; Notifications: undefined; Payment: { id: string } };
+export type StackParamList = { Main: undefined; Rentomojo: undefined; Reports: undefined; Notifications: undefined; Payment: { id: string; groupId?: string }; Groups: undefined; Group: { id: string } };
 const navRef = createNavigationContainerRef<StackParamList>();
-let waitingPayment: string | null = null;
+let waitingPayment: { id: string; groupId?: string } | null = null;
 /** Open a payment from a device alert. If the app is still starting, it opens as soon as the tabs are up. */
-export function openPayment(id: string) {
-  if (navRef.isReady() && navRef.getRootState()?.routeNames?.includes('Payment')) navRef.navigate('Payment', { id });
-  else waitingPayment = id;
+export function openPayment(id: string, groupId?: string) {
+  if (navRef.isReady() && navRef.getRootState()?.routeNames?.includes('Payment')) navRef.navigate('Payment', { id, groupId });
+  else waitingPayment = { id, groupId };
 }
 const Stack = createNativeStackNavigator<StackParamList>();
 
 /** Tabs plus screens opened from them (Rentomojo from Profile). */
 function SignedIn() {
   const { t } = useTranslation();
-  React.useEffect(() => { const id = waitingPayment; waitingPayment = null; if (id) setTimeout(() => openPayment(id), 0); }, []);
+  React.useEffect(() => { const w = waitingPayment; waitingPayment = null; if (w) setTimeout(() => openPayment(w.id, w.groupId), 0); }, []);
   return (
     <Stack.Navigator>
       <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
       <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: t('reports.title'), headerBackButtonDisplayMode: 'minimal' }} />
+      <Stack.Screen name="Groups" component={GroupsScreen} options={{ title: t('groups.title'), headerBackButtonDisplayMode: 'minimal' }} />
+      <Stack.Screen name="Group" component={GroupScreen} options={{ title: t('groups.title'), headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="Payment" component={PaymentScreen} options={{ title: t('alerts.payment'), headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: t('inbox.title'), headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="Rentomojo" component={RentomojoScreen} options={{ title: t('rm.title'), headerBackButtonDisplayMode: 'minimal' }} />

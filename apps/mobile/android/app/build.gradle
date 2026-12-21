@@ -117,3 +117,8 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// Device alerts. google-services.json is yours and is never committed; without it the app builds with alerts unavailable.
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}

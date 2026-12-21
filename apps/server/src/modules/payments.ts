@@ -103,6 +103,13 @@ export function registerPaymentRoutes(app: FastifyInstance, db: DB) {
     return all<PaymentRow>(db, `SELECT * FROM payments WHERE ${where.join(' AND ')} ORDER BY paid_on DESC, created_at DESC`, ...params).map((r) => toDto(db, r));
   });
 
+  app.get('/api/v1/payments/:id', async (req) => {
+    const actor = requireActor(req);
+    const { id } = req.params as { id: string };
+    if (!get(db, 'SELECT 1 AS x FROM payments WHERE id = ? AND flat_id = ?', id, actor.flatId)) throw notFound('Payment');
+    return paymentDto(db, id);
+  });
+
   app.post('/api/v1/payments', async (req, reply) => {
     const actor = requireActor(req);
     const body = createPaymentRequest.parse(req.body);

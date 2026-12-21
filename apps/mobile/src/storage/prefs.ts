@@ -27,6 +27,12 @@ export const prefs = {
     return v === 'ar' || v === 'ur' ? v : 'en';
   },
   setLanguage: (v: LanguageCode) => store.set('language', v),
+  /** Device alerts are on for this phone (the host holds the real switch). */
+  push: () => store.getString('push') === 'on',
+  setPush: (on: boolean) => store.set('push', on ? 'on' : 'off'),
+  /** Names and amounts may show on the lock screen. Off unless asked for. */
+  alertDetails: () => store.getString('alertDetails') === 'on',
+  setAlertDetails: (on: boolean) => store.set('alertDetails', on ? 'on' : 'off'),
   reminders: () => store.getString('reminders') !== 'off',
   setReminders: (on: boolean) => store.set('reminders', on ? 'on' : 'off'),
 };

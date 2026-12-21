@@ -1,6 +1,6 @@
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from '../localization';
@@ -11,6 +11,7 @@ import { AddExpenseScreen } from '../screens/AddExpenseScreen';
 import { ExpensesScreen } from '../screens/ExpensesScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { NotificationsScreen } from '../screens/NotificationsScreen';
+import { PaymentScreen } from '../screens/PaymentScreen';
 import { PaymentsScreen } from '../screens/PaymentsScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { RentomojoScreen } from '../screens/RentomojoScreen';
@@ -23,16 +24,25 @@ import { LedgerCore } from '../components/LedgerCore';
 export type TabParamList = { Home: undefined; Expenses: undefined; Add: undefined; Payments: undefined; Profile: undefined };
 const Tab = createBottomTabNavigator<TabParamList>();
 
-export type StackParamList = { Main: undefined; Rentomojo: undefined; Reports: undefined; Notifications: undefined };
+export type StackParamList = { Main: undefined; Rentomojo: undefined; Reports: undefined; Notifications: undefined; Payment: { id: string } };
+const navRef = createNavigationContainerRef<StackParamList>();
+let waitingPayment: string | null = null;
+/** Open a payment from a device alert. If the app is still starting, it opens as soon as the tabs are up. */
+export function openPayment(id: string) {
+  if (navRef.isReady() && navRef.getRootState()?.routeNames?.includes('Payment')) navRef.navigate('Payment', { id });
+  else waitingPayment = id;
+}
 const Stack = createNativeStackNavigator<StackParamList>();
 
 /** Tabs plus screens opened from them (Rentomojo from Profile). */
 function SignedIn() {
   const { t } = useTranslation();
+  React.useEffect(() => { const id = waitingPayment; waitingPayment = null; if (id) setTimeout(() => openPayment(id), 0); }, []);
   return (
     <Stack.Navigator>
       <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
       <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: t('reports.title'), headerBackButtonDisplayMode: 'minimal' }} />
+      <Stack.Screen name="Payment" component={PaymentScreen} options={{ title: t('alerts.payment'), headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: t('inbox.title'), headerBackButtonDisplayMode: 'minimal' }} />
       <Stack.Screen name="Rentomojo" component={RentomojoScreen} options={{ title: t('rm.title'), headerBackButtonDisplayMode: 'minimal' }} />
     </Stack.Navigator>
@@ -67,7 +77,7 @@ export function RootNavigator() {
     : status === 'offline' ? <OfflineScreen />
     : <SignedIn />;
   return (
-    <NavigationContainer theme={{ ...base, colors: { ...base.colors, background: colors.bg, card: colors.bgSecondary, text: colors.text, border: colors.divider, primary: colors.primary } }}>
+    <NavigationContainer ref={navRef} theme={{ ...base, colors: { ...base.colors, background: colors.bg, card: colors.bgSecondary, text: colors.text, border: colors.divider, primary: colors.primary } }}>
       {body}
     </NavigationContainer>
   );

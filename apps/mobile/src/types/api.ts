@@ -40,6 +40,7 @@ export interface NotificationDto {
   id: string; kind: 'PAYMENT_REQUEST' | 'PAYMENT_APPROVED' | 'PAYMENT_REJECTED'; createdAt: string; readAt: string | null;
   payment: WaitingPaymentDto & { status: PaymentDto['status']; cancelled: boolean };
 }
+export interface PushStatusDto { webKey: string | null; mobile: boolean; on: boolean; showDetails: boolean }
 export interface NotificationsDto { unread: number; items: NotificationDto[] }
 
 export interface MonthlyReportDto {

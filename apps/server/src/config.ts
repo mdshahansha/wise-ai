@@ -14,6 +14,8 @@ const envSchema = z.object({
   FLATMATE_AI: z.enum(['auto', 'off']).default('auto'),
   FLATMATE_OLLAMA_URL: z.string().url().default('http://127.0.0.1:11434'),
   FLATMATE_OLLAMA_MODEL: z.string().default('qwen2.5:3b-instruct'),
+  /** Contact address sent to browser push services, e.g. the host's own https address. Turns browser alerts on; needs HTTPS. */
+  FLATMATE_PUSH_SUBJECT: z.string().regex(/^(https:\/\/|mailto:)/, 'FLATMATE_PUSH_SUBJECT must start with https:// or mailto:').optional(),
   /** Tesseract binary for bill scanning. */
   FLATMATE_TESSERACT: z.string().default('tesseract'),
 });

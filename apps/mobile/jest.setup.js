@@ -48,4 +48,9 @@ jest.mock('@notifee/react-native', () => ({
   AndroidImportance: { DEFAULT: 3 },
   AuthorizationStatus: { DENIED: 0, AUTHORIZED: 1, PROVISIONAL: 2 },
 }));
+/* Firebase is native. By default behave like a build without the Firebase files. */
+jest.mock('@react-native-firebase/messaging', () => ({
+  getMessaging: jest.fn(() => { throw new Error('no app'); }), getToken: jest.fn(async () => 'fcm-token'), deleteToken: jest.fn(async () => undefined),
+  onTokenRefresh: jest.fn(() => () => undefined), onNotificationOpenedApp: jest.fn(() => () => undefined), getInitialNotification: jest.fn(async () => null),
+}));
 jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() } }));

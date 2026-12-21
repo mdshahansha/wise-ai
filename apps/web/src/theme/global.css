@@ -607,3 +607,5 @@ textarea.input { height: auto; min-height: 72px; padding: var(--sp-2) var(--sp-3
 .notif-text { overflow-wrap: anywhere; }
 .notif-actions:empty { display: none; }
 @media (max-width: 560px) { .waiting-row { flex-wrap: wrap; } .waiting-row > :last-child { margin-left: auto; } }
+.check-row { align-items: flex-start; gap: var(--sp-3); cursor: pointer; min-height: 28px; }
+.check-row input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--c-primary); }

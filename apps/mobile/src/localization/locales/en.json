@@ -232,7 +232,8 @@
     "payment": {
       "title": "Payment update",
       "body": "Open FlatMate to see it."
-    }
+    },
+    "hidden": "Open FlatMate to see the details."
   },
   "core": {
     "balances": "Balances",
@@ -266,5 +267,16 @@
     "former": "A former flatmate",
     "youConfirmed": "You confirmed this",
     "youRejected": "You said it has not arrived"
+  },
+  "alerts": {
+    "title": "Alerts on this phone",
+    "payment": "Payment",
+    "hint": "Hear about payments even when FlatMate is closed. The notification list works either way.",
+    "notSetUp": "Not set up on the host yet. The notification list in the app still works.",
+    "noBuild": "This version of the app was built without alerts.",
+    "details": "Show names and amounts",
+    "detailsHint": "Anyone who can see your lock screen could read them.",
+    "test": "Send a test alert",
+    "testSent": "Test alert sent."
   }
 }

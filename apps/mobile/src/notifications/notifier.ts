@@ -25,7 +25,7 @@ async function show(r: Reminder) {
   await notifee.displayNotification({
     id: r.key,
     title: i18n.t(`notify.${r.kind}.title`),
-    body: i18n.t(`notify.${r.kind}.body`, r.params),
+    body: prefs.alertDetails() || r.kind === 'payment' ? i18n.t(`notify.${r.kind}.body`, r.params) : i18n.t('notify.hidden'),
     android: { channelId, pressAction: { id: 'default' } },
   });
 }
@@ -38,8 +38,9 @@ export function checkReminders(me: MeDto): Promise<number> {
     const months = [currentYearMonth(), shiftMonth(currentYearMonth(), -1)];
     const get = <T,>(p: string) => cachedGet<T>(p).then((r) => r.data, () => [] as unknown as T);
     const lists = await Promise.all(months.map((m) => get<ExpenseDto[]>(`/expenses?month=${m}`)));
+    // With device alerts on, the host already told this phone about payments.
     const inbox = await cachedGet<NotificationsDto>('/notifications').then((r) => r.data, () => null);
-    const reminders = computeReminders({ meId: me.member.id, today: todayIso(), expenses: lists.flat(), notifications: inbox?.items ?? [] });
+    const reminders = computeReminders({ meId: me.member.id, today: todayIso(), expenses: lists.flat(), notifications: prefs.push() ? [] : inbox?.items ?? [] });
     const seen = new Set((await localStore.metaGet<string[]>(SEEN_KEY)) ?? []);
     const fresh = reminders.filter((r) => !seen.has(r.key));
     for (const r of fresh) { await show(r).catch(() => undefined); seen.add(r.key); }

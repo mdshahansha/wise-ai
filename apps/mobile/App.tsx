@@ -3,10 +3,11 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { applySavedLanguage } from './src/localization';
-import { RootNavigator } from './src/navigation/RootNavigator';
+import { openPayment, RootNavigator } from './src/navigation/RootNavigator';
 import { store, useAppDispatch, useAppSelector } from './src/store';
 import { restoreSession } from './src/store/authSlice';
 import { startSyncEngine } from './src/offline/syncEngine';
+import { startPush } from './src/notifications/push';
 import { checkReminders } from './src/notifications/notifier';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
@@ -23,6 +24,8 @@ function Shell() {
   const me = useAppSelector((s) => s.auth.me);
   const revision = useAppSelector((s) => s.sync.revision);
   useEffect(() => { if (signedIn && me) checkReminders(me).catch(() => undefined); }, [signedIn, me, revision]);
+  const hostUrl = useAppSelector((s) => s.auth.hostUrl);
+  useEffect(() => (signedIn && hostUrl ? startPush(hostUrl, openPayment) : undefined), [signedIn, hostUrl]);
   return (
     <>
       <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
